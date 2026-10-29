@@ -47,12 +47,12 @@
         "SUNDIALS",
         "PETSc"
       ],
-      "checkout_sha": "68fc2f13d0ddddbd9f75dd595ac34b3e4e5529c1",
-      "validation": "MOX input preparation only; simulation not run",
+      "checkout_sha": "187e6205a7c3365aea06457b3c99b772e5134bd8",
+      "validation": "Release Trilinos: short ADAN56 startup verified; full workflow validation at this revision is pending",
       "data_status": "group-case-required",
       "working_tree_dirty": false,
-      "candidate_sha": "68fc2f13d0ddddbd9f75dd595ac34b3e4e5529c1",
-      "candidate_origin": "remote main 2026-10-29"
+      "candidate_sha": "187e6205a7c3365aea06457b3c99b772e5134bd8",
+      "candidate_origin": "remote main 2026-12-08"
     },
     {
       "name": "immersx",
