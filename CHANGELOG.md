@@ -1,5 +1,19 @@
 # Integration changelog
 
+## 2026-10-29 — Completed cases and local MOX comparison figures
+
+- All four BDF-2 runs completed their supplied histories (8 s normal,
+  11.636 s severe), followed by the native per-case output checks and plots.
+  correct final beat for each case. Distinguish predicted aortic pressure
+  from supplied cardiac PV reference data and retain the MOX circulation
+  panel layout with explicit reference/prediction labels.
+  Added reproducible figure exports, compact plotted-data CSVs, source/output
+  hashes and pressure summaries; generated images remain outside Git/dataset.
+- Recomputed pressure errors agree with the completed-run reports. Inlet-flow
+  reproduction passes the existing acceptance check, while pressure agreement,
+  especially in the severe case, still requires model/closure calibration.
+  No model parameters were fitted or simulations rerun for these figures.
+
 ## 2026-10-29 — Return local cases to BDF maximum order 2
 
   this was nonlinear convergence failure, not exhaustion of the step budget.
