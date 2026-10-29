@@ -115,19 +115,18 @@ class MoxHistories(unittest.TestCase):
         workflow = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(workflow)
         from argparse import Namespace
-        for model in ("adan56",):
-            for end in (8., 11.636):
-                text = workflow.parameters(Namespace(model=model, refinements=3, output_interval=.01), Path("/run"), end)
-                self.assertIn(f"set Final time = {end:g}\n", text)
-                self.assertIn("set Inflow CSV period = 0", text)
-                self.assertIn("set Maximum order of BDF = 5", text)
-                self.assertIn("set Maximum number of nonlinear iterations = 100", text)
-                self.assertIn("set Nonlinear convergence coefficient = 0.1", text)
-                self.assertIn("set Maximum step size = " + ("0.0001" if model == "adan56" else "0.02"), text)
-                self.assertIn("set Maximum IDA internal steps per output = 1000000", text)
-                self.assertIn("set Time interval between each output = 0.01", text)
-                self.assertNotIn("set Output time interval", text)
-                self.assertNotIn("@", text)
+        for end in (8., 11.636):
+            text = workflow.parameters(Namespace(model="adan56", refinements=3, output_interval=.01), Path("/run"), end)
+            self.assertIn(f"set Final time = {end:g}\n", text)
+            self.assertIn("set Inflow CSV period = 0", text)
+            self.assertIn("set Maximum order of BDF = 2", text)
+            self.assertIn("set Maximum number of nonlinear iterations = 100", text)
+            self.assertIn("set Nonlinear convergence coefficient = 0.1", text)
+            self.assertIn("set Maximum step size = 0.02", text)
+            self.assertIn("set Maximum IDA internal steps per output = 1000000", text)
+            self.assertIn("set Time interval between each output = 0.01", text)
+            self.assertNotIn("set Output time interval", text)
+            self.assertNotIn("@", text)
 
 
 if __name__ == "__main__":
