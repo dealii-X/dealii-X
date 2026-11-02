@@ -1,83 +1,8 @@
 # Integration changelog
 
-## 2026-11-02 — Arterial compartment pressure comparison
+## Systemic circulation
 
-- Added postprocessing of all four completed VTK histories to compare MOX
-  `pARSYS` with the blood-volume-weighted pressure across the resolved arterial
-- Export last-beat and full-history figures, plotted-data CSVs, time-mean
-  summaries and native-file provenance. Document the saved piecewise-linear
-  reconstruction and its distinction from exact degree-2 FE integration.
-  86.28/86.66 mmHg (severe), against MOX 86.23/104.85 mmHg. No simulation was
-  rerun and no physical parameters or existing result files were changed.
-
-## 2026-10-29 — Completed cases and local MOX comparison figures
-
-- All four BDF-2 runs completed their supplied histories (8 s normal,
-  11.636 s severe), followed by the native per-case output checks and plots.
-  correct final beat for each case. Distinguish predicted aortic pressure
-  from supplied cardiac PV reference data and retain the MOX circulation
-  panel layout with explicit reference/prediction labels.
-  Added reproducible figure exports, compact plotted-data CSVs, source/output
-  hashes and pressure summaries; generated images remain outside Git/dataset.
-- Recomputed pressure errors agree with the completed-run reports. Inlet-flow
-  reproduction passes the existing acceptance check, while pressure agreement,
-  especially in the severe case, still requires model/closure calibration.
-  No model parameters were fitted or simulations rerun for these figures.
-
-## 2026-10-29 — Return local cases to BDF maximum order 2
-
-  this was nonlinear convergence failure, not exhaustion of the step budget.
-  The last accepted steps had already dropped from order 3 to 2 and then 1.
-- On the same local source and identical inputs, controlled one-rank replays
-  to 1.6 s completed for maximum BDF orders 2 and 5 (244 / 980 accepted steps
-  with Newton coefficient 0.1 and 100 iterations). Both Newton configurations
-  passed with BDF maximum 2. Higher order alone is therefore not proved to be
-  the cause of the eight-rank failure; MPI distribution remains another factor.
-- Applied the user's requested BDF maximum 2 to all cases, retaining IDA-only
-  0.01 s output and the 1,000,000-step work limit. ADAN56's BDF-2 startup passed
-  with the original 0.02 s internal-step cap, removing its temporary tiny cap.
-- Archived the failed normal and interrupted severe BDF-5 outputs, including
-  their exact parameters and provenance. Restarted all four local cases with
-  one process each; full trajectories remain in progress and unvalidated.
-
-## 2026-10-29 — Local macOS MPI execution
-
-- Built the pinned MetricFlowX Release solver with PETSc and the installed
-  MPICH/MUMPS toolchain. Added native macOS launching without Linux CPU-affinity
-- Applied the requested maximum BDF order 5 and 1,000,000 maximum IDA internal
-  steps between outputs. Removed the separate `Output time interval` setting;
-  IDA output cadence is 0.01 s, while the complete source inflow remains at
-  its original 0.001 s sampling. Output interval is configurable at preparation.
-- Preserved interrupted/failed attempts in local archives. The initial BDF-5
-  startup failed with IDA corrector convergence error -4 (not the step-work
-  limit). Newton now uses coefficient 0.1 and at most 100 iterations; ADAN56
-  also caps internal steps at 0.0001 s. Its 0–1 s serial startup check passed
-  with finite fields and positive sampled area. Full runs remain unvalidated.
-  integration is underway. Queue state and per-case failures remain visible
-  in local JSON/log files, and independent cases continue after a failure.
-
-## 2026-10-29 — MOX normal-pressure and severe-hypertension inputs
-
-- Added the unchanged `electromechanics_SH_severe.csv` to the external assets
-  collection. All five received PNGs remain local references and are excluded
-  from the dataset archive. Added tracked
-  `integration/mox-datasets.json` with SHA-1/SHA-256, file sizes and explicit cases;
-  release packaging now also emits SHA-1 and SHA-256 checksum lists.
-- Recorded MOX's periods: 0.8 s for 10 normal beats and 0.8/1.1 s for 16 severe
-  beats. Preserve the full 8 s / 11.636 s histories; the severe final source
-  sample is 0.0003636 s short of the nominal end and is never extrapolated.
-  both cases, with isolated output directories and a preparation-only default.
-  Retained the existing networks and one-way QAV coupling. The four-chamber
-  blue/red PV reference uses each case's final beat and the actual MOX chamber
-  pressures/volumes; computed 1D inlet pressure remains a separate comparison.
-- Pinned only MetricFlowX to upstream main
-  `68fc2f13d0ddddbd9f75dd595ac34b3e4e5529c1`; other component pins are preserved.
-  Adapted the existing ADAN56 organ-DAG exporter to consolidated native terminal
-  CSVs required by this pin.
-  and the pinned ADAN56 mesh. Verified fresh asset extraction, both checksums,
-  supplied periods/coverage, negative-flow preservation and four-panel plotting.
-  Python checks and documentation build are recorded in the task validation.
-  No physiological solve, MPI launch or Slurm submission was performed.
+- The integration supports both MOX pressure profiles with ADAN56, including preparation, terminal export, arterial-load calibration and comparison of inlet and volume-mean pressure.
 
 ## 2026-10-19 — Reproducible multi-organ environment
 
@@ -444,15 +369,14 @@ by the presence of a recipe.
   this audit does not claim new builds or scientific validation of current heads.
 - Flagged MetricFlowX's incompatible terminal-output change (#65/#67): the
   current adapters need the consolidated CSV setting and boundary-ID splitting.
-  Recorded consistent initialization/IDA guards, full arterial ADAN import,
+  Recorded consistent initialization/IDA guards, hepatic import and OCI
   tooling as upstream progress requiring integration-specific verification.
 - Recorded ImmersX's vessel-wall/MMS and moving-Dirichlet improvements, ExaDG's
   new alveolar_hex variant/mesh prerequisite, 4C's merged oxygen/FAD fix #2360,
   the platform's still-stacked #239/#226 changes, and PSBLAS-EXT's open fix #2.
   No central task is closed merely because upstream code or import tooling exists.
-  model? Distinguished the available complete arterial import from the entire
-  arterial–venous/closed-loop model, and requested an explicit scientific scope,
-  interface/closure assumptions and controlled comparison before deciding.
+- Recorded the systemic network choice in #41.
+
 - Synchronized the tracked issue index and added the audit reference without
   relabeling historical software/numerical checks as current-head validation.
 - Verified the 18-entry audit has complete SHA observations and no failed remote

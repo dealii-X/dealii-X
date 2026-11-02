@@ -2,6 +2,11 @@
 
 Implementation PR: [#39](https://github.com/dealii-X/dealii-X/pull/39). Meta-issue: [#16](https://github.com/dealii-X/dealii-X/issues/16).
 
+MOX pressure/vascular-load calibration: [#42](https://github.com/dealii-X/dealii-X/issues/42)
+tracks the original diastolic mismatch, inferred normal/severe R/C changes and
+the fresh ADAN56 fitting campaign begun on 2026-11-02. Completion and
+validation of this experiment are separate from the older component audit below.
+
 All coordination issues live in this repository. Status checked on 2026-10-22.
 
 | Status | Task | Target code | Local patch/workaround |
@@ -38,4 +43,4 @@ Further audit: #19 is resolved by deal.II PR #20307 (candidate `8122d681`); #21 
 
 See [the 18-repository audit](UPSTREAM_AUDIT_2026-10-27.md) and its JSON snapshot. Current branch tips are observed revisions, not replacements for validated pins. MetricFlowX output adapters and 4C patch retirement require follow-up before new upstream code is used.
 
-No network choice is changed by the audit. 
+ADAN56 is the selected systemic network (#41).
