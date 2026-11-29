@@ -94,14 +94,20 @@ and passes their images to the ImmersX build. Choose mutually compatible
 revisions with the Dockerfiles used by the tutorial stack. In particular,
 the ImmersX Dockerfile must accept `CORAL_IMAGE` and `METRIC_FLOW_X_IMAGE`.
 The build uses the deal.II SDK and submodule pins declared by the selected
-revisions.
+revisions. Before starting either native runner, the workflow checks GHCR
+for images that match the requested commits on both architectures. It also
+checks the SDK image digests for ImmersX and the ImmersX digest and build
+directory for the execution image. A Platform or Visualizer change can
+therefore reuse the execution image. The generated Compose file records the
+selected UI images for the run.
 
 The run publishes AMD64 and ARM64 under the same requested tag on
 `ghcr.io/dealii-x/dealii-x` and on its `/coral`, `/metric-flow-x`,
 `/immersx`, `/dealiix-platform` and `/coral-visualizer` packages.
 The tags `main`, `latest`, stable release tags such as `v1.2.3`, and
-the `run-` and `manual-run-` prefixes are reserved. The run summary lists
-the resolved commits and image digests.
+the `run-`, `manual-run-` and `inputs-` prefixes are reserved. The run summary
+lists the resolved commits, which images were reused or built, and the
+published image digests.
 
 Download `compose.special.json` from the `dealii-x-compose-<tag>` run artifact
 and put it in the dealii-X repository root. Newly created GHCR packages are
