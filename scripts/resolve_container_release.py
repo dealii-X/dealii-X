@@ -22,9 +22,12 @@ def get_json(url, headers=None):
         return json.load(response), response.headers
 
 
-def resolve(repository, *, use_main=False, allow_unprefixed=False):
+def resolve(repository, *, use_main=False, allow_unprefixed=False, tag=None):
+    if tag is not None and not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", tag):
+        raise ValueError("invalid image tag")
     auth = public_registry_auth(repository)
-    tag = "main" if use_main else stable_tag(repository, auth, allow_unprefixed)
+    if tag is None:
+        tag = "main" if use_main else stable_tag(repository, auth, allow_unprefixed)
     return image_reference(repository, tag, auth)
 
 
@@ -87,10 +90,13 @@ def image_reference(repository, tag, auth):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository")
-    parser.add_argument("--main", action="store_true")
+    version = parser.add_mutually_exclusive_group()
+    version.add_argument("--main", action="store_true")
+    version.add_argument("--tag")
     parser.add_argument("--allow-unprefixed", action="store_true")
     args = parser.parse_args()
     try:
-        print(resolve(args.repository, use_main=args.main, allow_unprefixed=args.allow_unprefixed))
+        print(resolve(args.repository, use_main=args.main,
+                      allow_unprefixed=args.allow_unprefixed, tag=args.tag))
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"Cannot resolve a container image for {args.repository}: {error}")

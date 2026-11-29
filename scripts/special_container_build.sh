@@ -43,7 +43,7 @@ build_component() {
     "$@" "$context"
   docker push "$IMAGE/$component:$tag"
   case "$component" in
-    coral|metric-flow-x|immersx) docker builder prune --all --force ;;
+    coral|metric-flow-x|immersx|exabrain) docker builder prune --all --force ;;
   esac
 }
 
@@ -69,15 +69,28 @@ fi
 
 build_component dealiix-platform 2listic/dealiiX-platform docker/platform.Dockerfile
 build_component coral-visualizer 2listic/coral-visualizer Dockerfile
+with_exabrain=false
+if jq -e 'has("exabrain")' <<< "$PLAN" >/dev/null; then
+  with_exabrain=true
+  build_component exabrain BRAINIACS-Group/ExaBrain Dockerfile
+fi
 
 execution_source=$(reused_image execution)
 if [[ -z "$execution_source" ]]; then
   immersx_image=$(component_image immersx)
+  execution_args=(--target execution)
+  if [[ "$with_exabrain" == true ]]; then
+    exabrain_image=$(component_image exabrain)
+    execution_args=(--target execution-with-exabrain
+      --build-arg "EXABRAIN_IMAGE=$exabrain_image"
+      --label "org.dealii-x.exabrain-image=$exabrain_image")
+  fi
   docker build --platform "linux/$ARCH" --tag "$IMAGE:$tag" \
     --build-arg "IMMERSX_IMAGE=$immersx_image" \
     --label "org.opencontainers.image.source=$publisher" \
     --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-    --label "org.opencontainers.image.base.name=$immersx_image" containers/execution
-  bash scripts/test_execution_container.sh "$IMAGE:$tag"
+    --label "org.opencontainers.image.base.name=$immersx_image" \
+    "${execution_args[@]}" containers/execution
+  bash scripts/test_execution_container.sh "$IMAGE:$tag" "$with_exabrain"
   docker push "$IMAGE:$tag"
 fi
