@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 ARG IMMERSX_IMAGE=ghcr.io/luca-heltai/immersx:main
-FROM ${IMMERSX_IMAGE}
+ARG EXABRAIN_IMAGE=scratch
+
+FROM ${IMMERSX_IMAGE} AS execution
 USER root
 
 RUN apt-get -o Acquire::Retries=3 update \
@@ -27,3 +29,13 @@ WORKDIR /app/shared-data
 EXPOSE 22 6817 6818
 ENTRYPOINT ["/usr/local/bin/dealiix-execution"]
 CMD []
+
+FROM ${EXABRAIN_IMAGE} AS exabrain
+FROM execution AS execution-with-exabrain
+COPY --from=exabrain /opt/exabrain /opt/exabrain
+RUN test -x /opt/exabrain/bin/nonlinear-poro-viscoelasticity \
+    && test -x /opt/exabrain/bin/nonlinear-poro-viscoelasticity_debug \
+    && test -r /opt/exabrain/share/exabrain/smoke-test.sh
+ENV PATH="/opt/exabrain/bin:${PATH}"
+
+FROM execution AS default

@@ -44,6 +44,34 @@ the desired tag and `DEALIIX_TAG=local`, then run
 Configure the local ports with `CORAL_SSH_PORT`, `VISUALIZER_PORT`, or
 `PLATFORM_PORT`. The defaults are 2222, 8008, and 6080, bound to loopback.
 
+## Optional ExaBrain installation
+
+With a public AMD64 and ARM64 ExaBrain image, build a local execution image as follows:
+
+```sh
+export EXABRAIN_IMAGE='ghcr.io/brainiacs-group/exabrain:main'
+export DEALIIX_EXECUTION_TARGET=execution-with-exabrain DEALIIX_TAG=local-exabrain
+docker compose build --pull coral-ssh-slurm
+docker compose up -d
+```
+
+ExaBrain's Release and Debug programs are available on the remote execution
+service as `/opt/exabrain/bin/nonlinear-poro-viscoelasticity` and
+`/opt/exabrain/bin/nonlinear-poro-viscoelasticity_debug`. The execution image adds
+that directory to `PATH`. Use an ExaBrain image built against the same deal.II and
+MPI image as the selected ImmersX/Coral stack.
+
+On GitHub, **Tutorial Compose** accepts a public, multi-architecture
+`exabrain_image` reference in `ghcr.io/owner/image:tag@sha256:digest` form.
+A dispatch with this input builds and tests the execution image without pushing
+it. The smoke test runs both installed configurations. After the canonical
+`ghcr.io/brainiacs-group/exabrain` package publishes public development and
+stable images, set the repository Actions variable
+`EXABRAIN_CONTAINER_ENABLED=true` to include ExaBrain in development and release
+execution builds. The workflow resolves `main` for development and the highest
+stable tag for releases, pins its digest, and records the image in the
+`org.dealii-x.exabrain-image` execution image label.
+
 ## Platform settings
 
 If the platform image has no configured remote target, use these settings:
@@ -86,9 +114,14 @@ In GitHub, open **Actions → Special Docker images → Run workflow**. Select
 `main` as the workflow branch, enter an image tag such as `solver-demo`,
 and set the five dependency inputs. Each accepts a branch name, commit SHA,
 or Git tag. The defaults are `main` for Coral, MetricFlowX, Platform and
-Coral Visualizer, and `master` for ImmersX.
+Coral Visualizer, and `master` for ImmersX. Fill the optional `exabrain_ref`
+field to include a branch, commit SHA, tag, or vetted pull request ref such
+as `refs/pull/NUMBER/head` from `BRAINIACS-Group/ExaBrain`. The selected revision
+must contain the ExaBrain Dockerfile. If no public ExaBrain image is already
+reusable, the special workflow builds from that source and publishes its own
+`/exabrain` package.
 
-The workflow resolves the five inputs to commit SHAs once for both
+The workflow resolves the selected inputs to commit SHAs once for both
 architectures. It builds Coral and MetricFlowX from the selected sources
 and passes their images to the ImmersX build. Choose mutually compatible
 revisions with the Dockerfiles used by the tutorial stack. In particular,
@@ -96,14 +129,16 @@ the ImmersX Dockerfile must accept `CORAL_IMAGE` and `METRIC_FLOW_X_IMAGE`.
 The build uses the deal.II SDK and submodule pins declared by the selected
 revisions. Before starting either native runner, the workflow checks GHCR
 for images that match the requested commits on both architectures. It also
-checks the SDK image digests for ImmersX and the ImmersX digest and build
-directory for the execution image. A Platform or Visualizer change can
-therefore reuse the execution image. The generated Compose file records the
+checks the SDK image digests for ImmersX and the ImmersX digest, optional
+ExaBrain digest, and build directory for the execution image. A Platform or
+Visualizer change can therefore reuse the execution image. The generated Compose file records the
 selected UI images for the run.
 
 The run publishes AMD64 and ARM64 under the same requested tag on
 `ghcr.io/dealii-x/dealii-x` and on its `/coral`, `/metric-flow-x`,
-`/immersx`, `/dealiix-platform` and `/coral-visualizer` packages.
+`/immersx`, `/dealiix-platform` and `/coral-visualizer` packages. If
+`exabrain_ref` is selected, it also publishes a digest-pinned `/exabrain` image
+and adds the installation to the execution image.
 The tags `main`, `latest`, stable release tags such as `v1.2.3`, and
 the `run-`, `manual-run-` and `inputs-` prefixes are reserved. The run summary
 lists the resolved commits, which images were reused or built, and the
