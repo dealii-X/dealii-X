@@ -1,0 +1,221 @@
+name: Special Docker images
+run-name: Special Docker images (${{ inputs.image_tag }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Tag to publish for all six images
+        required: true
+        type: string
+      coral_ref:
+        description: 2listic/coral branch, SHA, or tag
+        required: true
+        type: string
+        default: main
+      metric_flow_x_ref:
+        description: luca-heltai/metric-flow-x branch, SHA, or tag
+        required: true
+        type: string
+        default: main
+      immersx_ref:
+        description: luca-heltai/immersx branch, SHA, or tag
+        required: true
+        type: string
+        default: master
+      platform_ref:
+        description: 2listic/dealiiX-platform branch, SHA, or tag
+        required: true
+        type: string
+        default: main
+      visualizer_ref:
+        description: 2listic/coral-visualizer branch, SHA, or tag
+        required: true
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: special-containers-${{ inputs.image_tag }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  IMAGE: ghcr.io/dealii-x/dealii-x
+  COMPONENTS: coral metric-flow-x immersx dealiix-platform coral-visualizer
+  STAGING_TAG: manual-run-${{ github.run_id }}
+
+jobs:
+  prepare:
+    if: github.repository == 'dealii-X/dealii-X'
+    runs-on: ubuntu-24.04
+    outputs:
+      coral: ${{ steps.refs.outputs.coral }}
+      metric_flow_x: ${{ steps.refs.outputs.metric_flow_x }}
+      immersx: ${{ steps.refs.outputs.immersx }}
+      platform: ${{ steps.refs.outputs.platform }}
+      visualizer: ${{ steps.refs.outputs.visualizer }}
+    steps:
+      - name: Validate the image tag and resolve dependency commits
+        id: refs
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          CORAL_REF: ${{ inputs.coral_ref }}
+          METRIC_FLOW_X_REF: ${{ inputs.metric_flow_x_ref }}
+          IMMERSX_REF: ${{ inputs.immersx_ref }}
+          PLATFORM_REF: ${{ inputs.platform_ref }}
+          VISUALIZER_REF: ${{ inputs.visualizer_ref }}
+        run: |
+          if [[ ! "$IMAGE_TAG" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]]; then
+            echo 'Enter a valid Docker image tag (1–128 characters).' >&2
+            exit 1
+          fi
+          release_tag='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          if [[ "$IMAGE_TAG" == main || "$IMAGE_TAG" == latest || "$IMAGE_TAG" == run-* ||
+                "$IMAGE_TAG" == manual-run-* || "$IMAGE_TAG" =~ $release_tag ]]; then
+            echo 'Choose a tag outside the release, development, and CI staging tags.' >&2
+            exit 1
+          fi
+
+          resolve() {
+            local name=$1 repo=$2 ref=$3 encoded sha
+            encoded=$(jq -rn --arg ref "$ref" '$ref | @uri')
+            if [[ -z "$ref" ]] || ! sha=$(
+              curl -fsS --retry 2 --connect-timeout 10 --max-time 30 \
+                "$GITHUB_API_URL/repos/$repo/commits/$encoded" |
+                jq -er '.sha | select(test("^[0-9a-f]{40}$"))'
+            ); then
+              printf 'Cannot resolve %s ref %q to a commit.\n' "$repo" "$ref" >&2
+              return 1
+            fi
+            printf '%s=%s\n' "$name" "$sha" >> "$GITHUB_OUTPUT"
+            printf -- "- \`%s\` at \`%s\`\n" "$repo" "$sha" >> "$GITHUB_STEP_SUMMARY"
+          }
+          resolve coral 2listic/coral "$CORAL_REF"
+          resolve metric_flow_x luca-heltai/metric-flow-x "$METRIC_FLOW_X_REF"
+          resolve immersx luca-heltai/immersx "$IMMERSX_REF"
+          resolve platform 2listic/dealiiX-platform "$PLATFORM_REF"
+          resolve visualizer 2listic/coral-visualizer "$VISUALIZER_REF"
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: 2listic/coral
+          ref: ${{ needs.prepare.outputs.coral }}
+          path: sources/coral
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: luca-heltai/metric-flow-x
+          ref: ${{ needs.prepare.outputs.metric_flow_x }}
+          path: sources/metric-flow-x
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: luca-heltai/immersx
+          ref: ${{ needs.prepare.outputs.immersx }}
+          path: sources/immersx
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: 2listic/dealiiX-platform
+          ref: ${{ needs.prepare.outputs.platform }}
+          path: sources/dealiix-platform
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: 2listic/coral-visualizer
+          ref: ${{ needs.prepare.outputs.visualizer }}
+          path: sources/coral-visualizer
+          persist-credentials: false
+      - name: Reserve space for the SDK and build layers
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+      - name: Build the selected stack on the native runner
+        run: bash scripts/special_container_build.sh
+      - name: Test SSH and Slurm in the running execution image
+        run: bash scripts/test_execution_container.sh "$IMAGE:$STAGING_TAG-$ARCH"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push the architecture images
+        run: |
+          read -ra components <<< "$COMPONENTS"
+          for component in "${components[@]}"; do
+            docker push "$IMAGE/$component:$STAGING_TAG-$ARCH"
+          done
+          docker push "$IMAGE:$STAGING_TAG-$ARCH"
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_TAG: ${{ inputs.image_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish AMD64 and ARM64 under the requested tag
+        run: |
+          read -ra components <<< "$COMPONENTS"
+          declare -A references
+          publish() {
+            local image=$1 target=$1:$IMAGE_TAG digest
+            docker buildx imagetools create --tag "$target" \
+              "$image:$STAGING_TAG-amd64" "$image:$STAGING_TAG-arm64"
+            digest=$(docker buildx imagetools inspect "$target" --format '{{.Manifest.Digest}}')
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            references[$image]="$target@$digest"
+            docker buildx imagetools inspect "${references[$image]}" --raw |
+              jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] |
+                (index("amd64") != null and index("arm64") != null)' >/dev/null
+            printf -- "- \`%s\`\n" "${references[$image]}" >> "$GITHUB_STEP_SUMMARY"
+          }
+          for component in "${components[@]}"; do
+            publish "$IMAGE/$component"
+          done
+          publish "$IMAGE"
+
+          bash scripts/render_release_compose.sh \
+            "${references[$IMAGE/immersx]}" "${references[$IMAGE/coral-visualizer]}" \
+            "${references[$IMAGE/dealiix-platform]}" "${references[$IMAGE]}" > compose.special.json
+          docker compose -f compose.special.json config --quiet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dealii-x-compose-${{ inputs.image_tag }}
+          path: compose.special.json
+          overwrite: true
