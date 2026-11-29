@@ -23,28 +23,27 @@ def get_json(url, headers=None):
 
 
 def resolve(repository, *, use_main=False, allow_unprefixed=False):
-    query = urlencode({"service": "ghcr.io", "scope": f"repository:{repository}:pull"})
-    token, _ = get_json(f"{REGISTRY}/token?{query}")
-    auth = {"Authorization": f"Bearer {token['token']}"}
+    auth = public_registry_auth(repository)
     tag = "main" if use_main else stable_tag(repository, auth, allow_unprefixed)
     return image_reference(repository, tag, auth)
 
 
-def stable_tag(repository, auth, allow_unprefixed):
-    stable = re.compile(("v?" if allow_unprefixed else "v") + SEMVER)
+def public_registry_auth(repository):
+    query = urlencode({"service": "ghcr.io", "scope": f"repository:{repository}:pull"})
+    token, _ = get_json(f"{REGISTRY}/token?{query}")
+    return {"Authorization": f"Bearer {token['token']}"}
+
+
+def registry_tags(repository, auth):
     path = f"/v2/{repository}/tags/list"
     url = f"{REGISTRY}{path}?n=100"
     seen = set()
-    releases = []
     while url:
         if url in seen:
             raise ValueError("Repeated registry pagination link")
         seen.add(url)
         page, headers = get_json(url, auth)
-        for tag in page["tags"] or []:
-            match = stable.fullmatch(tag)
-            if match:
-                releases.append((tuple(map(int, match.groups())), tag))
+        yield from page["tags"] or []
 
         next_link = re.search(r'<([^>]+)>\s*;\s*rel="?next"?', headers.get("Link", ""))
         url = urljoin(url, next_link[1]) if next_link else ""
@@ -52,6 +51,15 @@ def stable_tag(repository, auth, allow_unprefixed):
             next_url = urlsplit(url)
             if (next_url.scheme, next_url.netloc, next_url.path) != ("https", "ghcr.io", path):
                 raise ValueError("Unexpected registry pagination link")
+
+
+def stable_tag(repository, auth, allow_unprefixed):
+    stable = re.compile(("v?" if allow_unprefixed else "v") + SEMVER)
+    releases = []
+    for tag in registry_tags(repository, auth):
+        match = stable.fullmatch(tag)
+        if match:
+            releases.append((tuple(map(int, match.groups())), tag))
 
     if not releases:
         raise ValueError("no published stable version tag")
