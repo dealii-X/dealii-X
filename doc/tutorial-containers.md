@@ -79,3 +79,37 @@ the explicit dealii-X version, and `latest` follows the highest published
 stable release. The execution image labels record the dependency references so
 the Compose file can also be regenerated using
 `scripts/render_release_compose.sh <immersx> <visualizer> <platform> <execution>`.
+
+## Build a custom stack from Git revisions
+
+In GitHub, open **Actions → Special Docker images → Run workflow**. Select
+`main` as the workflow branch, enter an image tag such as `solver-demo`,
+and set the five dependency inputs. Each accepts a branch name, commit SHA,
+or Git tag. The defaults are `main` for Coral, MetricFlowX, Platform and
+Coral Visualizer, and `master` for ImmersX.
+
+The workflow resolves the five inputs to commit SHAs once for both
+architectures. It builds Coral and MetricFlowX from the selected sources
+and passes their images to the ImmersX build. Choose mutually compatible
+revisions with the Dockerfiles used by the tutorial stack. In particular,
+the ImmersX Dockerfile must accept `CORAL_IMAGE` and `METRIC_FLOW_X_IMAGE`.
+The build uses the deal.II SDK and submodule pins declared by the selected
+revisions.
+
+The run publishes AMD64 and ARM64 under the same requested tag on
+`ghcr.io/dealii-x/dealii-x` and on its `/coral`, `/metric-flow-x`,
+`/immersx`, `/dealiix-platform` and `/coral-visualizer` packages.
+The tags `main`, `latest`, stable release tags such as `v1.2.3`, and
+the `run-` and `manual-run-` prefixes are reserved. The run summary lists
+the resolved commits and image digests.
+
+Download `compose.special.json` from the `dealii-x-compose-<tag>` run artifact
+and put it in the dealii-X repository root. Newly created GHCR packages are
+private by default. If needed, sign in to GHCR with an account that can pull
+the packages, then start the stack using its digest-pinned Compose file.
+
+```sh
+./scripts/tutorial-init.sh
+docker compose -f compose.special.json pull
+docker compose -f compose.special.json up -d
+```
