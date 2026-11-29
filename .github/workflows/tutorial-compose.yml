@@ -6,6 +6,7 @@ on:
       - compose.yaml
       - containers/execution/**
       - scripts/tutorial-init.sh
+      - scripts/test_execution_container.sh
       - scripts/resolve_container_release.py
       - scripts/render_release_compose.sh
       - scripts/publish_latest_container.sh
@@ -127,33 +128,7 @@ jobs:
             --label "org.dealii-x.coral-visualizer=$VISUALIZER_IMAGE" \
             --label "org.dealii-x.platform=$PLATFORM_IMAGE" containers/execution
       - name: Test SSH and Slurm in the running execution image
-        run: |
-          backend=$(docker run -d --hostname slurm "$IMAGE:$TAG")
-          cleanup() {
-            local status=$?
-            if (( status != 0 )); then
-              docker logs "$backend" || true
-              docker exec "$backend" scontrol ping || true
-              if docker cp "$backend:/var/log/slurm" "$RUNNER_TEMP/slurm-logs"; then
-                find "$RUNNER_TEMP/slurm-logs" -type f -exec tail -n 80 {} +
-              fi
-            fi
-            docker rm -f "$backend" >/dev/null
-          }
-          trap cleanup EXIT
-          for attempt in {1..30}; do
-            if docker exec "$backend" ssh -i /tutorial-ssh/id_ed25519 \
-              -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=2 \
-              root@localhost 'coral-release --help >/dev/null && scontrol ping'; then
-              timeout 60 docker exec "$backend" srun --mpi=none -n 1 /bin/true
-              exit
-            fi
-            if [[ "$(docker inspect --format '{{.State.Running}}' "$backend")" == false ]]; then
-              exit 1
-            fi
-            sleep 2
-          done
-          exit 1
+        run: bash scripts/test_execution_container.sh "$IMAGE:$TAG"
       - uses: docker/login-action@v3
         if: github.event_name != 'pull_request'
         with:
