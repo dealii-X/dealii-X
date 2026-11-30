@@ -112,12 +112,12 @@
         "CLN",
         "NetCDF"
       ],
-      "checkout_sha": "5968c9ab3c86576f47e71471d9b7b4af2f9ac205",
-      "validation": "not-run",
-      "data_status": "group-case-required",
-      "working_tree_dirty": true,
-      "candidate_sha": "16cff11a8ed481f362a73e4332193d234f3dbcd6",
-      "candidate_origin": "remote-query"
+      "checkout_sha": "85375f44a6016ed39516ba1d3c9f501e6ae02888",
+      "validation": "upstream AMD64 container native input passed on one and three MPI ranks",
+      "data_status": "public synthetic lung test; anatomical case tracked in #50",
+      "working_tree_dirty": false,
+      "candidate_sha": "85375f44a6016ed39516ba1d3c9f501e6ae02888",
+      "candidate_origin": "pinned upstream AMD64 container source revision"
     },
     {
       "name": "psctoolkit",
