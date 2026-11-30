@@ -4,6 +4,10 @@ The integration code lives in `integration/`. It connects completed simulations
 through files and keeps each numerical solver in a separate process. The first
 scientific target is cardiac CSV data → systemic 1D circulation → brain/liver.
 The ExaDG alveolar and 4C pulmonary models are separate respiratory branches.
+The [4C example](https://github.com/dealii-X/dealii-X/issues/50) uses the
+published ADAVN pulmonary compartments to compute the arterial pressure and
+the MOX pulmonary venous pressure to close the 4C gas-exchange case. Its
+input generator and instructions are in `integration/examples/pulmonary_exchange/`.
 Tissue/cell models are a later extension.
 
 Remaining work and upstream ports are tracked centrally in
@@ -14,9 +18,8 @@ follow-up to its issue here. Implementation review: [PR #39](https://github.com/
 The 2026-10-27 upstream review covers all 13 components and five nested
 PSCToolkit repositories; its report and exact observed refs are recorded in
 `integration/UPSTREAM_AUDIT_2026-10-27.md` and the adjacent JSON snapshot.
-Observed branch tips do not replace validated source pins. In particular,
-current MetricFlowX uses a consolidated terminal CSV contract that needs adapter
-migration, and 4C's merged oxygen fix still needs adoption in the integration.
+The audit records the versions observed at the time. The pulmonary example
+uses a 4C revision containing the merged oxygen inversion fix.
 [Open question #41](https://github.com/dealii-X/dealii-X/issues/41) discusses
 full ADAVN versus reduced ADAN56 without changing the implemented baseline.
 

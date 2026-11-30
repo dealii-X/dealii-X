@@ -1,0 +1,383 @@
+# SPDX-License-Identifier: LGPL-3.0-or-later
+# Adapted from 4C at 85375f44a6016ed39516ba1d3c9f501e6ae02888.
+# Upstream path: tests/input_files/porofluid_pressure_based_elast_scatra_2D_quad4_nodetopoint_artery_airway_coupling_mono.4C.yaml
+# The renderer supplies the mesh, time settings, and blood pressure histories.
+# Native units for this case are kg, mm, s, and kPa.
+TITLE:
+  - "$title with embedded artery, vein, and airway trees."
+PROBLEM SIZE:
+  DIM: $dimension
+PROBLEM TYPE:
+  PROBLEMTYPE: "porofluid_pressure_based_elasticity_scatra"
+IO/RUNTIME VTK OUTPUT:
+  OUTPUT_DATA_FORMAT: ascii
+porofluid_elasticity_scatra_dynamic:
+  total_simulation_time: $final_time_s
+  time_integration:
+    number_of_time_steps: $steps
+    time_step_size: $time_step_s
+    theta: 1
+  output:
+    restart_data_every: $steps
+    result_data_every: $steps
+  coupling_scheme: twoway_monolithic
+  artery_coupling_active: true
+porofluid_elasticity_scatra_dynamic/monolithic:
+  nonlinear_solver:
+    linear_solver_id: 1
+    residual:
+      global_tolerance: $global_residual_tolerance
+STRUCTURAL DYNAMIC:
+  DYNAMICTYPE: "OneStepTheta"
+  LINEAR_SOLVER: 1
+STRUCTURAL DYNAMIC/ONESTEPTHETA:
+  THETA: 1
+porofluid_dynamic:
+  initial_condition:
+    type: by_condition
+porofluid_dynamic/artery_coupling:
+  coupling_method: node_to_point
+  reaction_terms:
+    artery_function_ids: "0"
+    artery_scaling: "0"
+    homogenized_function_ids: "0 0 0"
+    homogenized_scaling: "0 0 0"
+  evaluate_in_reference_configuration: true
+  print_coupling_pairs_summary: true
+porofluid_elasticity_dynamic:
+  solve_structure: false
+  coupling_scheme: twoway_monolithic
+SCALAR TRANSPORT DYNAMIC:
+  SOLVERTYPE: "nonlinear"
+  MAXTIME: $final_time_s
+  NUMSTEP: $steps
+  THETA: 1
+  INITIALFIELD: "field_by_condition"
+  SKIPINITDER: true
+  LINEAR_SOLVER: 1
+SCALAR TRANSPORT DYNAMIC/STABILIZATION:
+  STABTYPE: "no_stabilization"
+  DEFINITION_TAU: "Zero"
+  ASSUGRDIFF: $scalar_artificial_diffusion
+  DEFINITION_ASSGD: "artificial_linear"
+  EVALUATION_TAU: "integration_point"
+  EVALUATION_MAT: "integration_point"
+SCALAR TRANSPORT DYNAMIC/NONLINEAR:
+  CONVTOL: 1e-08
+  ABSTOLRES: -1
+SCALAR TRANSPORT DYNAMIC/ARTERY COUPLING:
+  coupling_method: node_to_point
+  reaction_terms:
+    artery_function_ids: "0 0"
+    artery_scaling: "0 0"
+    homogenized_function_ids: "0 0 0 0"
+    homogenized_scaling: "0 0 0 0"
+ARTERIAL DYNAMIC:
+  DYNAMICTYPE: "Stationary"
+  SOLVESCATRA: true
+  LINEAR_SOLVER: 1
+  INITIALFIELD: "field_by_condition"
+SOLVER 1:
+  SOLVER: "UMFPACK"
+  NAME: "solver"
+MATERIALS:
+  - MAT: 1
+    MAT_FluidPoroMultiPhaseReactions:
+      LOCAL: false
+      PERMEABILITY: 0.0012
+      NUMMAT: 3
+      MATIDS: [12, 13, 14]
+      NUMFLUIDPHASES_IN_MULTIPHASEPORESPACE: 1
+      NUMREAC: 1
+      REACIDS: [50]
+  - MAT: 50
+    MAT_FluidPoroSingleReaction:
+      NUMSCAL: 4
+      TOTALNUMDOF: 3
+      NUMVOLFRAC: 1
+      SCALE: [1, 1, 1]
+      COUPLING: "scalar_by_function"
+      FUNCTID: 4
+  - MAT: 2
+    MAT_StructPoro:
+      MATID: 20
+      POROLAWID: 200
+      INITPOROSITY: 0.8
+  - MAT: 20
+    MAT_Struct_StVenantKirchhoff:
+      YOUNG: 0.73
+      NUE: 0.3
+      DENS: 1e-06
+  - MAT: 200
+    MAT_PoroLawDensityDependent:
+      DENSITYLAWID: 202
+  - MAT: 202
+    MAT_PoroDensityLawExp:
+      BULKMODULUS: 1e+15
+  - MAT: 12
+    MAT_FluidPoroSinglePhase:
+      DENSITYLAWID: 122
+      DENSITY: 1e-09
+      RELPERMEABILITYLAWID: 125
+      VISCOSITY_LAW_ID: 124
+      DOFTYPEID: 121
+  - MAT: 121
+    MAT_FluidPoroSinglePhaseDofPressure:
+      PHASELAWID: 123
+  - MAT: 122
+    MAT_PoroDensityLawExp:
+      BULKMODULUS: 1e+12
+  - MAT: 123
+    MAT_PhaseLawConstraint: {}
+  - MAT: 124
+    MAT_FluidPoroViscosityLawConstant:
+      VALUE: 1.5e-08
+  - MAT: 125
+    MAT_FluidPoroRelPermeabilityLawConstant:
+      VALUE: 1
+  - MAT: 13
+    MAT_FluidPoroSingleVolFrac:
+      DENSITY: 1.03e-06
+      DIFFUSIVITY: 1
+      AddScalarDependentFlux: false
+  - MAT: 14
+    MAT_FluidPoroVolFracPressure:
+      PERMEABILITY: 0.00015
+      VISCOSITY_LAW_ID: 141
+  - MAT: 141
+    MAT_FluidPoroViscosityLawConstant:
+      VALUE: 4e-06
+  - MAT: 3
+    MAT_CNST_ART:
+      VISCOSITY: 4e-06
+      DENS: 1.03e-06
+      YOUNG: 400
+      NUE: 0.5
+      TH: 1.63
+      PEXT1: 0
+      PEXT2: 0
+  - MAT: 4
+    MAT_CNST_ART:
+      VISCOSITY: 1.5e-08
+      DENS: 1e-09
+      YOUNG: 400
+      NUE: 0.5
+      TH: 1.63
+      PEXT1: 0
+      PEXT2: 0
+  - MAT: 6
+    MAT_matlist:
+      LOCAL: false
+      NUMMAT: 2
+      MATIDS: [10, 11]
+  - MAT: 7
+    MAT_scatra:
+      DIFFUSIVITY: 17.6
+  - MAT: 8
+    MAT_scatra:
+      DIFFUSIVITY: 1480
+  - MAT: 9
+    MAT_matlist:
+      LOCAL: false
+      NUMMAT: 2
+      MATIDS: [7, 8]
+  - MAT: 10
+    MAT_scatra:
+      DIFFUSIVITY: 2.18
+  - MAT: 11
+    MAT_scatra:
+      DIFFUSIVITY: 1.48
+  - MAT: 5
+    MAT_matlist_reactions:
+      LOCAL: false
+      NUMMAT: 4
+      MATIDS: [301, 302, 303, 304]
+      NUMREAC: 2
+      REACIDS: [401, 402]
+  - MAT: 301
+    MAT_scatra_multiporo_fluid:
+      DIFFUSIVITY: 17.6
+      PHASEID: 0
+  - MAT: 302
+    MAT_scatra_multiporo_volfrac:
+      DIFFUSIVITY: 2.18
+      PHASEID: 1
+  - MAT: 303
+    MAT_scatra_multiporo_fluid:
+      DIFFUSIVITY: 1480
+      PHASEID: 0
+  - MAT: 304
+    MAT_scatra_multiporo_volfrac:
+      DIFFUSIVITY: 1.48
+      PHASEID: 1
+  - MAT: 401
+    MAT_scatra_reaction:
+      NUMSCAL: 4
+      STOICH: [-1, 1, 0, 0]
+      REACCOEFF: 1
+      COUPLING: "by_function"
+      ROLE: [9, 9, 0, 0]
+  - MAT: 402
+    MAT_scatra_reaction:
+      NUMSCAL: 4
+      STOICH: [0, 0, 1, -1]
+      REACCOEFF: 1
+      COUPLING: "by_function"
+      ROLE: [0, 0, 11, 11]
+CLONING MATERIAL MAP:
+  - SRC_FIELD: "structure"
+    SRC_MAT: 2
+    TAR_FIELD: "porofluid"
+    TAR_MAT: 1
+  - SRC_FIELD: "structure"
+    SRC_MAT: 2
+    TAR_FIELD: "scatra"
+    TAR_MAT: 5
+  - SRC_FIELD: "artery"
+    SRC_MAT: 3
+    TAR_FIELD: "artery_scatra"
+    TAR_MAT: 9
+  - SRC_FIELD: "artery"
+    SRC_MAT: 4
+    TAR_FIELD: "artery_scatra"
+    TAR_MAT: 6
+FUNCT1:
+  - COMPONENT: 0
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.0"
+  - COMPONENT: 1
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.1"
+  - COMPONENT: 2
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "$initial_blood_pressure_kpa"
+FUNCT2:
+  - COMPONENT: 0
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.19"
+  - COMPONENT: 1
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "1.883e-4"
+  - COMPONENT: 2
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.1"
+  - COMPONENT: 3
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.088"
+FUNCT3:
+  - COMPONENT: 0
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "1.883e-4"
+  - COMPONENT: 1
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.088"
+FUNCT4:
+  - VARFUNCTION: "0.0"
+FUNCT5:
+$arterial_pressure_table
+FUNCT6:
+$venous_pressure_table
+FUNCT7:
+  - COMPONENT: 0
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.19"
+  - COMPONENT: 1
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.1"
+FUNCT8:
+  - COMPONENT: 0
+    SYMBOLIC_FUNCTION_OF_SPACE_TIME: "0.0"
+FUNCT9:
+  - POROMULTIPHASESCATRA_FUNCTION: "LUNG_OXYGEN_EXCHANGE_LAW"
+    PARAMS:
+      rho_oxy: 1.429e-09
+      DiffAdVTLC: 5.38
+      alpha_oxy: 0.00021
+      rho_air: 1e-09
+      rho_bl: 1.03e-06
+      n: 3
+      P_oB50: 3.6
+      NC_Hb: 0.25
+      P_atmospheric: 101.3
+      volfrac_blood_ref: 0.3
+FUNCT10:
+  - SYMBOLIC_FUNCTION_OF_SPACE_TIME: "2.5e-1*(1-cos(2*pi*t/$respiratory_period_s))"
+FUNCT11:
+  - POROMULTIPHASESCATRA_FUNCTION: "LUNG_CARBONDIOXIDE_EXCHANGE_LAW"
+    PARAMS:
+      rho_CO2: 1.98e-09
+      DiffsolAdVTLC: 0.0045192
+      pH: 7.352
+      rho_air: 1e-09
+      rho_bl: 1.03e-06
+      rho_oxy: 1.429e-09
+      n: 3
+      P_oB50: 3.6
+      C_Hb: 18.2
+      NC_Hb: 0.25
+      alpha_oxy: 0.00021
+      P_atmospheric: 101.3
+      ScalingFormmHg: 0.1333
+      volfrac_blood_ref: 0.1
+DESIGN $air_entity PORO DIRICH CONDITIONS:
+  - E: $air_entity_id
+    NUMDOF: 3
+    ONOFF: [1, 0, 0]
+    VAL: [0, 0, 0]
+    FUNCT: [0, 0, 0]
+DESIGN POINT DIRICH CONDITIONS:
+  - E: 1
+    NUMDOF: 1
+    ONOFF: [1]
+    VAL: [1]
+    FUNCT: [5]
+  - E: 2
+    NUMDOF: 1
+    ONOFF: [1]
+    VAL: [1]
+    FUNCT: [6]
+  - E: 3
+    NUMDOF: 1
+    ONOFF: [1]
+    VAL: [1]
+    FUNCT: [10]
+DESIGN $tissue_entity DIRICH CONDITIONS:
+  - E: 1
+    NUMDOF: $dimension
+    ONOFF: $solid_constraint_mask
+    VAL: $solid_constraint_values
+    FUNCT: $solid_constraint_values
+DESIGN POINT TRANSPORT DIRICH CONDITIONS:
+  - E: 1
+    NUMDOF: 2
+    ONOFF: [1, 1]
+    VAL: [0.0001883, 0.088]
+    FUNCT: [0, 0]
+  - E: 3
+    NUMDOF: 2
+    ONOFF: [1, 1]
+    VAL: [0.19, 0.1]
+    FUNCT: [0, 0]
+DESIGN 1D ARTERY/AIRWAY TO POROFLUID NONCONF COUPLING CONDITIONS:
+$flow_coupling_conditions
+DESIGN 1D ARTERY/AIRWAY TO SCATRA NONCONF COUPLING CONDITIONS:
+$scalar_coupling_conditions
+DESIGN $tissue_entity PORO DIRICH CONDITIONS:
+  - E: 1
+    NUMDOF: 3
+    ONOFF: [0, 1, 0]
+    VAL: [0, 0.1, 0]
+    FUNCT: [0, 0, 0]
+DESIGN POINT INITIAL FIELD CONDITIONS:
+  - E: 1
+    FIELD: "ScaTra"
+    FUNCT: 3
+  - E: 1
+    FIELD: "Artery"
+    FUNCT: 5
+  - E: 2
+    FIELD: "Artery"
+    FUNCT: 6
+  - E: 3
+    FIELD: "ScaTra"
+    FUNCT: 7
+  - E: 3
+    FIELD: "Artery"
+    FUNCT: 8
+${network_initial_conditions}DESIGN $tissue_entity INITIAL FIELD CONDITIONS:
+  - E: 1
+    FIELD: "PoroMultiFluid"
+    FUNCT: 1
+  - E: 1
+    FIELD: "ScaTra"
+    FUNCT: 2
+$mesh
