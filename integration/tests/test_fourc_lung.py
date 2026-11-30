@@ -1,3 +1,4 @@
+from importlib.util import find_spec
 import re
 import unittest
 from pathlib import Path
@@ -53,6 +54,10 @@ class FourCLungTests(unittest.TestCase):
             final_time += .1
         self.assertIn(f"TIMES: [0.0, 0.1, {final_time}]", deck)
 
+    @unittest.skipUnless(
+        all(find_spec(name) is not None for name in ("fast_simplification", "skimage", "tetgen")),
+        "anatomical mesh dependencies are optional",
+    )
     def test_smoothed_tetrahedra_are_oriented_with_reflected_affine(self):
         lattice = np.indices((24, 24, 24)) - 12
         mask = np.sum(lattice ** 2, axis=0) <= 8 ** 2

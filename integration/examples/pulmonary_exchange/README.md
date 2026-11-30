@@ -100,6 +100,17 @@ the actual number of coupling pairs, final time and runtime, along with
 the ranges and bounds checks for the gas mass fractions in tissue and
 discrete networks.
 
+| Anatomical grid | Normotensive end time | Severe hypertension end time | MPI ranks |
+| --- | ---: | ---: | ---: |
+| `tiny` | 8.00 s | 11.63 s | 3 |
+| `small` | 4.00 s | 3.64 s | 3 |
+| `large` | 4.00 s | 3.64 s | 8 |
+
+In these runs all coupling pairs were active and the recorded O₂ and CO₂
+mass fractions stayed in [0, 1] in both the tissue and the discrete networks.
+The whole-left runs saved fields every 0.04 s. The lobe runs saved their
+initial and final fields.
+
 ## Inputs and boundary conditions
 
 - The ADAVN pulmonary artery, capillary and vein compartments solve equations
