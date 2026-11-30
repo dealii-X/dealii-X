@@ -54,10 +54,12 @@ because the default 10⁻⁸ is below the observed residual floor at the
 millimetre geometry scale. The increment tolerance stays at 10⁻⁸.
 4C's linear artificial diffusion stabilizes scalar transport in the anatomical
 decks. It changes the spatial discretization of scalar transport and should
-be considered when evaluating gas distributions under refinement. With the
-current coefficients, the whole-left grid still encounters a negative oxygen
-concentration near the first arterial peak. See [#50][tracking] for the
-figures and the current assessment.
+be considered when evaluating gas distributions under refinement. The
+whole-left deck uses a provisional 4C vascular terminal pressure coupling
+coefficient (`PENALTY`) of 300. With the lobe and regression coefficient
+of 1,000, 4C reports a negative oxygen concentration near the first arterial
+peak on the whole-left grid. The value of 300 needs calibration against
+pulmonary pressure and flow measurements. See [#50][tracking].
 
 ## 2D regression
 

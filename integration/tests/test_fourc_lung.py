@@ -104,3 +104,7 @@ class FourCLungTests(unittest.TestCase):
         expanded = self.render(geometry=geometry)
         self.assertEqual(expanded.count('DNODE 10"'), 1)
         self.assertEqual(expanded.count('  - E: 10\n    COUPLING_TYPE: "AIRWAY"'), 2)
+        whole = self.render(size="large", geometry=geometry)
+        self.assertEqual(whole.count("    PENALTY: 300\n"), 4)
+        self.assertEqual(whole.count("    PENALTY: 100\n"), 4)
+        self.assertEqual(whole.count("    PENALTY: 100000\n"), 3)

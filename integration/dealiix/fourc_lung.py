@@ -135,7 +135,7 @@ def _anatomical_mesh(geometry):
     })
 
 
-def _coupling_conditions(blood_count, airway_count, *, scalar):
+def _coupling_conditions(blood_count, airway_count, *, scalar, blood_flow_penalty=1000):
     entries = []
     for index in range(blood_count + airway_count):
         airway = index >= blood_count
@@ -149,7 +149,7 @@ def _coupling_conditions(blood_count, airway_count, *, scalar):
         else:
             entries.extend(("    NUMDOF: 1", "    COUPLEDDOF_REDUCED: [1]",
                             f"    COUPLEDDOF_PORO: {'[1]' if airway else '[3]'}",
-                            f"    PENALTY: {100000 if airway else 1000}"))
+                            f"    PENALTY: {100000 if airway else blood_flow_penalty}"))
     return "\n".join(entries)
 
 
@@ -209,7 +209,10 @@ def render_fourc(template, *, size, times_s, arterial_pressure_pa, venous_pressu
         solid_constraint_mask=[1] * dimension,
         solid_constraint_values=[0] * dimension,
         network_initial_conditions="" if geometry is None else NETWORK_INITIAL_CONDITIONS,
-        flow_coupling_conditions=_coupling_conditions(artery + vein, airway, scalar=False),
+        flow_coupling_conditions=_coupling_conditions(
+            artery + vein, airway, scalar=False,
+            blood_flow_penalty=300 if geometry is not None and size == "large" else 1000,
+        ),
         scalar_coupling_conditions=_coupling_conditions(artery + vein, airway, scalar=True),
         global_residual_tolerance="1e-8" if geometry is None else "1e-5",
         scalar_artificial_diffusion="false" if geometry is None else "true",
