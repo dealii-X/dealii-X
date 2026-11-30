@@ -54,13 +54,16 @@ RUN --mount=type=cache,id=fourc-ccache-${TARGETARCH},target=/ccache \
 RUN --mount=type=cache,id=fourc-ccache-${TARGETARCH},target=/ccache \
     cmake -S source -B native -G Ninja \
         -DCMAKE_C_COMPILER=/usr/bin/mpicc -DCMAKE_CXX_COMPILER=/usr/bin/mpicxx \
+        -DCMAKE_C_COMPILER_LAUNCHER:FILEPATH=/usr/bin/ccache \
+        -DCMAKE_CXX_COMPILER_LAUNCHER:FILEPATH=/usr/bin/ccache \
         -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/4c -DCMAKE_INSTALL_LIBDIR=lib \
         -DFOUR_C_TRILINOS_ROOT=/opt/4c -DFOUR_C_WITH_VTK=ON \
         -DFOUR_C_WITH_DEAL_II=OFF -DFOUR_C_WITH_PYTHON=OFF \
         -DFOUR_C_ENABLE_METADATA_GENERATION=OFF -DFOUR_C_ENABLE_DOCUMENTATION=OFF \
         -DFOUR_C_WITH_GOOGLETEST=OFF -DFOUR_C_WITH_GOOGLE_BENCHMARK=OFF \
-    && grep -Eq '^CMAKE_CXX_COMPILER_LAUNCHER:[^=]+=ccache$' native/CMakeCache.txt \
-    && grep -m 1 'ccache /usr/bin/mpicxx' native/compile_commands.json \
+    && grep -Fx 'CMAKE_CXX_COMPILER_LAUNCHER:FILEPATH=/usr/bin/ccache' native/CMakeCache.txt \
+    && ninja -C native -t commands 4C > native/commands.log \
+    && grep -m 1 -F '/usr/bin/ccache /usr/bin/mpicxx ' native/commands.log \
     && cmake --build native --parallel "$NPROCS" --target 4C post_processor post_monitor \
     && cmake --install native \
     && ccache --show-stats \
