@@ -6,15 +6,18 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
+import time
 import xml.etree.ElementTree as ET
 
 import numpy as np
 
 from .adavn_pulmonary import solve_pulmonary_arterial_pressure
 from .fourc_lung import CELLS_PER_SIDE, render_fourc
+from .lung3d import PROFILES
 from .mox import catalog, read_history, verified_file
 from .sources import sha256
 
@@ -24,7 +27,15 @@ TEMPLATE = INTEGRATION / "examples/pulmonary_exchange/lung.4C.yaml.in"
 LEGEND = "4_chambers_electromechanics_legend.md"
 
 
-def prepare(assets, case, size, output, time_step_s, duration_s=None):
+def prepare(assets, case, size, output, time_step_s, duration_s=None, geometry_path=None):
+    geometry = None
+    if geometry_path is not None:
+        geometry = json.loads(geometry_path.read_text())
+        if size not in PROFILES or geometry.get("size") != size:
+            raise ValueError("Select the size matching the supplied Lung3D geometry")
+    elif size not in CELLS_PER_SIDE:
+        raise ValueError(f"Select a Lung3D geometry for {size} with --geometry")
+
     definition = catalog()["cases"][case]
     source = verified_file(assets, definition["filename"])
     legend = verified_file(assets, LEGEND)
@@ -51,7 +62,7 @@ def prepare(assets, case, size, output, time_step_s, duration_s=None):
     deck = render_fourc(
         TEMPLATE.read_text(), size=size, times_s=sample_times,
         arterial_pressure_pa=arterial, venous_pressure_pa=venous,
-        cardiac_period_s=period, time_step_s=time_step_s, steps=steps,
+        cardiac_period_s=period, time_step_s=time_step_s, steps=steps, geometry=geometry,
     )
 
     output.mkdir(parents=True, exist_ok=False)
@@ -66,7 +77,13 @@ def prepare(assets, case, size, output, time_step_s, duration_s=None):
         "status": "PREPARED",
         "case": case,
         "size": size,
-        "tissue_cells": CELLS_PER_SIDE[size] ** 2,
+        "tissue_cells": len(geometry["tetrahedra"]) if geometry else CELLS_PER_SIDE[size] ** 2,
+        "expected_coupling_pairs": (
+            sum(len(tree["terminals"]) for tree in geometry["trees"].values()) if geometry else 6
+        ),
+        "geometry": {
+            **geometry["source"], "sha256": sha256(geometry_path)
+        } if geometry else {"source": "4C synthetic two-dimensional regression"},
         "source_history_end_s": history_end,
         "simulated_end_s": float(sample_times[-1]),
         "steps": steps,
@@ -100,10 +117,14 @@ def write_receipt(output, receipt):
 
 
 def summarize_fourc(output, final_time_s):
-    """Verify the final 4C output and report ranges across the discrete networks."""
+    """Verify the final 4C output and report ranges in the networks and tissue."""
     collections = {
         "artery": {"pressure": "pressure_kPa", "ele_volflow": "flow_mm3_s"},
         "artery_scatra": {"phi_1": "oxygen_mass_fraction", "phi_2": "carbon_dioxide_mass_fraction"},
+        "scatra": {
+            "phi_1": "air_oxygen_mass_fraction", "phi_2": "blood_oxygen_mass_fraction",
+            "phi_3": "air_carbon_dioxide_mass_fraction", "phi_4": "blood_carbon_dioxide_mass_fraction",
+        },
     }
     ranges = {}
     for collection, fields in collections.items():
@@ -122,7 +143,8 @@ def summarize_fourc(output, final_time_s):
         for name, samples in values.items():
             if not samples or not all(map(math.isfinite, samples)):
                 raise ValueError(f"Missing or nonfinite 4C field: {name}")
-            ranges[fields[name]] = [min(samples), max(samples)]
+        ranges[collection] = {fields[name]: [min(samples), max(samples)]
+                              for name, samples in values.items()}
     return ranges
 
 
@@ -135,16 +157,32 @@ def run_fourc(output, receipt, binary, ranks, launcher):
         command = [*shlex.split(launcher), "-n", str(ranks), *command]
     receipt.update(status="RUNNING", ranks=ranks, command=command)
     write_receipt(output, receipt)
+    start = time.perf_counter()
     try:
-        with (output / "fourc.log").open("w") as log:
+        log_path = output / "fourc.log"
+        with log_path.open("w") as log:
             subprocess.run(command, cwd=output, stdout=log, stderr=subprocess.STDOUT, check=True)
-        receipt["final_discrete_network_ranges"] = summarize_fourc(output, receipt["simulated_end_s"])
+        pairs = re.findall(
+            r"(\d+) Artery-to-PoroMultiphaseScatra coupling pairs are active", log_path.read_text()
+        )
+        expected = receipt["expected_coupling_pairs"]
+        if pairs != [str(expected)] * 2:
+            raise ValueError(f"Expected {expected} active flow and scalar coupling pairs, found {pairs}")
+        receipt["active_coupling_pairs"] = expected
+        ranges = summarize_fourc(output, receipt["simulated_end_s"])
+        receipt["final_discrete_network_ranges"] = ranges["artery"] | ranges["artery_scatra"]
+        receipt["final_tissue_scalar_ranges"] = ranges["scatra"]
+        receipt["final_mass_fractions_in_unit_interval"] = all(
+            0.0 <= minimum <= maximum <= 1.0
+            for minimum, maximum in (ranges["artery_scatra"] | ranges["scatra"]).values()
+        )
     except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as error:
         receipt.update(status="FAILED", error=str(error))
         raise
     else:
         receipt["status"] = "COMPLETED"
     finally:
+        receipt["elapsed_wall_s"] = time.perf_counter() - start
         write_receipt(output, receipt)
 
 
@@ -152,7 +190,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, required=True, help="Verified MOX asset directory")
     parser.add_argument("--case", choices=tuple(catalog()["cases"]), required=True)
-    parser.add_argument("--size", choices=tuple(CELLS_PER_SIDE), default="tiny")
+    parser.add_argument("--size", choices=tuple(dict.fromkeys((*CELLS_PER_SIDE, *PROFILES))), default="tiny")
+    parser.add_argument("--geometry", type=Path, help="Anatomical JSON from dealiix.lung3d")
     parser.add_argument("--output", type=Path, required=True, help="New directory for this run")
     parser.add_argument("--time-step", type=float, default=0.01)
     parser.add_argument("--duration", type=float, help="Stop early for a smoke test")
@@ -163,7 +202,9 @@ def main():
     if args.ranks < 1:
         parser.error("--ranks must be positive")
     try:
-        receipt = prepare(args.assets, args.case, args.size, args.output, args.time_step, args.duration)
+        receipt = prepare(
+            args.assets, args.case, args.size, args.output, args.time_step, args.duration, args.geometry
+        )
         if args.fourc:
             run_fourc(args.output, receipt, args.fourc, args.ranks, args.launcher)
     except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as error:

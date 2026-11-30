@@ -6,6 +6,7 @@ from string import Template
 from .contracts import UNITS, finite
 
 CELLS_PER_SIDE = {"tiny": 5, "small": 10, "medium": 15}
+ANATOMICAL_NETWORKS = ("artery", "vein", "airway")
 
 # Keep the three original 1D trees and their coupling sites fixed under refinement.
 # Each tree has one exterior node, one junction and two tissue terminals.
@@ -14,6 +15,21 @@ NETWORKS = (
     (3, ((0, -0.5), (0, -0.45), (-0.25, -0.45), (0.25, -0.45))),  # vein
     (4, ((-0.5, 0), (-0.4, 0), (-0.35, 0.25), (-0.35, -0.25))),  # airway
 )
+NETWORK_INITIAL_CONDITIONS = """DESIGN LINE INITIAL FIELD CONDITIONS:
+  - E: 1
+    FIELD: "ScaTra"
+    FUNCT: 3
+  - E: 2
+    FIELD: "ScaTra"
+    FUNCT: 7
+"""
+
+
+def _mesh_sections(sections):
+    return "\n".join(
+        f"{name}:\n" + "\n".join(f'  - "{entry}"' for entry in entries)
+        for name, entries in sections.items()
+    )
 
 
 def _mesh(cells):
@@ -56,7 +72,7 @@ def _mesh(cells):
                 "KINEM nonlinear THICKNESS 1 PLANE_ASSUMPTION plane_strain TYPE PoroMultiReac"
             )
 
-    sections = {
+    return _mesh_sections({
         "DNODE-NODE TOPOLOGY": points,
         "DLINE-NODE TOPOLOGY": [
             f"NODE {index} DLINE {edge_id}"
@@ -69,11 +85,72 @@ def _mesh(cells):
         ],
         "STRUCTURE ELEMENTS": tissue_elements,
         "ARTERY ELEMENTS": line_elements,
-    }
-    return "\n".join(
-        f"{name}:\n" + "\n".join(f'  - "{entry}"' for entry in entries)
-        for name, entries in sections.items()
-    )
+    })
+
+
+def _anatomical_mesh(geometry):
+    coordinates = list(geometry["points_mm"])
+    tissue_nodes = len(coordinates)
+    tetrahedra = geometry["tetrahedra"]
+    points = []
+    lines = []
+    line_elements = []
+    next_terminal = 4
+    for group, name in enumerate(ANATOMICAL_NETWORKS, 1):
+        tree = geometry["trees"][name]
+        start = len(coordinates) + 1
+        coordinates.extend(tree["points_mm"])
+        roots = tree["roots"] if "roots" in tree else [tree["root"]]
+        if not roots or not tree["terminals"]:
+            raise ValueError(f"Expected at least one {name} root and one terminal")
+        points.extend(f"NODE {start + root} DNODE {group}" for root in roots)
+        points.extend(f"NODE {start + tip} DNODE {tag}"
+                      for tag, tip in enumerate(tree["terminals"], next_terminal))
+        next_terminal += len(tree["terminals"])
+        material = 4 if name == "airway" else 3
+        initial_field = 2 if name == "airway" else 1
+        lines.extend(f"NODE {node} DLINE {initial_field}"
+                     for node in range(start, len(coordinates) + 1))
+        for (a, b), radius in zip(tree["edges"], tree["radii_mm"], strict=True):
+            element_id = len(tetrahedra) + len(line_elements) + 1
+            line_elements.append(
+                f"{element_id} ART LINE2 {start + a} {start + b} MAT {material} GP 3 "
+                f"TYPE PressureBased DIAM {2 * radius}"
+            )
+
+    return _mesh_sections({
+        "DNODE-NODE TOPOLOGY": points,
+        "DLINE-NODE TOPOLOGY": lines,
+        "DSURF-NODE TOPOLOGY": [f"NODE {index + 1} DSURFACE 1"
+                                for index in geometry["air_boundary"]],
+        "DVOL-NODE TOPOLOGY": [f"NODE {index} DVOL 1" for index in range(1, tissue_nodes + 1)],
+        "NODE COORDS": [f"NODE {index} COORD {x} {y} {z}"
+                        for index, (x, y, z) in enumerate(coordinates, 1)],
+        "STRUCTURE ELEMENTS": [
+            f"{index} SOLIDPORO_PRESSURE_BASED TET4 {a + 1} {b + 1} {c + 1} {d + 1} "
+            "MAT 2 KINEM nonlinear TYPE PoroMultiReac"
+            for index, (a, b, c, d) in enumerate(tetrahedra, 1)
+        ],
+        "ARTERY ELEMENTS": line_elements,
+    })
+
+
+def _coupling_conditions(blood_count, airway_count, *, scalar):
+    entries = []
+    for index in range(blood_count + airway_count):
+        airway = index >= blood_count
+        entries.append(f"  - E: {index + 4}")
+        if airway:
+            entries.append('    COUPLING_TYPE: "AIRWAY"')
+        if scalar:
+            entries.extend(("    NUMDOF: 2", "    COUPLEDDOF_REDUCED: [1, 2]",
+                            f"    COUPLEDDOF_PORO: {'[1, 3]' if airway else '[2, 4]'}",
+                            f"    PENALTY: {1000 if airway else 100}"))
+        else:
+            entries.extend(("    NUMDOF: 1", "    COUPLEDDOF_REDUCED: [1]",
+                            f"    COUPLEDDOF_PORO: {'[1]' if airway else '[3]'}",
+                            f"    PENALTY: {100000 if airway else 1000}"))
+    return "\n".join(entries)
 
 
 def _pressure_table(times_s, pressure_kpa):
@@ -89,9 +166,9 @@ def _pressure_table(times_s, pressure_kpa):
 
 
 def render_fourc(template, *, size, times_s, arterial_pressure_pa, venous_pressure_pa,
-                 cardiac_period_s, time_step_s, steps):
+                 cardiac_period_s, time_step_s, steps, geometry=None):
     """Create a 4C deck for the requested grid and covered, nonperiodic time interval."""
-    if size not in CELLS_PER_SIDE:
+    if geometry is None and size not in CELLS_PER_SIDE:
         raise ValueError(f"Unknown lung size {size!r}; choose {', '.join(CELLS_PER_SIDE)}")
     time_step_s = finite(time_step_s)
     cardiac_period_s = finite(cardiac_period_s)
@@ -118,7 +195,24 @@ def render_fourc(template, *, size, times_s, arterial_pressure_pa, venous_pressu
         accumulated_time_s += time_step_s
     times_s[-1] = max(times_s[-1], final_time_s, accumulated_time_s)
 
+    dimension = 2 if geometry is None else 3
+    terminal_counts = [2, 2, 2] if geometry is None else [
+        len(geometry["trees"][name]["terminals"]) for name in ANATOMICAL_NETWORKS
+    ]
+    artery, vein, airway = terminal_counts
     return Template(template).substitute(
+        title="Synthetic lung exchange" if geometry is None else "Segmentation-derived lung exchange",
+        dimension=dimension,
+        air_entity="LINE" if geometry is None else "SURF",
+        air_entity_id=4 if geometry is None else 1,
+        tissue_entity="SURF" if geometry is None else "VOL",
+        solid_constraint_mask=[1] * dimension,
+        solid_constraint_values=[0] * dimension,
+        network_initial_conditions="" if geometry is None else NETWORK_INITIAL_CONDITIONS,
+        flow_coupling_conditions=_coupling_conditions(artery + vein, airway, scalar=False),
+        scalar_coupling_conditions=_coupling_conditions(artery + vein, airway, scalar=True),
+        global_residual_tolerance="1e-8" if geometry is None else "1e-5",
+        scalar_artificial_diffusion="false" if geometry is None else "true",
         final_time_s=final_time_s,
         time_step_s=time_step_s,
         steps=steps,
@@ -126,5 +220,5 @@ def render_fourc(template, *, size, times_s, arterial_pressure_pa, venous_pressu
         initial_blood_pressure_kpa=arterial[0] / 2 + venous[0] / 2,
         arterial_pressure_table=_pressure_table(times_s, arterial),
         venous_pressure_table=_pressure_table(times_s, venous),
-        mesh=_mesh(CELLS_PER_SIDE[size]),
+        mesh=_mesh(CELLS_PER_SIDE[size]) if geometry is None else _anatomical_mesh(geometry),
     )
