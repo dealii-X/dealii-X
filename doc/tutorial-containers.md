@@ -119,3 +119,37 @@ the packages, then start the stack using its digest-pinned Compose file.
 docker compose -f compose.special.json pull
 docker compose -f compose.special.json up -d
 ```
+
+## Optional 4C execution image
+
+The 4C workflow builds and tests native AMD64 and ARM64 images. The upstream
+4C image publishes AMD64. The dealii-X recipe uses Ubuntu Noble OpenMPI, with
+4C's own Trilinos kept under `/opt/4c`. The execution image exposes `4C`,
+`post_processor`, and `post_monitor` through launchers that use those private
+libraries.
+
+Run the tutorial with the published 4C execution service after its successful
+multi-architecture build.
+
+```bash
+DEALIIX_TAG=4c-main docker compose up -d
+```
+
+To build the layer locally with the published standalone 4C image, choose a
+local tag and combine the Compose files.
+
+```bash
+export DEALIIX_TAG=4c-local
+docker compose -f compose.yaml -f compose.4c.yaml build --builder default coral-ssh-slurm
+docker compose -f compose.yaml -f compose.4c.yaml up -d
+```
+
+Set `EXECUTION_IMAGE` to a specific dealii-X execution image to choose a base,
+including one that already contains ExaBrain. Set `FOURC_IMAGE` to choose the
+standalone 4C image by digest.
+
+To build from source, use
+`docker buildx build --builder default --load -t dealiix-4c:local containers/4c`
+and set `FOURC_IMAGE=dealiix-4c:local` for the optional Compose build. The revision
+is recorded in `containers/4c/REVISION`. Both execution modes run the upstream
+pulmonary exchange reference case with one and three MPI ranks in CI.
