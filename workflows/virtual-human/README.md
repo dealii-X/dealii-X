@@ -30,6 +30,10 @@ container is already configured for the Python workflow service. Runtime logs,
 run records and outputs are under `.dealiix-tutorial/shared-data/virtual-human`.
 For a different host port, set `PLATFORM_PORT` when invoking Compose.
 
+Open the Heart, Systemic circulation, Liver, Brain, or Lungs group to see the
+stages for both pressure profiles. The main canvas shows the links between
+groups and the shared circulation inputs.
+
 To validate the graph against the running service:
 
 ~~~bash
