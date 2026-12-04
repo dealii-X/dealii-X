@@ -14,6 +14,10 @@ Use Docker with Compose and BuildKit, Python 3, `curl`, `jq` and `ssh-keygen`. T
 4C, ExaDG and lifeX images use Linux amd64. Build hosts with other architectures
 need amd64 emulation.
 
+The 4C image builds from the recipe in this checkout, copied from
+[PR #51 at `ce2d04b`](https://github.com/dealii-X/dealii-X/tree/ce2d04ba65b76b0aa1a73b25fed9d3fa1b54b027/containers/4c).
+The recipe fetches its pinned 4C revision over HTTPS.
+
 ~~~bash
 ./scripts/tutorial-init.sh
 python3 -m venv .dealiix-tutorial/virtual-human-venv
