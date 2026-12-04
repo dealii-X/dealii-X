@@ -49,18 +49,15 @@ archive contains the campaign code and the startup templates. The paths in those
 templates are filled in by the workflow. The MOX recordings already have a
 published asset and are downloaded and verified by the graph.
 
-Running both full profiles also requires the project-provided
-`virtual-human-restricted-inputs-v1.zip`. Obtain it from the project team through
-its restricted distribution channel. Their expected paths and
-hashes are listed in [assets.json](assets.json).
+The archive includes source attribution and provenance. The source
+CT scans, segmentation surfaces and HeMoLab atlas files are absent. The bootstrap downloads this archive automatically. All expected paths and
+SHA-256 hashes are listed in [assets.json](assets.json).
 
 ~~~bash
-python3 workflows/virtual-human/campaign_assets.py --restricted /path/to/virtual-human-restricted-inputs-v1.zip
 python3 workflows/virtual-human/campaign_assets.py --check
 ~~~
 
-The files are mounted read-only and can reside on a separate filesystem.
-Set `VH_CAMPAIGN_DIR` to an absolute path if using a shared directory populated
+The files are mounted read-only and can reside on a separate filesystem. Set `VH_CAMPAIGN_DIR` to an absolute path if using a shared directory populated
 with the same inputs. `VH_IRCAD11_CONTEXT` can select an existing verified
 driver directory for the container build.
 
