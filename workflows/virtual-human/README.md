@@ -19,18 +19,12 @@ The 4C image builds from the recipe in this checkout, copied from
 The recipe fetches its pinned 4C revision over HTTPS.
 
 ~~~bash
-./scripts/tutorial-init.sh
-python3 -m venv .dealiix-tutorial/virtual-human-venv
-.dealiix-tutorial/virtual-human-venv/bin/python -m pip install pyzipper
-.dealiix-tutorial/virtual-human-venv/bin/python workflows/virtual-human/campaign_assets.py
-python3 workflows/virtual-human/make_network.py .dealiix-tutorial/shared-data/virtual-human
-workflows/virtual-human/compose.sh config --quiet
-workflows/virtual-human/compose.sh --profile images build
-workflows/virtual-human/compose.sh --profile images pull --ignore-buildable
-workflows/virtual-human/compose.sh up -d --wait dealiix-platform
+./workflows/virtual-human/start.sh
 ~~~
 
-Open [Platform in noVNC](http://127.0.0.1:6080) and load
+The script installs the verified inputs, builds missing images, and starts
+Platform and its services. Enter the campaign archive password when prompted.
+Open the Platform address printed by the script and load
 `/app/shared-data/virtual-human/virtual-human.network.json`. The Desktop
 container is already configured for the Python workflow service. Runtime logs,
 run records and outputs are under `.dealiix-tutorial/shared-data/virtual-human`.

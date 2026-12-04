@@ -11,5 +11,5 @@ VH_PLATFORM_IMAGE=$(jq -er --arg tag "$tag" '.services["dealiix-platform"].image
 
 export VH_EXECUTION_IMAGE VH_PLATFORM_IMAGE
 
-exec docker compose --project-directory "$root" --project-name dealiix-virtual-human \
+exec docker compose --project-directory "$root" --project-name "${COMPOSE_PROJECT_NAME:-dealiix-virtual-human}" \
   -f "$artifact" -f "$root/compose.virtual-human.yaml" "$@"
