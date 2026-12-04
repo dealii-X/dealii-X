@@ -1,0 +1,21 @@
+{
+  "pulmonary": {
+    "filename": "virtual-human-lung3d-inputs-v2.zip",
+    "sha256": "390000100135181bcbfe12f97c9ff28ef80321a43586b1f48eba12c4b1297dbf",
+    "files": {
+      "LUNG3D-ATTRIBUTION.txt": "a48fec31b2986bd4645abb1148c0a2133dd9a1bd619170cc9349194e898581d9",
+      "lung3d-source/airway.nii.gz": "f4e85a9c90b95ab6fd708bc49b8b5b5595c9d43f5659a6419fb250a9364547ce",
+      "lung3d-source/artery.nii.gz": "01b93964786710008f7e255a805931e80fa5a326bb7b204d6f8e11ab2fd4e8b9",
+      "lung3d-source/lobe.nii.gz": "440983e98540baea838e693bab29c626e7c6aa2699237b6a12d02c252dcf6e8b",
+      "lung3d-source/vein.nii.gz": "7a992d3d8c4cd6b627e72c9da9d7ad7fc8449f35f51aeb6b32fe6770c1d816eb",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/analyze.py": "c3580d7f33f7283590ea9c4d73e0c2662c9faf43b96ba39454657cf1d51b5eac",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/iperteso/full/lung.4C.yaml": "dd07c974146d24e2796ea6dcd3fab82fa38d77c6a84c1fc558bb65c0fc136023",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/iperteso/pilot/lung.4C.yaml": "1266558dd8e66d77b166765b103e42ca1e3bebf3b8395c5e9a9890ab0d04c3b2",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/large.json": "8336f821041f47cee7411f38c43f8a2cdd89c85c1c881685bcfaaf773dec504b",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/normoteso/full/lung.4C.yaml": "ec3aa239858cc7a1104d235d06723ad282096535bdfe97db76c370fbbcbc215b",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/normoteso/pilot/lung.4C.yaml": "c82a1dd9ee1716d0cbc8021b453d57b2bf7180d60092e457deba174d2c659b10",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/postprocess.py": "2ff10ae0bd9ec4cece262dcf0bcb8d5006d6c5915b352283d6b1d6baabcb8b9b",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/prepare_alveolar.py": "1f5a41a2c9abd20c566c96355343509b03c427e15fc5e9f3e4986d533b124905"
+    }
+  }
+}
