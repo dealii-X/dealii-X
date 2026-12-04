@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+artifact="$root/workflows/virtual-human/compose.special.json"
+tag=platform-pr277-8d982c0-compatible
+cd "$root"
+
+VH_EXECUTION_IMAGE=$(jq -er --arg tag "$tag" '.services["coral-ssh-slurm"].image | select(contains(":" + $tag + "@sha256:"))' "$artifact")
+VH_PLATFORM_IMAGE=$(jq -er --arg tag "$tag" '.services["dealiix-platform"].image | select(contains(":" + $tag + "@sha256:"))' "$artifact")
+
+export VH_EXECUTION_IMAGE VH_PLATFORM_IMAGE
+
+exec docker compose --project-directory "$root" --project-name dealiix-virtual-human \
+  -f "$artifact" -f "$root/compose.virtual-human.yaml" "$@"

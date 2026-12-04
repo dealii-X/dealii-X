@@ -1,0 +1,9 @@
+cmake_minimum_required(VERSION 3.23)
+find_package(deal.II REQUIRED)
+deal_ii_initialize_cached_variables()
+project(ircad11_native_startup LANGUAGES CXX)
+
+find_package(ImmersX REQUIRED CONFIG)
+add_executable(ircad11_native_startup_cached app.cc)
+deal_ii_setup_target(ircad11_native_startup_cached)
+target_link_libraries(ircad11_native_startup_cached ImmersX::immersx)
