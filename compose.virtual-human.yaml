@@ -83,7 +83,7 @@ services:
     image: dealiix/4c:85375f4
     platform: linux/amd64
     build:
-      context: https://github.com/dealii-X/dealii-X.git#ce2d04ba65b76b0aa1a73b5fed9d3fa1b54b027:containers/4c
+      context: https://github.com/dealii-X/dealii-X.git#ce2d04ba65b76b0aa1a73b25fed9d3fa1b54b027:containers/4c
 
   alveolar-worker:
     <<: *worker
