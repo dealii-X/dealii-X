@@ -1,0 +1,91 @@
+# Virtual Human one-way workflow
+
+The Compose stack includes dealiiX Platform, CORAL, Coral Visualizer, lifeX, ExaDG,
+ExaBrain, MetricFlowX, ImmersX and 4C. The checked-in base Compose is the artifact
+from [build 47363588862](https://github.com/dealii-X/dealii-X/actions/runs/47363588862).
+It pins Platform PR [#277](https://github.com/2listic/dealiiX-platform/pull/277) at
+`8d982c01a5d5bd3bfa8e41936e6922105cd465f2` and is usable after the Actions
+artifact expires. Both the scientific MetricFlowX build and the SDK used by
+ImmersX use Trilinos.
+
+## Start from a clean checkout
+
+Use Docker with Compose and BuildKit, Python 3, `curl`, `jq` and `ssh-keygen`. The
+4C, ExaDG and lifeX images use Linux amd64. Build hosts with other architectures
+need amd64 emulation.
+
+~~~bash
+./scripts/tutorial-init.sh
+python3 workflows/virtual-human/campaign_assets.py
+python3 workflows/virtual-human/make_network.py .dealiix-tutorial/shared-data/virtual-human
+workflows/virtual-human/compose.sh config --quiet
+workflows/virtual-human/compose.sh --profile images build
+workflows/virtual-human/compose.sh --profile images pull --ignore-buildable
+workflows/virtual-human/compose.sh up -d --wait dealiix-platform
+~~~
+
+Open [Platform in noVNC](http://127.0.0.1:6080) and load
+`/app/shared-data/virtual-human/virtual-human.network.json`. The Desktop
+container is already configured for the Python workflow service. Runtime logs,
+run records and outputs are under `.dealiix-tutorial/shared-data/virtual-human`.
+For a different host port, set `PLATFORM_PORT` when invoking Compose.
+
+To validate the graph against the running service:
+
+~~~bash
+workflows/virtual-human/compose.sh exec -T dealiix-platform \
+  /opt/workflow-service/tools/orchestrator/orchestrator \
+  --configuration /app/shared-data/virtual-human/backend.config.json \
+  validate /app/shared-data/virtual-human/virtual-human.network.json
+~~~
+
+## Campaign inputs
+
+The bootstrap installs and checks the public archives from the project
+[assets release](https://github.com/dealii-X/dealii-X/releases/tag/assets). The
+pulmonary archive contains the four Lung3D masks, the frozen 525-tetrahedron mesh,
+the corrected 4C decks, and the post-processing scripts. The IRCAD11 driver
+archive contains the campaign code and the startup templates. The paths in those
+templates are filled in by the workflow. The MOX recordings already have a
+published asset and are downloaded and verified by the graph.
+
+Running both full profiles also requires the project-provided
+`virtual-human-restricted-inputs-v1.zip`. Obtain it from the project team through
+its restricted distribution channel. Their expected paths and
+hashes are listed in [assets.json](assets.json).
+
+~~~bash
+python3 workflows/virtual-human/campaign_assets.py --restricted /path/to/virtual-human-restricted-inputs-v1.zip
+python3 workflows/virtual-human/campaign_assets.py --check
+~~~
+
+The files are mounted read-only and can reside on a separate filesystem.
+Set `VH_CAMPAIGN_DIR` to an absolute path if using a shared directory populated
+with the same inputs. `VH_IRCAD11_CONTEXT` can select an existing verified
+driver directory for the container build.
+
+## Workflow and provenance
+
+- **Heart and circulation.** The graph starts from the recorded MOX/iHEART
+  histories, verifies the asset, and derives signed QAV in m³/s. It stages the
+  meshes and calibrated parameters for MetricFlowX v3 at
+  `68fc2f13d0ddddbd9f75dd595ac34b3e4e5529c1`. Its Trilinos build replaces the
+  Both cases retain their parameters and recorded durations of 8 and 11.636 s.
+  [#39](https://github.com/dealii-X/dealii-X/pull/39) · [#42](https://github.com/dealii-X/dealii-X/issues/42)
+- **Liver.** The signed outflows of terminals 900, 901 and 903–908 feed the hepatic
+  artery. Terminal 1508 supplies the vena cava pressure. The portal reservoir is
+  held at 8 mmHg. The graph generates an initial state at 16 MPI ranks before
+  starting the transient. The original checkpoint uses a different MPI DoF
+  ownership layout. [ImmersX #502](https://github.com/luca-heltai/immersx/issues/502)
+  common reference annulus, and supplies the selected beat to the ExaBrain
+  solver from [ExaBrain PR #4](https://github.com/BRAINIACS-Group/ExaBrain/pull/4).
+- **Lung and alveoli.** The graph reads the verified Lung3D snapshot and
+  recalculates the pulmonary pressures from MOX QPV, pLA and pVENPUL. Each
+  deformable 4C pilot covers 0.20 s and checks the ALE motion, blood fraction and
+  deformation gradient before unlocking the full case. The post-processing stage
+  transfers all nine components of F to ExaDG cells in lobes 4 and 5.
+  [#50](https://github.com/dealii-X/dealii-X/issues/50) · [#51](https://github.com/dealii-X/dealii-X/pull/51) · [#52](https://github.com/dealii-X/dealii-X/issues/52)
+
+The workflow regenerates the cerebral annulus and
+alveolar cell grids. Validation for this integration covers builds, launch and
+graph preflight. The complete coupled runs were outside that validation scope. 
