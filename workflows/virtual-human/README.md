@@ -16,7 +16,9 @@ need amd64 emulation.
 
 ~~~bash
 ./scripts/tutorial-init.sh
-python3 workflows/virtual-human/campaign_assets.py
+python3 -m venv .dealiix-tutorial/virtual-human-venv
+.dealiix-tutorial/virtual-human-venv/bin/python -m pip install pyzipper
+.dealiix-tutorial/virtual-human-venv/bin/python workflows/virtual-human/campaign_assets.py
 python3 workflows/virtual-human/make_network.py .dealiix-tutorial/shared-data/virtual-human
 workflows/virtual-human/compose.sh config --quiet
 workflows/virtual-human/compose.sh --profile images build
@@ -50,14 +52,20 @@ templates are filled in by the workflow. The MOX recordings already have a
 published asset and are downloaded and verified by the graph.
 
 The archive includes source attribution and provenance. The source
-CT scans, segmentation surfaces and HeMoLab atlas files are absent. The bootstrap downloads this archive automatically. All expected paths and
-SHA-256 hashes are listed in [assets.json](assets.json).
+CT scans, segmentation surfaces and HeMoLab atlas files are absent. The bootstrap downloads the AES-256-encrypted archive and prompts for its
+password in the terminal with input hidden. Obtain the password from the
+project team. Once the files are installed, the bootstrap reuses them after
+checking their hashes. All expected paths and SHA-256 hashes are listed in
+[assets.json](assets.json).
 
 ~~~bash
 python3 workflows/virtual-human/campaign_assets.py --check
 ~~~
 
-The files are mounted read-only and can reside on a separate filesystem. Set `VH_CAMPAIGN_DIR` to an absolute path if using a shared directory populated
+To install from a local copy of the protected or decrypted ZIP, pass its path
+with `--circulation-archive`. The files are mounted read-only and can reside on
+a separate filesystem.
+Set `VH_CAMPAIGN_DIR` to an absolute path if using a shared directory populated
 with the same inputs. `VH_IRCAD11_CONTEXT` can select an existing verified
 driver directory for the container build.
 
