@@ -2,11 +2,13 @@
 """Install the immutable Virtual Human inputs from verified ZIP archives."""
 
 import argparse
+from getpass import getpass
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -31,21 +33,49 @@ def installed(directory, files):
     )
 
 
+def decrypt_circulation(source, spec, work):
+    if not sys.stdin.isatty():
+        raise ValueError("Run from a terminal to enter the circulation archive password")
+    try:
+        import pyzipper
+    except ImportError as error:
+        raise ValueError("Install pyzipper to open the protected circulation ZIP") from error
+
+    password = getpass("Circulation archive password: ").encode()
+    inner = work / spec["filename"]
+    try:
+        with pyzipper.AESZipFile(source) as archive:
+            if archive.namelist() != [inner.name]:
+                raise ValueError("Unexpected contents in the protected circulation ZIP")
+            archive.setpassword(password)
+            inner.write_bytes(archive.read(inner.name))
+    except RuntimeError as error:
+        raise ValueError("Could not decrypt the circulation ZIP. Check the password and retry.") from error
+    return inner
+
+
 def install(section, directory, source=None):
     spec = MANIFEST[section]
     files = spec["files"]
     if installed(directory, files):
         print(f"{section}: verified {directory}")
         return
-    with tempfile.TemporaryDirectory() as work:
+    protected = spec.get("protected")
+    with tempfile.TemporaryDirectory() as directory_path:
+        work = Path(directory_path)
         if source is None:
-            source = Path(work) / spec["filename"]
+            download = protected or spec
+            source = work / download["filename"]
             subprocess.run(
                 ["curl", "--fail", "--location", "--silent", "--show-error", "--retry", "3",
-                 "--max-time", "120", "--output", source, RELEASE + spec["filename"]],
+                 "--max-time", "120", "--output", source, RELEASE + download["filename"]],
                 check=True,
             )
-        if sha256(source) != spec["sha256"]:
+        digest = sha256(source)
+        if protected and digest == protected["sha256"]:
+            source = decrypt_circulation(source, spec, work)
+            digest = sha256(source)
+        if digest != spec["sha256"]:
             raise ValueError(f"Archive checksum mismatch: {source}")
 
         with zipfile.ZipFile(source) as archive:
@@ -76,7 +106,7 @@ def install(section, directory, source=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--circulation-archive", type=Path, help="Use a local copy of the ADAVN and IRCAD11 ZIP")
+    parser.add_argument("--circulation-archive", type=Path, help="Use a local copy of the protected or decrypted circulation ZIP")
     parser.add_argument("--check", action="store_true", help="Verify all inputs required for the full network")
     options = parser.parse_args()
     state = HERE.parents[1] / ".dealiix-tutorial/virtual-human"

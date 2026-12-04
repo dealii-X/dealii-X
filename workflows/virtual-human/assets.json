@@ -46,6 +46,10 @@
       "liver/small-ircad11/normal_pressure/original_metadata/parameters.prm": "6019b028cbe4bd4186b3cd73b90f863d22df267ca81f1682a9fe734d562db432",
       "liver/small-ircad11/severe_hypertension/original_metadata/parameters.prm": "09388b296f60b36cd29252b76d7e1225c16681d95e9611e1ff6ad1c4c9049b96"
     },
+    "protected": {
+      "filename": "virtual-human-adavn-ircad11-inputs-v1-protected.zip",
+      "sha256": "3fb9e01a24f0e399f657483c4187a27099ca18393845b7d08d431368c30e7f83"
+    },
     "sha256": "0220666afcc362b3b469d664cac123b5faa7e29b50758709e58cdaef59780654"
   },
   "driver": {
