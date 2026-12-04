@@ -49,21 +49,20 @@ archive contains the campaign code and the startup templates. The paths in those
 templates are filled in by the workflow. The MOX recordings already have a
 published asset and are downloaded and verified by the graph.
 
-Running both full profiles also requires the project-provided
-`virtual-human-restricted-inputs-v1.zip`. Obtain it from the project team through
-its restricted distribution channel. It contains the exact anatomical ADAVN
-inputs and the derived IRCAD11 mesh and vascular archive, along with the
-matching input parameter files. The ADAVN anatomical embedding and derived
-IRCAD11 geometry have redistribution restrictions. Their expected paths and
-hashes are listed in [assets.json](assets.json).
-[ADAN geometry terms](https://hemolab.lncc.br/adan-web/doc/Terms.html) · [IRCADb dataset](https://www.ircad.fr/research-and-development/data-sets/liver-segmentation-3d-ircadb-01/)
+The [ADAVN and IRCAD11 archive](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-adavn-ircad11-inputs-v1.zip)
+contains the exact ADAVN vessel grids for both pressure profiles, the generated
+IRCAD11 liver volume mesh and vascular network, and the matching solver
+parameters. The archive includes source attribution and provenance. The source
+CT scans, segmentation surfaces and HeMoLab atlas files are absent.
+The bootstrap downloads this archive automatically. All expected paths and
+SHA-256 hashes are listed in [assets.json](assets.json).
 
 ~~~bash
-python3 workflows/virtual-human/campaign_assets.py --restricted /path/to/virtual-human-restricted-inputs-v1.zip
 python3 workflows/virtual-human/campaign_assets.py --check
 ~~~
 
-The files are mounted read-only and can reside on a separate filesystem.
+To install from a local copy of the ADAVN and IRCAD11 ZIP, pass its path with
+`--circulation-archive`. The files are mounted read-only and can reside on a separate filesystem.
 Set `VH_CAMPAIGN_DIR` to an absolute path if using a shared directory populated
 with the same inputs. `VH_IRCAD11_CONTEXT` can select an existing verified
 driver directory for the container build.

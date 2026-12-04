@@ -37,8 +37,6 @@ def install(section, directory, source=None):
     if installed(directory, files):
         print(f"{section}: verified {directory}")
         return
-    if source is None and "sha256" not in spec:
-        raise ValueError(f"{section}: supply the project input ZIP with --restricted")
     with tempfile.TemporaryDirectory() as work:
         if source is None:
             source = Path(work) / spec["filename"]
@@ -47,7 +45,7 @@ def install(section, directory, source=None):
                  "--max-time", "120", "--output", source, RELEASE + spec["filename"]],
                 check=True,
             )
-        if "sha256" in spec and sha256(source) != spec["sha256"]:
+        if sha256(source) != spec["sha256"]:
             raise ValueError(f"Archive checksum mismatch: {source}")
 
         with zipfile.ZipFile(source) as archive:
@@ -78,7 +76,7 @@ def install(section, directory, source=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--restricted", type=Path, help="ZIP supplied through the project input channel")
+    parser.add_argument("--circulation-archive", type=Path, help="Use a local copy of the ADAVN and IRCAD11 ZIP")
     parser.add_argument("--check", action="store_true", help="Verify all inputs required for the full network")
     options = parser.parse_args()
     state = HERE.parents[1] / ".dealiix-tutorial/virtual-human"
@@ -86,15 +84,14 @@ def main():
     driver = Path(os.environ.get("VH_IRCAD11_CONTEXT", state / "ircad11-source"))
     try:
         if options.check:
-            for section, directory in (("driver", driver), ("pulmonary", campaign), ("restricted", campaign)):
+            for section, directory in (("driver", driver), ("pulmonary", campaign), ("circulation", campaign)):
                 if not installed(directory, MANIFEST[section]["files"]):
                     raise ValueError(f"Missing or changed {section} inputs in {directory}")
                 print(f"{section}: verified {directory}")
         else:
             install("driver", driver)
             install("pulmonary", campaign)
-            if options.restricted:
-                install("restricted", campaign, options.restricted)
+            install("circulation", campaign, options.circulation_archive)
     except (OSError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
         parser.exit(1, f"{error}\n")
 

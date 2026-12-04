@@ -1,42 +1,8 @@
 {
-  "driver": {
-    "filename": "virtual-human-ircad11-driver-v1.zip",
+  "circulation": {
+    "filename": "virtual-human-adavn-ircad11-inputs-v1.zip",
     "files": {
-      "SHA256SUMS": "8a03050f869c514a0ddccc9b4c860dfbb9af64c0d70f90b3c6ab67e8287c5cb3",
-      "native-startup-cached/app.cc": "08a606a461fa524bf819556f879712e9340da4a513351fc2ffd500b854642280",
-      "native-startup-cached/metric_flow_x_history.h": "7fe45ea323c37cc1739b20b41cab06ef7efa0e295b13859ae9b0eddfc77a6f4a",
-      "native-startup-cached/metric_flow_x_kinsol.h": "2a3684b04ea6b93e23faa3a16b1c61eac3dfbfd8264686bd8995951d2b2f3bc2",
-      "native-startup-cached/metric_flow_x_physical_input.h": "e06b7232b9444cfd02bbbffe2c3b2407a97aa15a7027cc2c608ddb48a54f0c5a",
-      "native-startup-cached/steady_checkpoint.h": "df2d6e17d3c3fb754b032ed9429540db550b73fd68b2ec8304c26e3c81a0584d",
-      "normal-reduced-native-flux-p0/parameters.prm": "e3e78f49d4251495f5cce90e8687d8b4828b31a800332f642534089d8c38eef1",
-      "severe-reduced-native-flux-p0/parameters.prm": "3758be7fb0cfd5081e2c62d4f556df3693a3431902a1468b7d9e191df2e2e029"
-    },
-    "sha256": "c93503b04602cc09df361c66ee4284bfcb2a5f8baf987379bc838eaeeddfc09a"
-  },
-  "pulmonary": {
-    "filename": "virtual-human-lung3d-inputs-v1.zip",
-    "files": {
-      "LUNG3D-ATTRIBUTION.txt": "a48fec31b2986bd4645abb1148c0a2133dd9a1bd619170cc9349194e898581d9",
-      "lung3d-source/airway.nii.gz": "f4e85a9c90b95ab6fd708bc49b8b5b5595c9d43f5659a6419fb250a9364547ce",
-      "lung3d-source/artery.nii.gz": "01b93964786710008f7e255a805931e80fa5a326bb7b204d6f8e11ab2fd4e8b9",
-      "lung3d-source/lobe.nii.gz": "440983e98540baea838e693bab29c626e7c6aa2699237b6a12d02c252dcf6e8b",
-      "lung3d-source/vein.nii.gz": "7a992d3d8c4cd6b627e72c9da9d7ad7fc8449f35f51aeb6b32fe6770c1d816eb",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/analyze.py": "c3580d7f33f7283590ea9c4d73e0c2662c9faf43b96ba39454657cf1d51b5eac",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/iperteso/full/lung.4C.yaml": "7c88a30a4038544dddd78656061c03aad953c89cd41f8ae02e930cc16ee52359",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/iperteso/pilot/lung.4C.yaml": "4c0f68c6c5877e1b27f65263e107587b9cf35dd6959b6dea48d2da1cecd2df39",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/iperteso/provenance.json": "ac7c3ce5d1949a245ed89e18c586fb18b789eb0c3c8513794d18c4c9072bd12c",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/large.json": "8336f821041f47cee7411f38c43f8a2cdd89c85c1c881685bcfaaf773dec504b",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/normoteso/full/lung.4C.yaml": "40022bce1fba43dc744a169b291596382e386e754846554d26f5a17194ffca27",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/normoteso/pilot/lung.4C.yaml": "7837408badc826ec2c87cde16357d8fea03eac5c3e6dada0d43b7ccd3fb6f174",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/normoteso/provenance.json": "5a561bcd25a6aaa534292910aab5d6cfd3d07d068e48e39977c470e2b88ac95e",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/postprocess.py": "2ff10ae0bd9ec4cece262dcf0bcb8d5006d6c5915b352283d6b1d6baabcb8b9b",
-      "lungs/4c-lung-deform-fixednu.55c0jsl6/prepare_alveolar.py": "1f5a41a2c9abd20c566c96355343509b03c427e15fc5e9f3e4986d533b124905"
-    },
-    "sha256": "350655012cd1f1ae65f3f1fcb860e79aa2e8bd5d0964c9cd684867d6af103221"
-  },
-  "restricted": {
-    "filename": "virtual-human-restricted-inputs-v1.zip",
-    "files": {
+      "ADAVN-IRCAD11-PROVENANCE.txt": "de639a8f550ae14e6800880aa1ba7dedd0cd820300ea845096450fb30268f108",
       "adavn/normal_pressure/adavn_full/network/adavn_full.vtk": "bbd16f932d22ffca2127fcc235abcf0cf5bf2d38c5283190ac6468cba9e039e0",
       "adavn/normal_pressure/adavn_full/network/connections.csv": "888b6f7e5ed769686de3f33ef51ef6d0ba55faf33bb82959b6b80ffbd7eeb25e",
       "adavn/normal_pressure/adavn_full/network/mapping.json": "8f9e7272b283535c42f1711d48c06c074d1f254c8b09645f5e8c847cf274dff8",
@@ -79,6 +45,42 @@
       "liver/small-ircad11/common/network/part-0-9.txt": "3fdadce8838a9852dbaae910dd7e25794e9b7fa47cdadd5837d90f85871e192c",
       "liver/small-ircad11/normal_pressure/original_metadata/parameters.prm": "6019b028cbe4bd4186b3cd73b90f863d22df267ca81f1682a9fe734d562db432",
       "liver/small-ircad11/severe_hypertension/original_metadata/parameters.prm": "09388b296f60b36cd29252b76d7e1225c16681d95e9611e1ff6ad1c4c9049b96"
-    }
+    },
+    "sha256": "0220666afcc362b3b469d664cac123b5faa7e29b50758709e58cdaef59780654"
+  },
+  "driver": {
+    "filename": "virtual-human-ircad11-driver-v1.zip",
+    "files": {
+      "SHA256SUMS": "8a03050f869c514a0ddccc9b4c860dfbb9af64c0d70f90b3c6ab67e8287c5cb3",
+      "native-startup-cached/app.cc": "08a606a461fa524bf819556f879712e9340da4a513351fc2ffd500b854642280",
+      "native-startup-cached/metric_flow_x_history.h": "7fe45ea323c37cc1739b20b41cab06ef7efa0e295b13859ae9b0eddfc77a6f4a",
+      "native-startup-cached/metric_flow_x_kinsol.h": "2a3684b04ea6b93e23faa3a16b1c61eac3dfbfd8264686bd8995951d2b2f3bc2",
+      "native-startup-cached/metric_flow_x_physical_input.h": "e06b7232b9444cfd02bbbffe2c3b2407a97aa15a7027cc2c608ddb48a54f0c5a",
+      "native-startup-cached/steady_checkpoint.h": "df2d6e17d3c3fb754b032ed9429540db550b73fd68b2ec8304c26e3c81a0584d",
+      "normal-reduced-native-flux-p0/parameters.prm": "e3e78f49d4251495f5cce90e8687d8b4828b31a800332f642534089d8c38eef1",
+      "severe-reduced-native-flux-p0/parameters.prm": "3758be7fb0cfd5081e2c62d4f556df3693a3431902a1468b7d9e191df2e2e029"
+    },
+    "sha256": "c93503b04602cc09df361c66ee4284bfcb2a5f8baf987379bc838eaeeddfc09a"
+  },
+  "pulmonary": {
+    "filename": "virtual-human-lung3d-inputs-v1.zip",
+    "files": {
+      "LUNG3D-ATTRIBUTION.txt": "a48fec31b2986bd4645abb1148c0a2133dd9a1bd619170cc9349194e898581d9",
+      "lung3d-source/airway.nii.gz": "f4e85a9c90b95ab6fd708bc49b8b5b5595c9d43f5659a6419fb250a9364547ce",
+      "lung3d-source/artery.nii.gz": "01b93964786710008f7e255a805931e80fa5a326bb7b204d6f8e11ab2fd4e8b9",
+      "lung3d-source/lobe.nii.gz": "440983e98540baea838e693bab29c626e7c6aa2699237b6a12d02c252dcf6e8b",
+      "lung3d-source/vein.nii.gz": "7a992d3d8c4cd6b627e72c9da9d7ad7fc8449f35f51aeb6b32fe6770c1d816eb",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/analyze.py": "c3580d7f33f7283590ea9c4d73e0c2662c9faf43b96ba39454657cf1d51b5eac",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/iperteso/full/lung.4C.yaml": "7c88a30a4038544dddd78656061c03aad953c89cd41f8ae02e930cc16ee52359",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/iperteso/pilot/lung.4C.yaml": "4c0f68c6c5877e1b27f65263e107587b9cf35dd6959b6dea48d2da1cecd2df39",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/iperteso/provenance.json": "ac7c3ce5d1949a245ed89e18c586fb18b789eb0c3c8513794d18c4c9072bd12c",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/large.json": "8336f821041f47cee7411f38c43f8a2cdd89c85c1c881685bcfaaf773dec504b",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/normoteso/full/lung.4C.yaml": "40022bce1fba43dc744a169b291596382e386e754846554d26f5a17194ffca27",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/normoteso/pilot/lung.4C.yaml": "7837408badc826ec2c87cde16357d8fea03eac5c3e6dada0d43b7ccd3fb6f174",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/normoteso/provenance.json": "5a561bcd25a6aaa534292910aab5d6cfd3d07d068e48e39977c470e2b88ac95e",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/postprocess.py": "2ff10ae0bd9ec4cece262dcf0bcb8d5006d6c5915b352283d6b1d6baabcb8b9b",
+      "lungs/4c-lung-deform-fixednu.55c0jsl6/prepare_alveolar.py": "1f5a41a2c9abd20c566c96355343509b03c427e15fc5e9f3e4986d533b124905"
+    },
+    "sha256": "350655012cd1f1ae65f3f1fcb860e79aa2e8bd5d0964c9cd684867d6af103221"
   }
 }
