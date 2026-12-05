@@ -7,6 +7,7 @@ import sys
 
 ROOT = "/app/shared-data"
 TYPE = "orchestrator::"
+PYTHON = "RunPythonScript"
 FILE, DEP = TYPE + "file", TYPE + "dependency"
 ENV = dict(OMPI_ALLOW_RUN_AS_ROOT="1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM="1",
            OMPI_MCA_rmaps_base_oversubscribe="1", OMP_NUM_THREADS="1",
@@ -52,7 +53,16 @@ class Network:
         self.edges = {}
         self.organs = {}
         self.targets = {}
-        self.registry = {TYPE + "RemoteFile": REMOTE, TYPE + "Transfer": TRANSFER}
+        self.registry = {
+            TYPE + "RemoteFile": REMOTE,
+            TYPE + "Transfer": TRANSFER,
+            TYPE + PYTHON: PROGRAM,
+        }
+        self.targets[PYTHON] = dict(
+            binary="/usr/bin/python3", target="compute", node_id=PYTHON,
+            display_name="Run python script", script_directory="/opt/virtual-human",
+            environment=ENV,
+        )
 
     def node(self, kind, name, x, y, organ, **configuration):
         key = str(len(self.nodes))
@@ -74,10 +84,12 @@ class Network:
         return self.node(key, label, x, y, organ, mpi_enabled=ranks > 1, mpi_processes=ranks,
                          run_policy="if_missing" if cached else "always")
 
-    def python(self, key, label, x, y, action, *args, organ, host="compute", cached=False):
-        return self.stage(key, label, x, y, "/usr/bin/python3",
-                          ["/opt/virtual-human/stages.py", action, "{rundir}", *args],
-                          organ=organ, host=host, cached=cached)
+    def python(self, label, x, y, action, *args, organ, host="compute", cached=False):
+        return self.node(
+            PYTHON, label, x, y, organ, host=host, script="stages.py",
+            arguments=json.dumps([action, "{rundir}", *args]),
+            run_policy="if_missing" if cached else "always",
+        )
 
     def file(self, path, source, consumers, x, y, *, cached=False, transferred=False, target="auto",
              shared_label=None):
@@ -144,8 +156,7 @@ def main(output):
     del network.nodes[selection]["configuration"]
     network.nodes[selection].update(choices=CHOICES, value=CHOICES[0])
     network.registry[TYPE + "Selection"] = signature([], [("Selected value", "selection", {"choices": CHOICES})])
-    mox = py("MOX", "MOX heart mock", -3, 0, "mox", "{parameters_file}", organ=None)
-    network.targets["MOX"]["parameter_template"] = "/opt/virtual-human/mox.parameters.json"
+    mox = py("MOX heart mock", -3, 0, "mox", "{parameters_file}", organ=None)
     network.nodes[mox]["configuration"]["parameters"] = {"condition": CHOICES[0]}
     network.nodes[mox]["configuration_exposures"] = {"exposures": [{
         "path": ["parameters", "condition"], "type": "selection", "choices": CHOICES,
@@ -156,16 +167,16 @@ def main(output):
 
     lung_transfer = network.node("Transfer", "Transfer MOX history to the lung worker", -1, 0, "lungs")
     file("mox.json", mox, [lung_transfer], -2, 0, shared_label="Selected MOX history")
-    lung_data = py("Lung3DData", "Download and verify the four Lung3D NIfTI masks", -2, 7,
+    lung_data = py("Download and verify the four Lung3D NIfTI masks", -2, 7,
                    "lung3d", organ="lungs", host="pulmonary", cached=True)
-    lung_grid = py("LungGrid", "Verify the Lung3D mesh and lobe mask", -1, 7, "lung-grid",
+    lung_grid = py("Verify the Lung3D mesh and lobe mask", -1, 7, "lung-grid",
                    input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
     for row, mask in enumerate(("lobe", "airway", "artery", "vein"), 7):
         file(f"{mask}.nii.gz", lung_data, [lung_grid] if row == 7 else [], -1.5, row, cached=True)
 
     lung_readers, grid_readers = [], []
     for mode, row in (("pilot", 0), ("full", 4)):
-        lung_pre = py("Pulmonary" + mode.title(), f"Prepare cardiopulmonary forcing and {mode} input",
+        lung_pre = py(f"Prepare cardiopulmonary forcing and {mode} input",
                       1, row, "pulmonary", input_file("mox.json"), input_file("large.json"),
                       mode, organ="lungs", host="pulmonary")
         lung_readers.append(lung_pre)
@@ -176,7 +187,7 @@ def main(output):
         file("lung.4C.yaml", lung_pre, [lung], 2, row)
         file("boundary_pressures.csv", lung_pre, [], 2, row + 1)
         if mode == "pilot":
-            pilot = py("PilotCheck", "Validate the 0.20 s pilot run", 5, row, "pilot",
+            pilot = py("Validate the 0.20 s pilot run", 5, row, "pilot",
                        input_file("lung-structure.pvd"), input_file("large.json"),
                        input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
             grid_readers.append(pilot)
@@ -184,7 +195,7 @@ def main(output):
             file("pilot-accepted.json", pilot, [], 6, row)
         else:
             network.edge(pilot, "Completed", lung, "After")
-            history = py("LungHistory", "Recover deformation gradients and gas balances", 5, row,
+            history = py("Recover deformation gradients and gas balances", 5, row,
                          "lung-history", input_file("mox.json"),
                          input_file("lung-structure.pvd"), input_file("large.json"),
                          input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
@@ -195,7 +206,7 @@ def main(output):
             alveoli = []
             for index, lobe in enumerate(("4", "5")):
                 ar = row + 2 * index
-                extract = py("AlveolarInputs" + lobe, f"Transfer F(t) and generate a cell for lobe {lobe}",
+                extract = py(f"Transfer F(t) and generate a cell for lobe {lobe}",
                              7, ar, "alveolar-transfer", input_file("mox.json"),
                              input_file("local_F_all_times.csv"), input_file("selection.json"),
                              lobe, organ="lungs", host="pulmonary")
@@ -220,7 +231,7 @@ def main(output):
     hosts = {"compute": host("coral-ssh-slurm", "compute"),
              "pulmonary": host("pulmonary-worker", "pulmonary"),
              "alveolar": host("alveolar-worker", "alveolar")}
-    network.targets["LungGrid"]["file_target_id"] = "pulmonary"
+    network.targets["FourCFull"]["file_target_id"] = "pulmonary"
     network.targets["ExaDG4"]["file_target_id"] = "alveolar"
     configuration = {"runs_directory": f"{ROOT}/virtual-human/records",
                      "Hosts": hosts, "Executables": network.targets}

@@ -33,11 +33,15 @@ For a different host port, set `PLATFORM_PORT` when invoking Compose.
 Choose **baseline** or **hypertension** at the MOX heart mock. Each run follows
 one path through the Systemic circulation, Liver, Brain and Lungs groups.
 
+Preparation and post-processing stages use the **Run python script** registry
+entry. Each instance has its own display name, worker, script path relative to
+`/opt/virtual-human`, and JSON array of arguments.
+
 To validate the graph against the running service:
 
 ~~~bash
 workflows/virtual-human/compose.sh exec -T dealiix-platform \
-  /opt/workflow-service/tools/orchestrator/orchestrator \
+  /opt/virtual-human/workflow-service.sh \
   --configuration /app/shared-data/virtual-human/backend.config.json \
   validate /app/shared-data/virtual-human/virtual-human.network.json
 ~~~
@@ -54,7 +58,9 @@ branch on first use and verifies its protocol against the running backend.
 Pass a different Platform checkout as an argument to develop there.
 Open the host-side network
 path printed by the script. The backend runs on the Compose network and
-continues to use the Slurm and organ worker containers.
+continues to use the Slurm and organ worker containers. The launcher fetches the
+pinned Python workflow service on first use and runs it with the dependencies
+already installed in the Platform image.
 
 ## Campaign inputs
 

@@ -13,6 +13,7 @@ if [[ ! -x "$venv/bin/python" ]]; then
   python3 -m venv "$venv"
 fi
 "$venv/bin/python" "$workflow/campaign_assets.py"
+"$workflow/workflow-service.sh" --prepare
 "$venv/bin/python" "$workflow/make_network.py" "$state/shared-data/virtual-human"
 if [[ ${1:-} == --prepare-only ]]; then
   exit 0
