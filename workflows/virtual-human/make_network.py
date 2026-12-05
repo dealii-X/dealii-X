@@ -195,6 +195,15 @@ class Network:
                     endpoint = {"node": group["id"], "port": port}
                 boundary_edge[side] = endpoint
             scopes[source[:common]]["edges"][key] = boundary_edge
+
+        layout = json.loads(Path(__file__).with_name("elastic-layout.json").read_text())
+        for path, scope in scopes.items():
+            if not path:
+                continue
+            for key, node in scope["nodes"].items():
+                saved = layout.get(key)
+                if saved and saved["name"] == node["name"]:
+                    node["position"] = saved["position"]
         return root
 
 
