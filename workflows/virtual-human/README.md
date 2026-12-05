@@ -30,8 +30,9 @@ container is already configured for the Python workflow service. Runtime logs,
 run records and outputs are under `.dealiix-tutorial/shared-data/virtual-human`.
 For a different host port, set `PLATFORM_PORT` when invoking Compose.
 
-Choose **baseline** or **hypertension** at the MOX heart mock. Each run follows
-one path through the Systemic circulation, Liver, Brain and Lungs groups.
+Choose **baseline** or **hypertension** at the MOX heart mock in **Pre-processing**. **Organs** contains MetricFlowX, ImmersX, ExaBrain and 4C. **Tissues** contains
+the ExaDG alveolar simulations. The 4C pilot and full simulation share one registry entry, as do the two ExaDG
+instances. Each instance receives the files for its own case.
 
 Preparation and post-processing stages use the **Python script** registry
 entry. Each instance has its own display name, worker, script path relative to
