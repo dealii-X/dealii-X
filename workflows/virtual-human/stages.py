@@ -1,26 +1,24 @@
 #!/usr/bin/env python3
-"""Stage adapters for the tracked MOX v3, IRCAD11, ExaBrain and Lung3D cases."""
+"""Stage adapters for MOX, ADAN56 and Lung3D."""
 
 import argparse
 import hashlib
 import json
 import math
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import xml.etree.ElementTree as ET
 import zipfile
 
 CAMPAIGN = Path("/campaign")
 LUNGS = CAMPAIGN / "lungs/4c-lung-deform-fixednu.55c0jsl6"
-PLATFORM = Path("/opt/vh-sources/platform/tools/orchestrator/examples/circulation")
 PULMONARY = Path("/opt/vh-sources/lung/integration")
+ADAN56_MESH = Path("/opt/vh-sources/adan56/network.vtk")
 CASES = {
-    "normal_pressure": ("electromechanics.csv", "normoteso", "physiological", 8.0, 0.8),
-    "severe_hypertension": ("electromechanics_SH_severe.csv", "iperteso", "severe", 11.636, 8 / 11),
+    "normal_pressure": ("electromechanics.csv", "normoteso", 8.0, 0.8),
+    "severe_hypertension": ("electromechanics_SH_severe.csv", "iperteso", 11.636, 8 / 11),
 }
 LUNG3D = "https://zenodo.org/api/records/20114109/files/lung3d_00002_00333.zip/content"
 ASSETS = "https://github.com/dealii-X/dealii-X/releases/download/assets/assets.zip"
@@ -51,58 +49,50 @@ def download(url, output):
         "--max-time", "1800", "--output", output, url)
 
 
-def mox(output):
+def mox(output, parameters):
     sys.path.insert(0, str(PULMONARY))
-    from dealiix.mox import catalog, verified_file
+    from dealiix.mox import verified_file
 
+    selection = data(parameters)["condition"]["value"]
+    case = {"baseline": "normal_pressure", "hypertension": "severe_hypertension"}[selection]
+    member, _, end_time, period = CASES[case]
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         download(ASSETS, root / "assets.zip")
-        members = [entry["filename"] for entry in catalog()["cases"].values()] + [LEGEND]
         with zipfile.ZipFile(root / "assets.zip") as archive:
-            for name in members:
+            for name in (member, LEGEND):
                 with archive.open(name) as source, (root / name).open("wb") as target:
                     shutil.copyfileobj(source, target)
                 shutil.copyfile(verified_file(root, name), output / name)
-
-
+    (output / "mox.json").write_text(json.dumps({
+        "case": case,
+        "history": str(output / member),
+        "legend": str(output / LEGEND),
+        "end_time_s": end_time,
+        "period_s": period,
+    }, indent=2) + "\n")
 
 
 def copy_checked(source, destination, expected):
     shutil.copyfile(verify(source, expected), destination)
 
 
-def rewrite_prm(template, target, edits):
-    remaining = dict(edits)
-    scope, lines = [], []
-    for line in template.read_text().splitlines():
-        content = line.split("#", 1)[0].strip()
-        if content.startswith("subsection "):
-            scope.append(content.removeprefix("subsection "))
-        elif content == "end":
-            scope.pop()
-        elif content.startswith("set "):
-            name = content.removeprefix("set ").split("=", 1)[0].strip()
-            key = (*scope, name)
-            if key in remaining:
-                indent = line[:len(line) - len(line.lstrip())]
-                line = f"{indent}set {name} = {remaining.pop(key)}"
-        lines.append(line)
-    if scope or remaining:
-        raise ValueError(f"{template}: failed to relocate parameter fields {remaining}")
-    target.write_text("\n".join(lines) + "\n")
+def systemic_inputs(output, mox_file):
+    sys.path.insert(0, str(PULMONARY))
+    from dealiix.mox import cardiac_inputs
 
-
-
-
-
-
-
-
-
-
-
-
+    profile = data(mox_file)
+    receipt = cardiac_inputs(Path(profile["history"]).parent, profile["case"], output)
+    (output / "network").mkdir()
+    shutil.copyfile(ADAN56_MESH, output / "network/network.vtk")
+    template = PULMONARY / "examples/heart_circulation/parameters/adan56.prm.in"
+    # The solver writes the PVD and terminal table in its own stage directory.
+    parameters = (template.read_text().replace("@DATA_DIR@/output", "output")
+                  .replace("@DATA_DIR@", str(output.resolve()))
+                  .replace("@REFINEMENTS@", "3")
+                  .replace("@FINAL_TIME@", format(receipt["time_end_s"], ".12g"))
+                  .replace("@OUTPUT_INTERVAL@", "0.01"))
+    (output / "adan56.prm").write_text(parameters)
 
 
 def lung3d(output):
@@ -150,14 +140,18 @@ def pulmonary_inputs(case, output, mox_csv, legend, grid, mode):
     # The tracked corrected deck fixes the blood fraction at the three nodes
     # where the surface air pressure and volume blood constraints overlap.
     template = yaml.safe_load((LUNGS / CASES[case][1] / mode / "lung.4C.yaml").read_text())
+    pressure_tables = 0
     for key, section in deck.items():
         if not key.startswith("FUNCT") or not isinstance(section, list):
             continue
         variables = [item for item in section if isinstance(item, dict) and "TIMES" in item]
         if variables:
             if key in template:
-                raise ValueError(f"Duplicate pressure function {key}")
+                raise ValueError(f"Pressure function {key} already set in template")
+            pressure_tables += 1
             template[key] = section
+    if pressure_tables != 2:
+        raise ValueError(f"Expected arterial and venous pressure tables, found {pressure_tables}")
     (output / "lung.4C.yaml").write_text(yaml.safe_dump(template, sort_keys=False, width=100000))
 
 
@@ -189,7 +183,7 @@ def check_pilot(output, lung_pvd, grid, labels):
     (output / "pilot-accepted.json").write_text(json.dumps({"steps": 20, "end_s": times[-1]}) + "\n")
 
 
-def lung_history(case, output, lung_pvd, grid, labels):
+def lung_history(profile, output, lung_pvd, grid, labels):
     sys.path.insert(0, str(LUNGS))
     from analyze import Mesh, series
     from postprocess import extract
@@ -201,10 +195,10 @@ def lung_history(case, output, lung_pvd, grid, labels):
         (root / "lobe.nii.gz").symlink_to(labels)
         mesh = Mesh(root)
         times = sorted(series(native, "structure"))
-        end_time = math.floor(CASES[case][3] * 100 + 1e-9) / 100
+        end_time = math.floor(profile["end_time_s"] * 100 + 1e-9) / 100
         if not times or not math.isclose(times[-1], end_time, abs_tol=1e-10):
             raise ValueError("4C structural history did not reach its declared end time")
-        extract(mesh, native, CASES[case][1], 5 * CASES[case][4])
+        extract(mesh, native, CASES[profile["case"]][1], 5 * profile["period_s"])
         for name in ("local_F_all_times.csv", "selection.json", "gas_balance.csv"):
             shutil.copyfile(native / "analysis" / name, output / name)
 
@@ -230,28 +224,30 @@ def alveolar_transfer(case, output, history, selection, lobe):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage")
+    parser.add_argument("output", type=Path)
     parser.add_argument("arguments", nargs="*")
     args = parser.parse_args()
-    stage, *rest = args.arguments
-    case, output = stage, Path(rest.pop(0))
+    output, rest = args.output, args.arguments
     remaining = [Path(arg) for arg in rest]
     action = args.stage
     if action == "mox":
-        mox(output)
-    elif action == "qav":
-        run(sys.executable, PLATFORM / "filter_mox.py", remaining[0], output / "inflow.csv")
+        mox(output, remaining[0])
+    elif action == "systemic-inputs":
+        systemic_inputs(output, remaining[0])
     elif action == "lung3d":
         lung3d(output)
     elif action == "lung-grid":
         lung_grid(output, remaining[0])
-    elif action == "pulmonary":
-        pulmonary_inputs(case, output, *remaining[:3], rest[3])
+    elif action == "pulmonary-mox":
+        profile = data(remaining[0])
+        pulmonary_inputs(profile["case"], output, Path(profile["history"]), Path(profile["legend"]),
+                         remaining[1], rest[2])
     elif action == "pilot":
         check_pilot(output, *remaining)
     elif action == "lung-history":
-        lung_history(case, output, *remaining)
+        lung_history(data(remaining[0]), output, *remaining[1:])
     elif action == "alveolar-transfer":
-        alveolar_transfer(case, output, *remaining[:2], rest[2])
+        alveolar_transfer(data(remaining[0])["case"], output, *remaining[1:3], rest[3])
     else:
         parser.error(f"unknown stage: {action}")
 

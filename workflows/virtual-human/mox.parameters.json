@@ -1,0 +1,9 @@
+{
+  "condition": {
+    "value": "baseline",
+    "default_value": "baseline",
+    "pattern": "[Selection baseline|hypertension ]",
+    "pattern_description": "[Selection baseline|hypertension ]",
+    "documentation": "Choose the published MOX pressure profile."
+  }
+}
