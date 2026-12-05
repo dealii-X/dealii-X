@@ -60,7 +60,7 @@ class Network:
         }
         self.targets[PYTHON] = dict(
             binary="/usr/bin/python3", target="compute", node_id=PYTHON,
-            display_name="Run python script", script_directory="/opt/virtual-human",
+            display_name="Python script", script_directory="/opt/virtual-human",
             environment=ENV,
         )
 
@@ -181,7 +181,7 @@ def main(output):
                       mode, organ="lungs", host="pulmonary")
         lung_readers.append(lung_pre)
         grid_readers.append(lung_pre)
-        lung = solver("FourC" + mode.title(), f"Run the 4C deformable lung model ({mode})", 3, row,
+        lung = solver("FourC" + mode.title(), f"4C · deformable lung ({mode})", 3, row,
                       "/opt/virtual-human/solve-fourc.sh", [input_file("lung.4C.yaml")],
                       organ="lungs", host="pulmonary", ranks=8)
         file("lung.4C.yaml", lung_pre, [lung], 2, row)
@@ -212,7 +212,7 @@ def main(output):
                              lobe, organ="lungs", host="pulmonary")
                 alveoli.append(extract)
                 lung_readers.append(extract)
-                replay = solver("ExaDG" + lobe, f"Run ExaDG for an alveolus in lobe {lobe}", 10, ar,
+                replay = solver("ExaDG" + lobe, f"ExaDG · alveolus (lobe {lobe})", 10, ar,
                                 "/opt/virtual-human/solve-alveolar.sh",
                                 [input_file("input.json"), input_file("cell.msh")],
                                 organ="lungs", host="alveolar", ranks=2)

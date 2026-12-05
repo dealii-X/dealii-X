@@ -33,9 +33,10 @@ For a different host port, set `PLATFORM_PORT` when invoking Compose.
 Choose **baseline** or **hypertension** at the MOX heart mock. Each run follows
 one path through the Systemic circulation, Liver, Brain and Lungs groups.
 
-Preparation and post-processing stages use the **Run python script** registry
+Preparation and post-processing stages use the **Python script** registry
 entry. Each instance has its own display name, worker, script path relative to
-`/opt/virtual-human`, and JSON array of arguments.
+`/opt/virtual-human`, and JSON array of arguments. The [node reference](NODES.md) lists the inputs, outputs and
+execution settings for every node in the graph.
 
 To validate the graph against the running service:
 
