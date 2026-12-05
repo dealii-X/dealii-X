@@ -47,11 +47,14 @@ workflows/virtual-human/compose.sh exec -T dealiix-platform \
 ## Run Electron from a local Platform checkout
 
 ~~~bash
-./workflows/virtual-human/start-electron.sh /path/to/dealiiX-platform
+./workflows/virtual-human/start-electron.sh
 ~~~
 
-The script uses the existing Virtual Human images and runs the local
-Platform checkout with its own desktop settings. Open the host-side network
+The script uses the existing Virtual Human images and runs the local frontend
+checkout at `.dealiix-tutorial/platform-frontend`. It clones the frontend PR
+branch on first use and verifies its protocol against the running backend.
+Pass a different Platform checkout as an argument to develop there.
+Open the host-side network
 path printed by the script. The backend runs on the Compose network and
 continues to use the Slurm and organ worker containers.
 
