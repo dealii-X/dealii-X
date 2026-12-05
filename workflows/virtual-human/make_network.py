@@ -60,7 +60,7 @@ class Network:
         }
         self.targets[PYTHON] = dict(
             binary="/usr/bin/python3", target="compute", node_id=PYTHON,
-            display_name="Run python script", script_directory="/opt/virtual-human",
+            display_name="Python script", script_directory="/opt/virtual-human",
             environment=ENV,
         )
 
@@ -168,7 +168,7 @@ def main(output):
     adavn_filter = py("Prepare ADAVN inputs", 0, 0, "adavn-inputs",
                      input_file("mox.json"), organ="circulation")
     file("mox.json", mox, [adavn_filter], -2, 0, shared_label="Selected MOX history")
-    adavn = solver("ADAVN", "Run MetricFlowX ADAVN", 2, 0,
+    adavn = solver("ADAVN", "MetricFlowX · ADAVN circulation", 2, 0,
                    "/opt/metricflowx-v3/bin/blood_flow", [input_file("adavn.prm")],
                    organ="circulation", ranks=8)
     collect = py("Collect ADAVN results", 4, 0, "adavn-results",
@@ -193,7 +193,7 @@ def main(output):
     startup = solver("LiverStartup", "Equilibrate IRCAD11 and save the IDA state", 4, 2,
                      "/opt/virtual-human/solve-ircad11.sh", ["initialize", input_file("liver-startup.prm")],
                      organ="liver", ranks=16)
-    liver = solver("Liver", "Run the small IRCAD11 model in ImmersX", 6, 0,
+    liver = solver("Liver", "ImmersX · IRCAD11 liver", 6, 0,
                    "/opt/virtual-human/solve-ircad11.sh",
                    ["run", input_file("liver.prm"), input_file("initial-state-ready.txt")],
                    organ="liver", ranks=16)
@@ -205,7 +205,7 @@ def main(output):
 
     brain_pre = py("Extract vessel 2958 and generate the brain mesh", 0, 0,
                    "brain", input_file("adavn-results.json"), organ="brain")
-    brain = solver("Brain", "Run the ExaBrain poroviscoelastic model", 2, 0,
+    brain = solver("Brain", "ExaBrain · poroviscoelastic brain", 2, 0,
                    "/opt/exabrain/bin/nonlinear-poro-viscoelasticity", ["1", input_file("brain.prm")],
                    organ="brain", ranks=12)
     for row, name in enumerate(("brain.prm", "annulus.inp", "forcing.csv",
@@ -230,7 +230,7 @@ def main(output):
                       mode, organ="lungs", host="pulmonary")
         lung_readers.append(lung_pre)
         grid_readers.append(lung_pre)
-        lung = solver("FourC" + mode.title(), f"Run the 4C deformable lung model ({mode})", 3, row,
+        lung = solver("FourC" + mode.title(), f"4C · deformable lung ({mode})", 3, row,
                       "/opt/virtual-human/solve-fourc.sh", [input_file("lung.4C.yaml")],
                       organ="lungs", host="pulmonary", ranks=8)
         file("lung.4C.yaml", lung_pre, [lung], 2, row)
@@ -261,7 +261,7 @@ def main(output):
                              lobe, organ="lungs", host="pulmonary")
                 alveoli.append(extract)
                 lung_readers.append(extract)
-                replay = solver("ExaDG" + lobe, f"Run ExaDG for an alveolus in lobe {lobe}", 10, ar,
+                replay = solver("ExaDG" + lobe, f"ExaDG · alveolus (lobe {lobe})", 10, ar,
                                 "/opt/virtual-human/solve-alveolar.sh",
                                 [input_file("input.json"), input_file("cell.msh")],
                                 organ="lungs", host="alveolar", ranks=2)

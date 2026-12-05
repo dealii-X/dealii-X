@@ -35,11 +35,12 @@ one path through the Systemic circulation, Liver, Brain and Lungs groups. The
 file between MOX and ADAVN records the selected time series. The ADAVN results
 file gives the three organ groups access to the matching solver outputs.
 
-Preparation and post-processing stages use the **Run python script** registry
+Preparation and post-processing stages use the **Python script** registry
 entry. Each instance has its own display name, worker, script path relative to
 `/opt/virtual-human`, and JSON array of arguments. For example,
 `["adavn-inputs", "{rundir}", "{input:mox.json}"]` selects the ADAVN preparation
-step in `stages.py`.
+step in `stages.py`. The [node reference](NODES.md) lists the inputs, outputs and
+execution settings for every node in the graph.
 
 To validate the graph against the running service:
 
