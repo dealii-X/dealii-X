@@ -4,7 +4,7 @@ ARG PLATFORM_IMAGE=ghcr.io/dealii-x/dealii-x/dealiix-platform:platform-pr277-8d9
 ARG EXADG_BASE=dealii/dealii:v9.8.0-resolute
 ARG LIFEX_BASE=dealii/dealii:v9.7.1-noble
 ARG FOURC_IMAGE=dealiix/4c:85375f4
-ARG PLATFORM_REV=38f9b50a62dfb57363d5f275059f27e5447c624b
+ARG PLATFORM_REV=992fb8fc386d959316fe5efb9f4441a475b80b5b
 
 FROM debian:bookworm-slim AS sources
 ARG PLATFORM_REV
