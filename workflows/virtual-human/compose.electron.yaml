@@ -1,0 +1,17 @@
+services:
+  electron-backend:
+    image: dealiix/virtual-human-platform:8d982c0
+    entrypoint: [sleep, infinity]
+    depends_on:
+      coral-ssh-slurm:
+        condition: service_healthy
+      pulmonary-worker:
+        condition: service_healthy
+      alveolar-worker:
+        condition: service_healthy
+      coral-visualizer:
+        condition: service_started
+    volumes:
+      - ./.dealiix-tutorial/shared-data:/app/shared-data
+      - ./.dealiix-tutorial/ssh:/run/tutorial-ssh:ro
+      - ./workflows/virtual-human:/opt/virtual-human:ro
