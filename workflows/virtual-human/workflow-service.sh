@@ -2,7 +2,7 @@
 set -euo pipefail
 
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-revision=11931e0580ab7e604e1ad48c9894a986be0717ac
+revision=0ff5b9c0f85976f5205b4e6597321d8a760b433c
 cache="$workflow/.workflow-services"
 service="$cache/$revision"
 entry=tools/orchestrator/orchestrator
@@ -35,6 +35,12 @@ except OSError as error:
 PY
   test -x "$service/$entry"
   exit 0
+fi
+
+# Older images have PyYAML in the system Python, outside the backend venv.
+if [[ -d /usr/lib/python3/dist-packages/yaml ]] && ! python3 -c 'import yaml' 2>/dev/null; then
+  packages=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+  export PYTHONPATH="$packages:/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
 fi
 
 exec "$service/$entry" "$@"

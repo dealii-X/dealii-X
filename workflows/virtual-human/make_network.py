@@ -146,10 +146,44 @@ class Network:
 
 
 def host(address, directory):
-    return dict(address=address, ssh={"user": "root", "identity_file": "/run/tutorial-ssh/id_ed25519",
+    return dict(address=address, display_name="", ssh={"user": "root", "identity_file": "/run/tutorial-ssh/id_ed25519",
                                           "known_hosts_file": f"{ROOT}/virtual-human/known-hosts/{address}"},
                 workdir=f"{ROOT}/virtual-human/{directory}", rundir=f"{ROOT}/virtual-human/stages",
                 visualizer_root=ROOT, mpi={"launcher": "/usr/bin/mpirun"})
+
+
+def execution_profile(network, destination, defaults):
+    profile = {"backend": {"id": "orchestrator"}, "configuration": record(defaults)}
+    if not destination.is_file():
+        return profile
+
+    previous = json.loads(destination.read_text())
+    configuration = previous.get("configuration", {})
+    if previous.get("backend", {}).get("id") != "orchestrator":
+        return profile
+    executables = {
+        target["node_id"]["value"]: target for target in configuration.get("Executables", {}).values()
+        if "node_id" in target
+    }
+    if not {target["node_id"] for target in network.targets.values()} <= executables.keys():
+        return profile
+
+    worker_types = {"compute": "ADAVN", "pulmonary": "FourC", "alveolar": "ExaDG"}
+    hosts = {name: executables[node_type]["target"]["value"] for name, node_type in worker_types.items()}
+    files = {
+        name: executables[node_type].get("file_target_id", executables[node_type]["node_id"])["value"]
+        for name, node_type in worker_types.items() if name != "compute"
+    }
+    for node in network.nodes.values():
+        settings = node.get("configuration", {})
+        if node["type"] == TYPE + PYTHON:
+            settings["host"] = hosts[settings["host"]]
+        elif node["type"] == TYPE + "RemoteFile" and settings["target"] in files:
+            settings["target"] = files[settings["target"]]
+    for settings in configuration.get("Hosts", {}).values():
+        settings.setdefault("display_name", record({"display_name": ""})["display_name"])
+    configuration.setdefault("Parameters", record({"Parameters": {"target": hosts["compute"]}}))
+    return previous
 
 
 def main(output):
@@ -286,8 +320,9 @@ def main(output):
     network.targets["FourC"]["file_target_id"] = "pulmonary"
     network.targets["ExaDG"]["file_target_id"] = "alveolar"
     configuration = {"runs_directory": f"{ROOT}/virtual-human/records",
-                     "Hosts": hosts, "Executables": network.targets}
-    profile = {"backend": {"id": "orchestrator"}, "configuration": record(configuration)}
+                     "Hosts": hosts, "Executables": network.targets,
+                     "Parameters": {"Parameters": {"target": "compute"}}}
+    profile = execution_profile(network, output / "backend.config.json", configuration)
     graph = {"version": 1, "registry": "orchestrator", "registries": {"orchestrator": network.registry},
              "workflow": network.grouped_workflow()}
     for name, item in (("virtual-human.network.json", graph), ("backend.config.json", profile)):
