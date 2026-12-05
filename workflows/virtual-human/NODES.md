@@ -11,10 +11,10 @@ graph while keeping its result files inside the group.
 | --- | --- | --- | --- | --- |
 | 0 | Pressure profile | Select `baseline` or `hypertension`. | User selection | Condition parameter → 1 |
 | 1 | MOX heart mock | Verify the recorded electromechanics history and write the selected case, time window and source paths. Python on `compute`. | 0 | 3 |
-| 3 | Selected MOX history | `mox.json` carries the selected history into circulation. | 1 | 2 |
-| 81 | Organs | Solve the circulation, liver, brain and deformable lung models. | Solver inputs and pilot acceptance | Organ solver results |
-| 82 | Tissues | Replay the deformation histories for the two alveolar cells in ExaDG. | 58, 61, 68, 71 | Results 63, 73 |
-| 83 | Pre-processing | Select the MOX profile, prepare solver inputs and stage the alveolar cases. | Recorded histories, meshes and upstream results | Prepared configuration, mesh and forcing files |
+| 3 | Selected MOX history | `mox.json` carries the selected history into circulation. | 1 | 81 |
+| 82 | Liver · IRCAD11 | Apply hepatic artery flow and vena cava pressure to the liver model. | 33 → 10 | Internal outputs 22, 23 |
+| 83 | Brain · ExaBrain | Drive the brain model with the selected cerebral vessel history. | 33 → 24 | Internal output 31 |
+| 84 | Lungs · 4C and ExaDG | Drive pulmonary deformation and gas transport, then replay deformation in two alveolar cells. | 33 → 32 | Internal outputs 53, 63, 73, 76, 77 |
 
 
 
