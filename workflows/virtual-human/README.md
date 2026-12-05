@@ -30,9 +30,10 @@ container is already configured for the Python workflow service. Runtime logs,
 run records and outputs are under `.dealiix-tutorial/shared-data/virtual-human`.
 For a different host port, set `PLATFORM_PORT` when invoking Compose.
 
-Open the Heart, Systemic circulation, Liver, Brain, or Lungs group to see the
-stages for both pressure profiles. The main canvas shows the links between
-groups and the shared circulation inputs.
+Choose **baseline** or **hypertension** at the MOX heart mock. Each run follows
+one path through the Systemic circulation, Liver, Brain and Lungs groups. The
+file between MOX and ADAVN records the selected time series. The ADAVN results
+file gives the three organ groups access to the matching solver outputs.
 
 To validate the graph against the running service:
 
@@ -42,6 +43,17 @@ workflows/virtual-human/compose.sh exec -T dealiix-platform \
   --configuration /app/shared-data/virtual-human/backend.config.json \
   validate /app/shared-data/virtual-human/virtual-human.network.json
 ~~~
+
+## Run Electron from a local Platform checkout
+
+~~~bash
+./workflows/virtual-human/start-electron.sh /path/to/dealiiX-platform
+~~~
+
+The script uses the existing Virtual Human images and runs the local
+Platform checkout with its own desktop settings. Open the host-side network
+path printed by the script. The backend runs on the Compose network and
+continues to use the Slurm and organ worker containers.
 
 ## Campaign inputs
 
@@ -53,10 +65,11 @@ archive contains the campaign code and the startup templates. The paths in those
 templates are filled in by the workflow. The MOX recordings already have a
 published asset and are downloaded and verified by the graph.
 
-The [ADAVN and IRCAD11 archive](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-adavn-ircad11-inputs-v1-protected.zip)
+The [ADAVN and IRCAD11 archive](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-adavn-ircad11-inputs-v2-protected.zip)
 contains the exact ADAVN vessel grids for both pressure profiles, the generated
 IRCAD11 liver volume mesh and vascular network, and the matching solver
-parameters. The archive includes source attribution and provenance. The source
+parameters. It also includes the archived baseline radius profile shared by
+the two ExaBrain cases. The archive includes source attribution and provenance. The source
 CT scans, segmentation surfaces and HeMoLab atlas files are absent.
 The bootstrap downloads the AES-256-encrypted archive and prompts for its
 password in the terminal with input hidden. Obtain the password from the

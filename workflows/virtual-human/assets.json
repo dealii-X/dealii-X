@@ -1,6 +1,6 @@
 {
   "circulation": {
-    "filename": "virtual-human-adavn-ircad11-inputs-v1.zip",
+    "filename": "virtual-human-adavn-ircad11-inputs-v2.zip",
     "files": {
       "ADAVN-IRCAD11-PROVENANCE.txt": "de639a8f550ae14e6800880aa1ba7dedd0cd820300ea845096450fb30268f108",
       "adavn/normal_pressure/adavn_full/network/adavn_full.vtk": "bbd16f932d22ffca2127fcc235abcf0cf5bf2d38c5283190ac6468cba9e039e0",
@@ -14,6 +14,7 @@
       "adavn/severe_hypertension/adavn_full/parameters.prm": "5c6e6af20b1742bed47ec9afaf18ae9e118c38147a57781e8f4dc2df3642b63e",
       "adavn/severe_hypertension/adavn_full/provenance.json": "876996669726485d79d74cb2cf7f1d71602d63a1b10e9ba95d6f57c5eb6a400e",
       "brain/physiological/case.prm": "b7efe4abca20ef6e162eb4dda6e15e658d24a64a57c6ef8a54658acf1475cb5e",
+      "brain/reference_radius.csv": "fc614b7faffa99b362b437844677be3b9f2045dda3d4960bfd7f2303950d2e35",
       "brain/severe/case.prm": "52e106d7b09b8c96f4ebdf0e95a29090fb3d0ded16ab034693c8d6b5a1eae068",
       "liver/small-ircad11/BUNDLE_SHA256SUMS": "d848514e864aa26f437ba0ccb9562bd135cbee0ec0a20014a4bf9ebc7273ad05",
       "liver/small-ircad11/common/liver.msh": "6a14f578bd3851e5c612679827dbddcb2d9c0e6e38c82624a3fc0c0161e64268",
@@ -47,10 +48,10 @@
       "liver/small-ircad11/severe_hypertension/original_metadata/parameters.prm": "09388b296f60b36cd29252b76d7e1225c16681d95e9611e1ff6ad1c4c9049b96"
     },
     "protected": {
-      "filename": "virtual-human-adavn-ircad11-inputs-v1-protected.zip",
-      "sha256": "3fb9e01a24f0e399f657483c4187a27099ca18393845b7d08d431368c30e7f83"
+      "filename": "virtual-human-adavn-ircad11-inputs-v2-protected.zip",
+      "sha256": "1d9559d1167c876eed45787b84ef17d53b561bc50dd37c769a9911e4ba68a561"
     },
-    "sha256": "0220666afcc362b3b469d664cac123b5faa7e29b50758709e58cdaef59780654"
+    "sha256": "c4dc2c42722e11826633cdfab59e2239bd95682544bc3be00611f812a9286e42"
   },
   "driver": {
     "filename": "virtual-human-ircad11-driver-v1.zip",

@@ -17,6 +17,9 @@ if ! "$venv/bin/python" -c 'import pyzipper' 2>/dev/null; then
 fi
 "$venv/bin/python" "$workflow/campaign_assets.py"
 "$venv/bin/python" "$workflow/make_network.py" "$state/shared-data/virtual-human"
+if [[ ${1:-} == --prepare-only ]]; then
+  exit 0
+fi
 
 config=$("$compose" --profile images config --format json)
 build_services=$(jq -r '.services | to_entries[] | select(.value.build) |

@@ -11,16 +11,12 @@ FILE, DEP = TYPE + "file", TYPE + "dependency"
 ENV = dict(OMPI_ALLOW_RUN_AS_ROOT="1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM="1",
            OMPI_MCA_rmaps_base_oversubscribe="1", OMP_NUM_THREADS="1",
            OPENBLAS_NUM_THREADS="1", DEAL_II_NUM_THREADS="1")
-CASES = (
-    ("normal_pressure", "electromechanics.csv", "Normal pressure"),
-    ("severe_hypertension", "electromechanics_SH_severe.csv", "Severe hypertension"),
-)
+CHOICES = ["baseline", "hypertension"]
 ORGANS = (
-    ("heart", "Heart · MOX inputs", -3, 0),
-    ("circulation", "Systemic circulation · ADAVN", 0, 0),
-    ("liver", "Liver · IRCAD11", 6, 0),
-    ("brain", "Brain · ExaBrain", 6, 16),
-    ("lungs", "Lungs · 4C and ExaDG", -3, 5),
+    ("circulation", "Systemic circulation · ADAVN", 1, 0),
+    ("liver", "Liver · IRCAD11", 5, 0),
+    ("brain", "Brain · ExaBrain", 5, 15),
+    ("lungs", "Lungs · 4C and ExaDG", 7, 0),
 )
 
 
@@ -78,9 +74,9 @@ class Network:
         return self.node(key, label, x, y, organ, mpi_enabled=ranks > 1, mpi_processes=ranks,
                          run_policy="if_missing" if cached else "always")
 
-    def python(self, key, label, x, y, action, case, *args, organ, host="compute", cached=False):
+    def python(self, key, label, x, y, action, *args, organ, host="compute", cached=False):
         return self.stage(key, label, x, y, "/usr/bin/python3",
-                          ["/opt/virtual-human/stages.py", action, case, "{rundir}", *args],
+                          ["/opt/virtual-human/stages.py", action, "{rundir}", *args],
                           organ=organ, host=host, cached=cached)
 
     def file(self, path, source, consumers, x, y, *, cached=False, transferred=False, target="auto",
@@ -144,162 +140,137 @@ def host(address, directory):
 def main(output):
     network = Network()
     py, solver, file = network.python, network.stage, network.file
-    mox = py("MOX", "Download and verify MOX time series", -1, 0, "mox", "both",
-             organ="heart", cached=True)
-    liver_grid = py("LiverGrid", "Prepare the IRCAD11 v3 mesh and network archive", -1, 6,
-                    "liver-grid", "both", organ="liver")
-    lung_data = py("Lung3DData", "Download and verify the four Lung3D NIfTI masks", -2, 9,
-                   "lung3d", "both", organ="lungs", host="pulmonary", cached=True)
-    lung_grid = py("LungGrid", "Verify the Lung3D mesh and lobe mask", -1, 9, "lung-grid", "both",
+    selection = network.node("Selection", "Pressure profile", -4, 0, None)
+    del network.nodes[selection]["configuration"]
+    network.nodes[selection].update(choices=CHOICES, value=CHOICES[0])
+    network.registry[TYPE + "Selection"] = signature([], [("Selected value", "selection", {"choices": CHOICES})])
+    mox = py("MOX", "MOX heart mock", -3, 0, "mox", "{parameters_file}", organ=None)
+    network.targets["MOX"]["parameter_template"] = "/opt/virtual-human/mox.parameters.json"
+    network.nodes[mox]["configuration"]["parameters"] = {"condition": CHOICES[0]}
+    network.nodes[mox]["configuration_exposures"] = {"exposures": [{
+        "path": ["parameters", "condition"], "type": "selection", "choices": CHOICES,
+        "input": True, "output": False,
+    }]}
+    network.edge(selection, "Selected value", mox,
+                 "parameter-input-%5B%22parameters%22%2C%22condition%22%5D")
+
+    adavn_filter = py("ADAVNFilter", "Prepare ADAVN inputs", 0, 0, "adavn-inputs",
+                     input_file("mox.json"), organ="circulation")
+    file("mox.json", mox, [adavn_filter], -2, 0, shared_label="Selected MOX history")
+    adavn = solver("ADAVN", "Run MetricFlowX ADAVN", 2, 0,
+                   "/opt/metricflowx-v3/bin/blood_flow", [input_file("adavn.prm")],
+                   organ="circulation", ranks=8)
+    collect = py("ADAVNResults", "Collect ADAVN results", 4, 0, "adavn-results",
+                 input_file("adavn-inputs.json"), input_file("output/terminals.csv"),
+                 input_file("output/adavn_full.pvd"), organ="circulation")
+    file("adavn.prm", adavn_filter, [adavn], 1, 0)
+    file("adavn-inputs.json", adavn_filter, [collect], 1, 2)
+    file("output/terminals.csv", adavn, [collect], 3, 0)
+    file("output/adavn_full.pvd", adavn, [collect], 3, 1)
+
+    hepatic = py("Hepatic", "Extract hepatic flow and IVC pressure", 0, 0, "hepatic",
+                 input_file("adavn-results.json"), organ="liver")
+    liver_grid = py("LiverGrid", "Stage the IRCAD11 mesh and network", 0, 5, "liver-grid",
+                    organ="liver")
+    liver_pre = py("LiverInputs", "Configure the small IRCAD11 model", 2, 0, "liver-parameters",
+                   input_file("liver-profile.json"), input_file("inlet_ha.csv"),
+                   input_file("ivc_pressure.csv"), input_file("liver-grid.sha256"), organ="liver")
+    file("liver-profile.json", hepatic, [liver_pre], 1, 2)
+    file("inlet_ha.csv", hepatic, [liver_pre], 1, 0)
+    file("ivc_pressure.csv", hepatic, [liver_pre], 1, 1)
+    file("liver-grid.sha256", liver_grid, [liver_pre], 1, 5)
+    startup = solver("LiverStartup", "Equilibrate IRCAD11 and save the IDA state", 4, 2,
+                     "/opt/virtual-human/solve-ircad11.sh", ["initialize", input_file("liver-startup.prm")],
+                     organ="liver", ranks=16)
+    liver = solver("Liver", "Run the small IRCAD11 model in ImmersX", 6, 0,
+                   "/opt/virtual-human/solve-ircad11.sh",
+                   ["run", input_file("liver.prm"), input_file("initial-state-ready.txt")],
+                   organ="liver", ranks=16)
+    file("liver-startup.prm", liver_pre, [startup], 3, 2)
+    file("initial-state-ready.txt", startup, [liver], 5, 2)
+    file("liver.prm", liver_pre, [liver], 3, 0)
+    file("flow/flow.pvd", liver, [], 7, 0)
+    file("solid/solid.pvd", liver, [], 7, 1)
+
+    brain_pre = py("BrainInputs", "Extract vessel 2958 and generate the brain mesh", 0, 0,
+                   "brain", input_file("adavn-results.json"), organ="brain")
+    brain = solver("Brain", "Run the ExaBrain poroviscoelastic model", 2, 0,
+                   "/opt/exabrain/bin/nonlinear-poro-viscoelasticity", ["1", input_file("brain.prm")],
+                   organ="brain", ranks=12)
+    for row, name in enumerate(("brain.prm", "annulus.inp", "forcing.csv",
+                                "reference_radius.csv", "forcing.csv.selection")):
+        file(name, brain_pre, [brain], 1, row)
+    file("output/solution.pvd", brain, [], 3, 0)
+
+    lung_transfer = network.node("Transfer", "Transfer ADAVN results to the lung worker", -1, 0, "lungs")
+    file("adavn-results.json", collect, [hepatic, brain_pre, lung_transfer], 3, 0,
+         shared_label="ADAVN results and MOX traces")
+    lung_data = py("Lung3DData", "Download and verify the four Lung3D NIfTI masks", -2, 7,
+                   "lung3d", organ="lungs", host="pulmonary", cached=True)
+    lung_grid = py("LungGrid", "Verify the Lung3D mesh and lobe mask", -1, 7, "lung-grid",
                    input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
-    for i, mask in enumerate(("lobe", "airway", "artery", "vein")):
-        file(f"{mask}.nii.gz", lung_data, [lung_grid] if i == 0 else [], -1.5, 9 + i, cached=True)
-    normal_inputs = {}
-    liver_preparations, legend_shipments, grid_consumers = [], [], []
-    for index, (case, history, label) in enumerate(CASES):
-        suffix = ("Normal", "Severe")[index]
-        y = 18 * index
-        tag = f" · {label}"
-        qav = py("QAV" + suffix, "Extract signed aortic valve flow" + tag, 1, y, "qav", case,
-                 input_file(history), organ="circulation")
-        grid = py("ADAVNGrid" + suffix, "Prepare the ADAVN v3 network" + tag, 1, y + 3,
-                  "adavn-grid", case, organ="circulation")
-        prepare = py("ADAVNInputs" + suffix, "Configure MetricFlowX for ADAVN" + tag, 3, y,
-                     "adavn-parameters", case, input_file("inflow.csv"),
-                     input_file("adavn_full.vtk"), input_file("connections.csv"), organ="circulation")
-        adavn = solver("ADAVN" + suffix, "MetricFlowX ADAVN" + tag, 5, y,
-                       "/opt/metricflowx-v3/bin/blood_flow", [input_file("adavn.prm")],
-                       organ="circulation", ranks=8)
-        hepatic = py("Hepatic" + suffix, "Extract hepatic flow and IVC pressure" + tag, 7, y,
-                     "hepatic", case, input_file("output/terminals.csv"), organ="liver")
-        liver_pre = py("LiverInputs" + suffix, "Configure the small IRCAD11 model" + tag, 9, y,
-                       "liver-parameters", case, input_file("inlet_ha.csv"), input_file("ivc_pressure.csv"),
-                       input_file("liver-grid.sha256"), organ="liver")
-        liver_preparations.append(liver_pre)
-        startup = solver("LiverStartup" + suffix, "Equilibrate IRCAD11 and save the IDA state" + tag,
-                         11, y + 2, "/opt/virtual-human/solve-ircad11.sh",
-                         ["initialize", input_file("liver-startup.prm")], organ="liver", ranks=16)
-        liver = solver("Liver" + suffix, "Run the small IRCAD11 model in ImmersX" + tag, 13, y,
-                       "/opt/virtual-human/solve-ircad11.sh",
-                       ["run", input_file("liver.prm"), input_file("initial-state-ready.txt")],
-                       organ="liver", ranks=16)
-        file("liver-startup.prm", liver_pre, [startup], 10, y + 2)
-        file("initial-state-ready.txt", startup, [liver], 12, y + 2)
-        pvd = "output/adavn_full.pvd"
-        ref_path = pvd if index == 0 else "normal/adavn-artifacts.json"
-        brain_pre = py("BrainInputs" + suffix, "Extract vessel 2958 and generate the brain mesh" + tag,
-                       7, y + 4, "brain", case, input_file(pvd), input_file(ref_path),
-                       input_file("adavn_full.vtk"), input_file("mapping.json"), organ="brain")
-        if index:
-            # Distinct declared names are required for two files with the same basename.
-            reference = py("ReferencePVD", "Collect the normal-pressure reference solution", 5, y + 4,
-                           "reference-pvd", case, input_file(pvd), input_file("adavn_full.vtk"),
-                           input_file("mapping.json"), organ="brain")
-            for artifact in normal_inputs.values():
-                network.edge(artifact, "Read by", reference, "Input files")
-            file(ref_path, reference, [brain_pre], 4, 17, shared_label="Normal-pressure ADAVN reference")
-        brain = solver("Brain" + suffix, "Run the ExaBrain poroviscoelastic model" + tag, 9, y + 4,
-                       "/opt/exabrain/bin/nonlinear-poro-viscoelasticity", ["1", input_file("brain.prm")],
-                       organ="brain", ranks=12)
+    for row, mask in enumerate(("lobe", "airway", "artery", "vein"), 7):
+        file(f"{mask}.nii.gz", lung_data, [lung_grid] if row == 7 else [], -1.5, row, cached=True)
 
-        # A group can expose a child port only when it has no internal edges.
-        # Keep these artifacts on the main canvas so the shared input ports stay free.
-        shared_row = 1 + 6 * index
-        file("inflow.csv", qav, [prepare], 3, shared_row, shared_label="ADAVN inflow" + tag)
-        mesh = file("adavn_full.vtk", grid, [prepare, brain_pre], 3, shared_row + 1,
-                    shared_label="ADAVN grid" + tag)
-        file("connections.csv", grid, [prepare], 3, shared_row + 2, shared_label="ADAVN connections" + tag)
-        mapping = file("mapping.json", grid, [brain_pre], 3, shared_row + 3,
-                       shared_label="ADAVN vessel mapping" + tag)
-        file("adavn.prm", prepare, [adavn], 4, y)
-        file("output/terminals.csv", adavn, [hepatic], 6, y)
-        artifact = file(pvd, adavn, [brain_pre], 6, y + 2)
-        if index == 0:
-            normal_inputs = {"pvd": artifact, "mesh": mesh, "mapping": mapping}
-        file("inlet_ha.csv", hepatic, [liver_pre], 8, y)
-        file("ivc_pressure.csv", hepatic, [liver_pre], 8, y + 1)
-        file("liver.prm", liver_pre, [liver], 10, y)
-        file("flow/flow.pvd", liver, [], 14, y)
-        file("solid/solid.pvd", liver, [], 14, y + 1)
-        file("brain.prm", brain_pre, [brain], 8, y + 4)
-        file("annulus.inp", brain_pre, [brain], 8, y + 5)
-        file("forcing.csv", brain_pre, [brain], 8, y + 6)
-        file("reference_radius.csv", brain_pre, [brain], 8, y + 7)
-        file("forcing.csv.selection", brain_pre, [brain], 8, y + 8)
-        file("output/solution.pvd", brain, [], 10, y + 4)
-
-        pulmonary = []
-        for mode, row in (("pilot", y + 9), ("full", y + 12)):
-            lung_pre = py("Pulmonary" + suffix + mode, f"Prepare cardiopulmonary forcing and {mode} input" + tag,
-                          4, row, "pulmonary", case, input_file(history),
-                          input_file("4_chambers_electromechanics_legend.md"),
-                          input_file("large.json"), mode, organ="lungs", host="pulmonary")
-            pulmonary.append(lung_pre)
-            grid_consumers.append(lung_pre)
-            lung = solver("FourC" + suffix + mode, f"Run the 4C deformable lung model ({mode})" + tag, 6, row,
-                          "/opt/virtual-human/solve-fourc.sh", [input_file("lung.4C.yaml")],
-                          organ="lungs", host="pulmonary", ranks=8)
-            file("lung.4C.yaml", lung_pre, [lung], 5, row)
-            file("boundary_pressures.csv", lung_pre, [], 5, row + 1)
-            if mode == "pilot":
-                check = py("PilotCheck" + suffix, "Validate the 0.20 s pilot run" + tag, 8, row,
-                           "pilot", case, input_file("lung-structure.pvd"),
-                           input_file("large.json"), input_file("lobe.nii.gz"),
-                           organ="lungs", host="pulmonary")
-                grid_consumers.append(check)
-                file("lung-structure.pvd", lung, [check], 7, row)
-                file("pilot-accepted.json", check, [], 9, row)
-                pilot = check
-            else:
-                network.edge(pilot, "Completed", lung, "After")
-                extract_history = py("LungHistory" + suffix, "Recover deformation gradients and gas balances" + tag,
-                                     8, row, "lung-history", case, input_file("lung-structure.pvd"),
-                                     input_file("large.json"), input_file("lobe.nii.gz"),
-                                     organ="lungs", host="pulmonary")
-                grid_consumers.append(extract_history)
-                file("lung-structure.pvd", lung, [extract_history], 7, row)
-                file("gas_balance.csv", extract_history, [], 9, row)
-                alveoli = []
-                for i, lobe in enumerate(("4", "5")):
-                    ar = row + 2 * i
-                    extract = py("AlveolarInputs" + suffix + lobe,
-                                 f"Transfer F(t) and generate an alveolar cell for lobe {lobe}" + tag, 10, ar,
-                                 "alveolar-transfer", case, input_file("local_F_all_times.csv"),
-                                 input_file("selection.json"), lobe, organ="lungs", host="pulmonary")
-                    alveoli.append(extract)
-                    replay = solver("ExaDG" + suffix + lobe, f"Run ExaDG for an alveolus in lobe {lobe}" + tag,
-                                    13, ar, "/opt/virtual-human/solve-alveolar.sh",
-                                    [input_file("input.json"), input_file("cell.msh")],
-                                    organ="lungs", host="alveolar", ranks=2)
-                    network.ship("input.json", extract, "alveolar", 12, ar, replay)
-                    network.ship("cell.msh", extract, "alveolar", 12, ar + 1, replay)
-                    file("transfer.json", extract, [], 9, ar + 1)
-                    file("output/cell_macroscopic_quantities.txt", replay, [], 14, ar)
-                file("local_F_all_times.csv", extract_history, alveoli, 9, row + 1)
-                file("selection.json", extract_history, alveoli, 9, row + 2)
-                file("lung-scatra.pvd", lung, [], 7, row + 1)
-                file("lung-porofluid.pvd", lung, [], 7, row + 2)
-        transfer = network.node("Transfer", "Transfer the MOX time series to the lung worker" + tag,
-                                2, y + 8, "lungs")
-        file(history, mox, [qav, transfer], 0, y, cached=True)
-        file(history, transfer, pulmonary, 3, y + 8, transferred=True, target="pulmonary")
-        legend_shipments.extend(pulmonary)
-
-    legend = "4_chambers_electromechanics_legend.md"
-    transfer = network.node("Transfer", "Transfer MOX metadata", 0, 8, "lungs")
-    file(legend, mox, [transfer], 0, 7, cached=True)
-    file(legend, transfer, legend_shipments, 1, 8, transferred=True, target="pulmonary")
-    file("liver-grid.sha256", liver_grid, liver_preparations, 0, 6)
-    for i, name in enumerate(("large.json", "lobe.nii.gz")):
-        readers = [node for node in grid_consumers if i == 0 or
-                   network.nodes[node]["type"].startswith((TYPE + "LungHistory", TYPE + "PilotCheck"))]
-        file(name, lung_grid, readers, 0, 9 + i)
+    lung_readers, grid_readers = [], []
+    for mode, row in (("pilot", 0), ("full", 4)):
+        lung_pre = py("Pulmonary" + mode.title(), f"Prepare cardiopulmonary forcing and {mode} input",
+                      1, row, "pulmonary", input_file("adavn-results.json"), input_file("large.json"),
+                      mode, organ="lungs", host="pulmonary")
+        lung_readers.append(lung_pre)
+        grid_readers.append(lung_pre)
+        lung = solver("FourC" + mode.title(), f"Run the 4C deformable lung model ({mode})", 3, row,
+                      "/opt/virtual-human/solve-fourc.sh", [input_file("lung.4C.yaml")],
+                      organ="lungs", host="pulmonary", ranks=8)
+        file("lung.4C.yaml", lung_pre, [lung], 2, row)
+        file("boundary_pressures.csv", lung_pre, [], 2, row + 1)
+        if mode == "pilot":
+            pilot = py("PilotCheck", "Validate the 0.20 s pilot run", 5, row, "pilot",
+                       input_file("lung-structure.pvd"), input_file("large.json"),
+                       input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
+            grid_readers.append(pilot)
+            file("lung-structure.pvd", lung, [pilot], 4, row)
+            file("pilot-accepted.json", pilot, [], 6, row)
+        else:
+            network.edge(pilot, "Completed", lung, "After")
+            history = py("LungHistory", "Recover deformation gradients and gas balances", 5, row,
+                         "lung-history", input_file("adavn-results.json"),
+                         input_file("lung-structure.pvd"), input_file("large.json"),
+                         input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
+            lung_readers.append(history)
+            grid_readers.append(history)
+            file("lung-structure.pvd", lung, [history], 4, row)
+            file("gas_balance.csv", history, [], 6, row)
+            alveoli = []
+            for index, lobe in enumerate(("4", "5")):
+                ar = row + 2 * index
+                extract = py("AlveolarInputs" + lobe, f"Transfer F(t) and generate a cell for lobe {lobe}",
+                             7, ar, "alveolar-transfer", input_file("adavn-results.json"),
+                             input_file("local_F_all_times.csv"), input_file("selection.json"),
+                             lobe, organ="lungs", host="pulmonary")
+                alveoli.append(extract)
+                lung_readers.append(extract)
+                replay = solver("ExaDG" + lobe, f"Run ExaDG for an alveolus in lobe {lobe}", 10, ar,
+                                "/opt/virtual-human/solve-alveolar.sh",
+                                [input_file("input.json"), input_file("cell.msh")],
+                                organ="lungs", host="alveolar", ranks=2)
+                network.ship("input.json", extract, "alveolar", 9, ar, replay)
+                network.ship("cell.msh", extract, "alveolar", 9, ar + 1, replay)
+                file("transfer.json", extract, [], 8, ar + 1)
+                file("output/cell_macroscopic_quantities.txt", replay, [], 11, ar)
+            file("local_F_all_times.csv", history, alveoli, 6, row + 1)
+            file("selection.json", history, alveoli, 6, row + 2)
+            file("lung-scatra.pvd", lung, [], 4, row + 1)
+            file("lung-porofluid.pvd", lung, [], 4, row + 2)
+    file("adavn-results.json", lung_transfer, lung_readers, 0, 0, transferred=True, target="pulmonary")
+    file("large.json", lung_grid, grid_readers, 0, 7)
+    file("lobe.nii.gz", lung_grid, [pilot, history], 0, 8)
 
     hosts = {"compute": host("coral-ssh-slurm", "compute"),
              "pulmonary": host("pulmonary-worker", "pulmonary"),
              "alveolar": host("alveolar-worker", "alveolar")}
     network.targets["LungGrid"]["file_target_id"] = "pulmonary"
-    network.targets["ExaDGNormal4"]["file_target_id"] = "alveolar"
+    network.targets["ExaDG4"]["file_target_id"] = "alveolar"
     configuration = {"runs_directory": f"{ROOT}/virtual-human/records",
                      "Hosts": hosts, "Executables": network.targets}
     profile = {"backend": {"id": "orchestrator"}, "configuration": record(configuration)}

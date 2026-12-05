@@ -53,19 +53,28 @@ def download(url, output):
         "--max-time", "1800", "--output", output, url)
 
 
-def mox(output):
+def mox(output, parameters):
     sys.path.insert(0, str(PULMONARY))
-    from dealiix.mox import catalog, verified_file
+    from dealiix.mox import verified_file
 
+    selection = data(parameters)["condition"]["value"]
+    case = {"baseline": "normal_pressure", "hypertension": "severe_hypertension"}[selection]
+    member, _, _, end_time, period = CASES[case]
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         download(ASSETS, root / "assets.zip")
-        members = [entry["filename"] for entry in catalog()["cases"].values()] + [LEGEND]
         with zipfile.ZipFile(root / "assets.zip") as archive:
-            for name in members:
+            for name in (member, LEGEND):
                 with archive.open(name) as source, (root / name).open("wb") as target:
                     shutil.copyfileobj(source, target)
                 shutil.copyfile(verified_file(root, name), output / name)
+    (output / "mox.json").write_text(json.dumps({
+        "case": case,
+        "history": str(output / member),
+        "legend": str(output / LEGEND),
+        "end_time_s": end_time,
+        "period_s": period,
+    }, indent=2) + "\n")
 
 
 def reference_adavn(case):
@@ -118,6 +127,26 @@ def adavn_parameters(case, output, inflow, mesh, connections):
                 {("MetricFlowSystem<1, 3>", key): value for key, value in options.items()})
 
 
+def adavn_inputs(output, mox_file):
+    profile = data(mox_file)
+    adavn_grid(profile["case"], output)
+    inflow = output / "inflow.csv"
+    run(sys.executable, PLATFORM / "filter_mox.py", profile["history"], inflow)
+    adavn_parameters(profile["case"], output, inflow, output / "adavn_full.vtk",
+                     output / "connections.csv")
+    (output / "adavn-inputs.json").write_text(json.dumps({
+        **profile,
+        "mesh": str(output / "adavn_full.vtk"),
+        "mapping": str(output / "mapping.json"),
+    }, indent=2) + "\n")
+
+
+def adavn_results(output, input_file, terminals, pvd):
+    (output / "adavn-results.json").write_text(json.dumps({
+        **data(input_file), "terminals": str(terminals), "pvd": str(pvd),
+    }, indent=2) + "\n")
+
+
 def liver_grid(output):
     # The archived CCO calibration fixes the topology and constant radii of #502.
     with (LIVER / "BUNDLE_SHA256SUMS").open() as manifest:
@@ -161,7 +190,7 @@ def liver_parameters(case, output, arterial, cava, mesh_receipt):
                 output / "liver-startup.prm", edits)
 
 
-def brain_beat(case, pvd, grid, mapping, template):
+def brain_beat(end_time, period, pvd, grid, mapping, template):
     """Use ExaBrain's checked cell reader on the newly simulated ADAVN frames."""
     sys.path.insert(0, str(BRAIN))
     import numpy as np
@@ -180,7 +209,6 @@ def brain_beat(case, pvd, grid, mapping, template):
     pvd = pvd.resolve()
     frames = ET.parse(pvd).findall(".//DataSet")
     times = np.array([float(frame.attrib["timestep"]) for frame in frames])
-    _, _, _, end_time, period = CASES[case]
     if (len(times) < 2 or not np.isfinite(times).all() or times[0] != 0
             or not math.isclose(times[-1], end_time, abs_tol=1e-10)
             or not ((np.diff(times) > 0) & (np.diff(times) <= 0.01 + 1e-10)).all()):
@@ -214,30 +242,22 @@ def brain_beat(case, pvd, grid, mapping, template):
     return phase, section - start, area
 
 
-def brain_inputs(case, output, pvd, normal_artifacts, grid, mapping):
+def brain_inputs(output, vessel_data):
     sys.path.insert(0, str(BRAIN))
     import numpy as np
     from annulus import write_annulus
     from prepare import selection, write_csv
 
+    case = vessel_data["case"]
     source = CAMPAIGN / "brain" / CASES[case][2] / "case.prm"
-    normal = CAMPAIGN / "brain/physiological/case.prm"
     _, vessel, start, end, thickness, nr, nt, nz, mesh, forcing = selection(source)
-    time, axial, area = brain_beat(case, pvd, grid, mapping, source)
-    if case == "normal_pressure":
-        ref_time, ref_axial, ref_area = time, axial, area
-    else:
-        normal_pvd, normal_grid, normal_mapping = map(Path, data(normal_artifacts))
-        ref_time, ref_axial, ref_area = brain_beat(
-            "normal_pressure", normal_pvd, normal_grid, normal_mapping, normal
-        )
-    if not np.array_equal(axial, ref_axial):
-        raise ValueError("Normal and severe cases do not share an axial section")
-    radii = np.sqrt(ref_area / np.pi)
-    left, right = radii[:-1], radii[1:]
-    reference = np.diff(ref_time) @ (
-        left + (right - left) * (left + 2 * right) / (3 * (left + right))
-    ) / ref_time[-1]
+    pvd, grid, mapping = (Path(vessel_data[key]) for key in ("pvd", "mesh", "mapping"))
+    time, axial, area = brain_beat(vessel_data["end_time_s"], vessel_data["period_s"],
+                                  pvd, grid, mapping, source)
+    ref_axial, reference = np.loadtxt(CAMPAIGN / "brain/reference_radius.csv", delimiter=",",
+                                    skiprows=1, unpack=True)
+    if axial.shape != ref_axial.shape or not np.allclose(axial, ref_axial, rtol=0, atol=1e-12):
+        raise ValueError("ADAVN output does not match the archived reference section")
     write_annulus(output / mesh, axial, reference, thickness, nr, nt, nz)
     write_csv(output / forcing, ("time_s", "axial_position_m", "area_m2"),
               ((t, s, a) for t, row in zip(time, area) for s, a in zip(axial, row)))
@@ -333,7 +353,7 @@ def check_pilot(output, lung_pvd, grid, labels):
     (output / "pilot-accepted.json").write_text(json.dumps({"steps": 20, "end_s": times[-1]}) + "\n")
 
 
-def lung_history(case, output, lung_pvd, grid, labels):
+def lung_history(profile, output, lung_pvd, grid, labels):
     sys.path.insert(0, str(LUNGS))
     from analyze import Mesh, series
     from postprocess import extract
@@ -345,10 +365,10 @@ def lung_history(case, output, lung_pvd, grid, labels):
         (root / "lobe.nii.gz").symlink_to(labels)
         mesh = Mesh(root)
         times = sorted(series(native, "structure"))
-        end_time = math.floor(CASES[case][3] * 100 + 1e-9) / 100
+        end_time = math.floor(profile["end_time_s"] * 100 + 1e-9) / 100
         if not times or not math.isclose(times[-1], end_time, abs_tol=1e-10):
             raise ValueError("4C structural history did not reach its declared end time")
-        extract(mesh, native, CASES[case][1], 5 * CASES[case][4])
+        extract(mesh, native, CASES[profile["case"]][1], 5 * profile["period_s"])
         for name in ("local_F_all_times.csv", "selection.json", "gas_balance.csv"):
             shutil.copyfile(native / "analysis" / name, output / name)
 
@@ -374,44 +394,43 @@ def alveolar_transfer(case, output, history, selection, lobe):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage")
+    parser.add_argument("output", type=Path)
     parser.add_argument("arguments", nargs="*")
     args = parser.parse_args()
-    stage, *rest = args.arguments
-    case, output = stage, Path(rest.pop(0))
+    output, rest = args.output, args.arguments
     remaining = [Path(arg) for arg in rest]
     action = args.stage
     if action == "mox":
-        mox(output)
-    elif action == "qav":
-        run(sys.executable, PLATFORM / "filter_mox.py", remaining[0], output / "inflow.csv")
-    elif action == "adavn-grid":
-        adavn_grid(case, output)
-    elif action == "adavn-parameters":
-        adavn_parameters(case, output, *remaining)
+        mox(output, remaining[0])
+    elif action == "adavn-inputs":
+        adavn_inputs(output, remaining[0])
+    elif action == "adavn-results":
+        adavn_results(output, *remaining)
     elif action == "liver-grid":
         liver_grid(output)
     elif action == "hepatic":
-        run(sys.executable, PLATFORM / "filter_adavn.py", remaining[0], output / "inlet_ha.csv",
-            output / "ivc_pressure.csv", str(CASES[case][3]))
+        profile = data(remaining[0])
+        run(sys.executable, PLATFORM / "filter_adavn.py", profile["terminals"], output / "inlet_ha.csv",
+            output / "ivc_pressure.csv", str(profile["end_time_s"]))
+        (output / "liver-profile.json").write_text(json.dumps({"case": profile["case"]}) + "\n")
     elif action == "liver-parameters":
-        liver_parameters(case, output, *remaining)
-    elif action == "reference-pvd":
-        (output / "normal").mkdir(exist_ok=True)
-        (output / "normal/adavn-artifacts.json").write_text(json.dumps(rest) + "\n")
+        liver_parameters(data(remaining[0])["case"], output, *remaining[1:])
     elif action == "brain":
-        brain_inputs(case, output, *remaining)
+        brain_inputs(output, data(remaining[0]))
     elif action == "lung3d":
         lung3d(output)
     elif action == "lung-grid":
         lung_grid(output, remaining[0])
     elif action == "pulmonary":
-        pulmonary_inputs(case, output, *remaining[:3], rest[3])
+        profile = data(remaining[0])
+        pulmonary_inputs(profile["case"], output, Path(profile["history"]), Path(profile["legend"]),
+                         remaining[1], rest[2])
     elif action == "pilot":
         check_pilot(output, *remaining)
     elif action == "lung-history":
-        lung_history(case, output, *remaining)
+        lung_history(data(remaining[0]), output, *remaining[1:])
     elif action == "alveolar-transfer":
-        alveolar_transfer(case, output, *remaining[:2], rest[2])
+        alveolar_transfer(data(remaining[0])["case"], output, *remaining[1:3], rest[3])
     else:
         parser.error(f"unknown stage: {action}")
 
