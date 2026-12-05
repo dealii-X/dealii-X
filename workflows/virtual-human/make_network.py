@@ -19,6 +19,15 @@ ORGANS = (
     ("brain", "Brain · ExaBrain", 5, 15),
     ("lungs", "Lungs · 4C and ExaDG", 7, 0),
 )
+PHASES = (
+    ("data", "Data acquisition and staging"),
+    ("inputs", "Input preparation"),
+    ("pilot", "Pilot simulation and checks"),
+    ("simulation", "Simulation"),
+    ("results", "Post-processing"),
+    ("alveolar-inputs", "Alveolar input preparation"),
+    ("alveolar-simulation", "Alveolar simulation"),
+)
 
 
 def record(values):
@@ -52,6 +61,7 @@ class Network:
         self.nodes = {}
         self.edges = {}
         self.organs = {}
+        self.phases = {}
         self.targets = {}
         self.registry = {
             TYPE + "RemoteFile": REMOTE,
@@ -64,12 +74,13 @@ class Network:
             environment=ENV,
         )
 
-    def node(self, kind, name, x, y, organ, **configuration):
+    def node(self, kind, name, x, y, organ, *, phase=None, **configuration):
         key = str(len(self.nodes))
         self.nodes[key] = dict(kind="registered", type=TYPE + kind, name=name,
                                position={"x": 350 * x, "y": 120 * y},
                                configuration=configuration)
         self.organs[key] = organ
+        self.phases[key] = phase
         return key
 
     def edge(self, source, out_port, target, in_port):
@@ -78,18 +89,19 @@ class Network:
         )
 
     def stage(self, key, label, x, y, binary, args, *, organ, host="compute", ranks=1,
-              cached=False, display_name=None, section=None):
+              cached=False, display_name=None, section=None, phase="simulation"):
         target = dict(binary=binary, target=host, node_id=key, display_name=display_name or label,
                       environment=ENV, argv=dict(enumerate(args)))
         if self.targets.setdefault(section or key, target) != target:
             raise ValueError(f"Conflicting executable settings for {section or key}")
         self.registry[TYPE + key] = PROGRAM
-        return self.node(key, label, x, y, organ, mpi_enabled=ranks > 1, mpi_processes=ranks,
+        return self.node(key, label, x, y, organ, phase=phase, mpi_enabled=ranks > 1, mpi_processes=ranks,
                          run_policy="if_missing" if cached else "always")
 
-    def python(self, label, x, y, action, *args, organ, host="compute", cached=False):
+    def python(self, label, x, y, action, *args, organ, host="compute", cached=False,
+               phase="inputs"):
         return self.node(
-            PYTHON, label, x, y, organ, host=host, script="stages.py",
+            PYTHON, label, x, y, organ, phase=phase if organ else None, host=host, script="stages.py",
             arguments=json.dumps([action, "{rundir}", *args]),
             run_policy="if_missing" if cached else "always",
         )
@@ -97,7 +109,11 @@ class Network:
     def file(self, path, source, consumers, x, y, *, cached=False, transferred=False, target="auto",
              shared_label=None):
         organ = self.organs[source] if shared_label is None else None
+        phase = self.phases[source] if organ and all(
+            (self.organs[node], self.phases[node]) == (organ, self.phases[source]) for node in consumers
+        ) else None
         artifact = self.node("RemoteFile", shared_label or path, x, y, organ, path=path,
+                             phase=phase,
                              input_file=bool(consumers), output_file=True, target=target,
                              location="workdir" if cached else "rundir")
         self.edge(source, "Destination file" if transferred else "Output files",
@@ -108,40 +124,77 @@ class Network:
         return artifact
 
     def ship(self, path, source, destination, x, y, consumer):
-        transfer = self.node("Transfer", f"Transfer {path}", x, y, self.organs[source])
+        transfer = self.node("Transfer", f"Transfer {path}", x, y, self.organs[source],
+                             phase=self.phases[source])
         self.file(path, source, [transfer], x - 0.4, y)
         self.file(path, transfer, [consumer], x + 0.4, y, transferred=True, target=destination)
         return transfer
 
     def grouped_workflow(self):
         root = {"nodes": {}, "edges": {}}
+        scopes = {(): root}
         groups = {}
-        for offset, (organ, label, x, y) in enumerate(ORGANS, len(self.nodes)):
-            group = dict(kind="group", id=organ, name=label,
-                         position={"x": 350 * x, "y": 120 * y},
+        phases = self.phases.copy()
+        file_inputs = {}
+        for edge in self.edges.values():
+            if edge["target"]["port"] == "Input files":
+                file_inputs.setdefault(edge["target"]["node"], []).append(edge["source"]["node"])
+        # A child input can only be bound from one scope. Promote its local
+        # files if it also reads through the phase boundary.
+        changed = True
+        while changed:
+            changed = False
+            for consumer, files in file_inputs.items():
+                phase = phases[consumer]
+                local = [node for node in files if phase and (
+                    self.organs[node], phases[node]
+                ) == (self.organs[consumer], phase)]
+                if local and len(local) < len(files):
+                    for node in local:
+                        phases[node] = None
+                    changed = True
+
+        def add_group(path, label, x, y):
+            group = dict(kind="group", id="-".join(path), name=label, position={"x": x, "y": y},
                          workflow={"nodes": {}, "edges": {}}, inputs={}, outputs={})
-            root["nodes"][str(offset)] = groups[organ] = group
+            scopes[path[:-1]]["nodes"][str(len(self.nodes) + len(groups))] = group
+            groups[path] = group
+            scopes[path] = group["workflow"]
+
+        for organ, label, x, y in ORGANS:
+            add_group((organ,), label, 350 * x, 120 * y)
+        for organ, *_ in ORGANS:
+            present = {phases[key] for key, owner in self.organs.items() if owner == organ}
+            for index, (phase, title) in enumerate(item for item in PHASES if item[0] in present):
+                add_group((organ, phase), title, 360 * index, 0)
+
+        locations = {}
+        artifacts = {}
         for key, node in self.nodes.items():
             organ = self.organs[key]
-            scope = root if organ is None else groups[organ]["workflow"]
-            scope["nodes"][key] = node
+            path = (organ, phases[key]) if phases[key] else (organ,) if organ else ()
+            locations[key] = path
+            if len(path) == 1:
+                index = artifacts.get(organ, 0)
+                node = {**node, "position": {"x": 360 * (index % 4), "y": 520 + 145 * (index // 4)}}
+                artifacts[organ] = index + 1
+            scopes[path]["nodes"][key] = node
 
         for key, edge in self.edges.items():
-            source_organ, target_organ = (self.organs[edge[side]["node"]] for side in ("source", "target"))
-            if source_organ == target_organ:
-                scope = root if source_organ is None else groups[source_organ]["workflow"]
-                scope["edges"][key] = edge
-                continue
+            source, target = (locations[edge[side]["node"]] for side in ("source", "target"))
+            common = 0
+            while common < min(len(source), len(target)) and source[common] == target[common]:
+                common += 1
             boundary_edge = {}
-            for side, organ, direction in (("source", source_organ, "outputs"),
-                                            ("target", target_organ, "inputs")):
+            for side, path, direction in (("source", source, "outputs"), ("target", target, "inputs")):
                 endpoint = edge[side]
-                if organ is not None:
+                for depth in range(len(path), common, -1):
+                    group = groups[path[:depth]]
                     port = f'{endpoint["node"]}:{endpoint["port"]}'
-                    groups[organ][direction][port] = endpoint
-                    endpoint = {"node": organ, "port": port}
+                    group[direction][port] = endpoint
+                    endpoint = {"node": group["id"], "port": port}
                 boundary_edge[side] = endpoint
-            root["edges"][key] = boundary_edge
+            scopes[source[:common]]["edges"][key] = boundary_edge
         return root
 
 
@@ -210,7 +263,7 @@ def main(output):
                    organ="circulation", ranks=8, display_name="MetricFlowX", section="MetricFlowX")
     collect = py("Collect ADAVN results", 4, 0, "adavn-results",
                  input_file("adavn-inputs.json"), input_file("output/terminals.csv"),
-                 input_file("output/adavn_full.pvd"), organ="circulation")
+                 input_file("output/adavn_full.pvd"), organ="circulation", phase="results")
     file("adavn.prm", adavn_filter, [adavn], 1, 0)
     file("adavn-inputs.json", adavn_filter, [collect], 1, 2)
     file("output/terminals.csv", adavn, [collect], 3, 0)
@@ -219,7 +272,7 @@ def main(output):
     hepatic = py("Extract hepatic flow and IVC pressure", 0, 0, "hepatic",
                  input_file("adavn-results.json"), organ="liver")
     liver_grid = py("Stage the IRCAD11 mesh and network", 0, 5, "liver-grid",
-                    organ="liver")
+                    organ="liver", phase="data")
     liver_pre = py("Configure the small IRCAD11 model", 2, 0, "liver-parameters",
                    input_file("liver-profile.json"), input_file("inlet_ha.csv"),
                    input_file("ivc_pressure.csv"), input_file("liver-grid.sha256"), organ="liver")
@@ -250,11 +303,12 @@ def main(output):
         file(name, brain_pre, [brain], 1, row)
     file("output/solution.pvd", brain, [], 3, 0)
 
-    lung_transfer = network.node("Transfer", "Transfer ADAVN results to the lung worker", -1, 0, "lungs")
+    lung_transfer = network.node("Transfer", "Transfer ADAVN results to the lung worker", -1, 0, "lungs",
+                                 phase="data")
     file("adavn-results.json", collect, [hepatic, brain_pre, lung_transfer], 3, 0,
          shared_label="ADAVN results and MOX traces")
     lung_data = py("Download and verify the four Lung3D NIfTI masks", -2, 7,
-                   "lung3d", organ="lungs", host="pulmonary", cached=True)
+                   "lung3d", organ="lungs", host="pulmonary", cached=True, phase="data")
     lung_grid = py("Verify the Lung3D mesh and lobe mask", -1, 7, "lung-grid",
                    input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
     for row, mask in enumerate(("lobe", "airway", "artery", "vein"), 7):
@@ -269,13 +323,14 @@ def main(output):
         grid_readers.append(lung_pre)
         lung = solver("FourC", f"4C · deformable lung ({mode})", 3, row,
                       "/opt/virtual-human/solve-fourc.sh", [input_file("lung.4C.yaml")],
-                      organ="lungs", host="pulmonary", ranks=8, display_name="4C")
+                      organ="lungs", host="pulmonary", ranks=8, display_name="4C",
+                      phase="pilot" if mode == "pilot" else "simulation")
         file("lung.4C.yaml", lung_pre, [lung], 2, row)
         file("boundary_pressures.csv", lung_pre, [], 2, row + 1)
         if mode == "pilot":
             pilot = py("Validate the 0.20 s pilot run", 5, row, "pilot",
                        input_file("lung-structure.pvd"), input_file("large.json"),
-                       input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
+                       input_file("lobe.nii.gz"), organ="lungs", host="pulmonary", phase="pilot")
             grid_readers.append(pilot)
             file("lung-structure.pvd", lung, [pilot], 4, row)
             file("pilot-accepted.json", pilot, [], 6, row)
@@ -284,7 +339,7 @@ def main(output):
             history = py("Recover deformation gradients and gas balances", 5, row,
                          "lung-history", input_file("adavn-results.json"),
                          input_file("lung-structure.pvd"), input_file("large.json"),
-                         input_file("lobe.nii.gz"), organ="lungs", host="pulmonary")
+                         input_file("lobe.nii.gz"), organ="lungs", host="pulmonary", phase="results")
             lung_readers.append(history)
             grid_readers.append(history)
             file("lung-structure.pvd", lung, [history], 4, row)
@@ -295,13 +350,14 @@ def main(output):
                 extract = py(f"Transfer F(t) and generate a cell for lobe {lobe}",
                              7, ar, "alveolar-transfer", input_file("adavn-results.json"),
                              input_file("local_F_all_times.csv"), input_file("selection.json"),
-                             lobe, organ="lungs", host="pulmonary")
+                             lobe, organ="lungs", host="pulmonary", phase="alveolar-inputs")
                 alveoli.append(extract)
                 lung_readers.append(extract)
                 replay = solver("ExaDG", f"ExaDG · alveolus (lobe {lobe})", 10, ar,
                                 "/opt/virtual-human/solve-alveolar.sh",
                                 [input_file("input.json"), input_file("cell.msh")],
-                                organ="lungs", host="alveolar", ranks=2, display_name="ExaDG")
+                                organ="lungs", host="alveolar", ranks=2, display_name="ExaDG",
+                                phase="alveolar-simulation")
                 network.ship("input.json", extract, "alveolar", 9, ar, replay)
                 network.ship("cell.msh", extract, "alveolar", 9, ar + 1, replay)
                 file("transfer.json", extract, [], 8, ar + 1)
