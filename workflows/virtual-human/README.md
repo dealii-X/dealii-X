@@ -34,7 +34,8 @@ Choose **baseline** or **hypertension** at the MOX heart mock. Each run follows
 one path through the Systemic circulation, Liver, Brain and Lungs groups. Open an organ group to see its preparation, simulation and post-processing
 stages. Lungs also separates the Lung3D download, the 4C pilot and the alveolar
 workflow. Files passed between subgroups appear at the organ level. The saved organ and subgroup views use Elastic layout positions measured in
-Electron.
+Electron. Subsequent launches preserve a workflow edited and saved at the
+generated path.
 
 Preparation and post-processing stages use the **Python script** registry
 entry. Each instance has its own display name, worker, script path relative to
