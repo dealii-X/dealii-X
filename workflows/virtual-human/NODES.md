@@ -16,6 +16,17 @@ graph while keeping its result files inside the group.
 | 83 | Brain · ExaBrain | Drive the brain model with the selected cerebral vessel history. | 33 → 24 | Internal output 31 |
 | 84 | Lungs · 4C and ExaDG | Drive pulmonary deformation and gas transport, then replay deformation in two alveolar cells. | 33 → 32 | Internal outputs 53, 63, 73, 76, 77 |
 
+## Stage subgroups
+
+| Organ group | Subgroups |
+| --- | --- |
+| Liver · IRCAD11 | Data acquisition and staging, input preparation, simulation (IDA equilibration and transient) |
+| Brain · ExaBrain | Input preparation, simulation |
+| Lungs · 4C and ExaDG | Data acquisition and staging, input preparation, pilot simulation and checks, simulation, post-processing, alveolar input preparation, alveolar simulation |
+
+Files passed between subgroups appear at the organ level. File nodes contained
+within a subgroup follow the stage that produces them.
+
 
 
 | ID | Node | Purpose | Input | Output |
