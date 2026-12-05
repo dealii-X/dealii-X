@@ -2,7 +2,7 @@
 set -euo pipefail
 
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-revision=0ff5b9c0f85976f5205b4e6597321d8a760b433c
+revision=3383256729bede144a5b274f49ca6b2d0c6ed8e9
 cache="$workflow/.workflow-services"
 service="$cache/$revision-runtime"
 entry=tools/orchestrator/orchestrator
