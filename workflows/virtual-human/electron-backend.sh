@@ -15,4 +15,4 @@ fi
 
 exec "$workflow/compose.sh" -f "$workflow/compose.electron.yaml" exec -T \
   -e DEALIIX_REGISTRY_PROGRESS electron-backend \
-  /opt/workflow-service/tools/orchestrator/orchestrator "$@"
+  /opt/virtual-human/workflow-service.sh "$@"

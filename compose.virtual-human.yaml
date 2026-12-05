@@ -31,7 +31,7 @@ services:
     image: dealiix/virtual-human-platform:8d982c0
     environment:
       ELECTRON_USERDATA: /var/lib/dealiix-platform/virtual-human
-      DEALIIX_BACKEND_COMMAND: '["/opt/workflow-service/tools/orchestrator/orchestrator"]'
+      DEALIIX_BACKEND_COMMAND: '["/opt/virtual-human/workflow-service.sh"]'
       DEALIIX_CONFIGURATION: /app/shared-data/virtual-human/backend.config.json
     build:
       context: ./containers/virtual-human

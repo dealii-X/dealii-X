@@ -16,6 +16,7 @@ if ! "$venv/bin/python" -c 'import pyzipper' 2>/dev/null; then
   "$venv/bin/python" -m pip install pyzipper
 fi
 "$venv/bin/python" "$workflow/campaign_assets.py"
+"$workflow/workflow-service.sh" --prepare
 "$venv/bin/python" "$workflow/make_network.py" "$state/shared-data/virtual-human"
 if [[ ${1:-} == --prepare-only ]]; then
   exit 0
