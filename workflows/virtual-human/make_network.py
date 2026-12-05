@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Emit the canonical Platform #277 graph and its Compose execution profile."""
 
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -248,6 +249,21 @@ def execution_profile(network, destination, defaults):
     return previous
 
 
+def write_generated_workflow(output, graph):
+    destination = output / "virtual-human.network.json"
+    stamp = output / ".generated-network-sha256"
+    generated = (json.dumps(graph, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    if destination.exists():
+        existing = destination.read_bytes()
+        if existing != generated and (
+            not stamp.exists() or stamp.read_text().strip() != hashlib.sha256(existing).hexdigest()
+        ):
+            print(f"Keeping saved workflow: {destination}")
+            return
+    destination.write_bytes(generated)
+    stamp.write_text(hashlib.sha256(generated).hexdigest() + "\n")
+
+
 def main(output):
     network = Network()
     py, solver, file = network.python, network.stage, network.file
@@ -390,8 +406,8 @@ def main(output):
     profile = execution_profile(network, output / "backend.config.json", configuration)
     graph = {"version": 1, "registry": "orchestrator", "registries": {"orchestrator": network.registry},
              "workflow": network.grouped_workflow()}
-    for name, item in (("virtual-human.network.json", graph), ("backend.config.json", profile)):
-        (output / name).write_text(json.dumps(item, indent=2, ensure_ascii=False) + "\n")
+    write_generated_workflow(output, graph)
+    (output / "backend.config.json").write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
