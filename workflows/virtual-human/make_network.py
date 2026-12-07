@@ -72,6 +72,10 @@ PROGRAM = signature(
     [("Input files", FILE, {"max_connections": None})],
     [("Output files", FILE, {})],
 )
+PROGRAM["dynamic_ports"] = {
+    "inputs": {"type": FILE, "label": "Input file", "binding": "path", "replace": ["Input files"]},
+    "outputs": {"type": FILE, "label": "Output file", "binding": "path", "replace": ["Output files"]},
+}
 REMOTE = signature([("Produced by", FILE, {})], [("Read by", FILE, {})])
 TRANSFER = signature([("Source file", FILE, {})], [("Destination file", FILE, {"max_connections": 1})])
 
@@ -266,19 +270,23 @@ class Network:
             # Keep argument order, followed by files read through a solver deck.
             order = dict.fromkeys(path for arg in args for path in INPUT_REFERENCE.findall(arg))
             order.update(dict.fromkeys(paths))
-            node["file_inputs"] = list(order)
+            node["file_inputs"] = [{"port_id": f"input-file-{i}", "path": path}
+                                   for i, path in enumerate(order, 1)]
         for edge in self.edges.values():
             if edge["target"]["port"] == "Input files":
                 path = self.nodes[edge["source"]["node"]]["configuration"]["path"]
                 ordered = self.nodes[edge["target"]["node"]]["file_inputs"]
-                edge["target"]["port"] = f"input-file-{ordered.index(path) + 1}"
+                edge["target"]["port"] = next(port["port_id"] for port in ordered if port["path"] == path)
 
 
 def host(address, directory):
-    return dict(address=address, display_name="", ssh={"user": "root", "identity_file": "/run/tutorial-ssh/id_ed25519",
-                                          "known_hosts_file": f"{ROOT}/virtual-human/known-hosts/{address}"},
-                workdir=f"{ROOT}/virtual-human/{directory}", rundir=f"{ROOT}/virtual-human/stages",
-                visualizer_root=ROOT, mpi={"launcher": "/usr/bin/mpirun"})
+    settings = dict(address=address, display_name="", ssh={"user": "root", "identity_file": "/run/tutorial-ssh/id_ed25519",
+                    "known_hosts_file": f"{ROOT}/virtual-human/known-hosts/{address}"},
+                    workdir=f"{ROOT}/virtual-human/{directory}", rundir=f"{ROOT}/virtual-human/stages",
+                    visualizer_root=ROOT, mpi={"launcher": "/usr/bin/mpirun"})
+    if address == "coral-ssh-slurm":
+        settings["scheduler"] = "slurm"
+    return settings
 
 
 def execution_profile(network, destination, defaults):
@@ -321,6 +329,8 @@ def execution_profile(network, destination, defaults):
             executables[node_id].pop("legacy_file_ports", None)
     for settings in configuration.get("Hosts", {}).values():
         settings.setdefault("display_name", record({"display_name": ""})["display_name"])
+        if settings.get("address", {}).get("value") == "coral-ssh-slurm":
+            settings.setdefault("scheduler", record({"scheduler": "slurm"})["scheduler"])
     parameters = configuration.setdefault("Parameters", record({"Parameters": {"target": hosts["compute"]}}))
     if "Parameters" in parameters:
         parameters["Parameters"]["dependency_ports"] = record({"dependency_ports": "false"})["dependency_ports"]

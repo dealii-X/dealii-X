@@ -19,6 +19,6 @@ const validate = service && ajv.getSchema(service + '#/$defs/response')
 const reply = JSON.parse(fs.readFileSync(0, 'utf8'))
 if (!validate || !validate(reply) || reply.result?.__backend?.id !== 'orchestrator') {
   console.error('The local Platform checkout and the Virtual Human backend use incompatible execution protocols.')
-  console.error('Use the frontend PR #277 checkout corresponding to the image (8d982c0 or a compatible revision).')
+  console.error('Use the tools/dealiiX-platform submodule pinned by this checkout, or pass a compatible desktop checkout.')
   process.exitCode = 1
 }

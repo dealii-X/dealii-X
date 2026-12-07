@@ -28,6 +28,9 @@ Open the Platform address printed by the script and load
 `/app/shared-data/virtual-human/virtual-human.network.json`. The Desktop
 container is already configured for the Python workflow service. Runtime logs,
 run records and outputs are under `.dealiix-tutorial/shared-data/virtual-human`.
+The generated profile submits compute stages to Slurm on `coral-ssh-slurm`.
+Pulmonary and alveolar stages run directly on their respective workers.
+Regeneration preserves an explicitly selected scheduler on each host.
 For a different host port, set `PLATFORM_PORT` when invoking Compose.
 
 Choose **baseline** or **hypertension** at the MOX heart mock. The selected
@@ -64,7 +67,8 @@ records the element ID, reference centroid and source checksums in
 
 A stage has a separate numbered **Input file** port for each file.
 The order follows the command-line arguments. Files read through a solver
-deck follow those explicitly referenced on the command line.
+deck follow those explicitly referenced on the command line. Each file role has
+its own endpoint ID, so reordering optional ports preserves their connections.
 
 The main canvas, organ groups and subgroups use the Elastic layout positions
 saved in Electron. Subsequent launches preserve a workflow edited and saved
@@ -116,8 +120,8 @@ workflows/virtual-human/compose.sh exec -T dealiix-platform \
 ~~~
 
 The script uses the existing Virtual Human images and runs the local frontend
-checkout at `.dealiix-tutorial/platform-frontend`. It clones the frontend PR
-branch on first use and verifies its protocol against the running backend.
+checkout in the pinned `tools/dealiiX-platform` submodule. On first use it initializes
+that submodule and verifies its protocol against the running backend.
 Pass a different Platform checkout as an argument to develop there.
 Open the host-side network
 path printed by the script. The backend runs on the Compose network and
@@ -135,7 +139,7 @@ node workflows/virtual-human/frontend-authoring-e2e.cjs
 
 The test starts with an empty Electron canvas. It creates each organ and phase as an empty group, enters it, adds the stages and exposes the connections needed by the next actor. It starts with the MOX heart, continues through ADAN56, 4C and the ExaDG alveolar replay, and finishes with the two CORAL examples. It applies Elastic layout after each addition and before returning to the parent canvas.
 
-Each run writes its reference, the graph saved by Electron and a difference report under `.dealiix-tutorial/authoring-e2e/run-*/`. The test reopens the saved graph and returns a nonzero exit code for missing nodes, connections or configuration. It does not submit simulations. Set `DEALIIX_FRONTEND` to test a different built Platform checkout.
+Each run writes its reference, the graph saved by Electron and a difference report under `.dealiix-tutorial/authoring-e2e/run-*/`. The test reopens the saved graph and returns a nonzero exit code for missing nodes, connections or configuration. It does not submit simulations. Set `DEALIIX_FRONTEND` to test a different built Platform checkout. For a development backend, supply its command as a JSON argument array in `DEALIIX_BACKEND_COMMAND`.
 
 ## Campaign inputs
 
