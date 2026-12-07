@@ -5,11 +5,35 @@
     "orchestrator": {
       "orchestrator::CoralImmersX": {
         "inputs": {},
-        "outputs": {}
+        "outputs": {},
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        }
       },
       "orchestrator::CoralDealII": {
         "inputs": {},
-        "outputs": {}
+        "outputs": {},
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        }
       },
       "orchestrator::RemoteFile": {
         "inputs": {
@@ -39,6 +63,13 @@
             "name": "Parameter file",
             "type": "orchestrator::file",
             "max_connections": 1
+          }
+        },
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
           }
         }
       }
@@ -2222,15 +2253,18 @@
         "id": "coral-immersx-example",
         "file_inputs": [
           {
-            "id": "mesh"
+            "id": "mesh",
+            "port_id": "input-file-1"
           },
           {
-            "id": "parameters"
+            "id": "parameters",
+            "port_id": "input-file-2"
           }
         ],
         "file_outputs": [
           {
-            "id": "multiplier"
+            "id": "multiplier",
+            "port_id": "output-file-1"
           }
         ]
       },
@@ -2450,7 +2484,8 @@
         "id": "coral-dealii-example",
         "file_outputs": [
           {
-            "id": "mesh"
+            "id": "mesh",
+            "port_id": "output-file-1"
           }
         ]
       },
@@ -2500,7 +2535,8 @@
         },
         "file_inputs": [
           {
-            "id": "mesh"
+            "id": "mesh",
+            "port_id": "input-file-1"
           }
         ],
         "position": {

@@ -9,12 +9,23 @@ const { createRequire } = require('node:module')
 const { execFileSync } = require('node:child_process')
 
 const state = path.resolve(__dirname, '../../.dealiix-tutorial')
-const desktop = path.resolve(process.env.DEALIIX_FRONTEND || path.join(state, 'platform-frontend'))
+const desktop = path.resolve(process.env.DEALIIX_FRONTEND || path.join(__dirname, '../../tools/dealiiX-platform'))
 const configuration = path.join(state, 'shared-data/virtual-human/backend.config.json')
 const deps = createRequire(path.join(desktop, 'package.json'))
 const { _electron, expect } = deps('@playwright/test')
 const entries = (obj) => Object.entries(obj || {})
 const scalar = (v) => (typeof v === 'object' && v !== null && 'value' in v ? v.value : v)
+
+// A saved path or alias identifies the file role. Its endpoint ID is local to the node.
+function fileRole(entry) {
+  return typeof entry === 'string' ? { path: entry }
+    : 'path' in entry ? { path: entry.path } : { id: entry.id }
+}
+
+function fileIndex(node, direction, port) {
+  return (node[`file_${direction}`] ?? []).findIndex((entry, i) =>
+    (entry.port_id ?? `${direction.slice(0, -1)}-file-${i + 1}`) === port)
+}
 
 async function main() {
   const parent = path.join(state, 'authoring-e2e')
@@ -36,7 +47,7 @@ async function main() {
       ...process.env,
       E2E_TEST: '1',
       ELECTRON_USERDATA: path.join(trial, 'userdata'),
-      DEALIIX_BACKEND_COMMAND: JSON.stringify([path.join(__dirname, 'electron-backend.sh')]),
+      DEALIIX_BACKEND_COMMAND: process.env.DEALIIX_BACKEND_COMMAND || JSON.stringify([path.join(__dirname, 'electron-backend.sh')]),
       DEALIIX_CONFIGURATION: configuration,
     },
   })
@@ -210,6 +221,7 @@ async function main() {
       ) {
         await gear.dispatchEvent('click')
         await expect(button('Back to graph')).toBeVisible()
+        await expect(page.getByText('Resolving connected files…', { exact: true })).toBeHidden({ timeout: 180000 })
         if (!node.choices && node.value !== undefined) {
           // A new child literal initially forwards its input to the delegated
           // parent. Keep fixed values inside CORAL by turning off that exposure.
@@ -258,10 +270,10 @@ async function main() {
         }
         for (const direction of ['input', 'output']) {
           for (const f of node[`file_${direction}s`] || []) {
-            const name = typeof f === 'string' ? f : f.id
+            const name = typeof f === 'string' ? f : f.path ?? f.id
             const box = page.getByRole('textbox', { name: `New file ${direction} name` })
             if (await box.count()) {
-              const alreadyDeclared = page.getByRole('region', {name:'File ports'}).getByText(`{${direction}:${name}}`, {exact:true})
+              const alreadyDeclared = page.getByRole('region', {name:'File ports'}).getByText(name, {exact:true})
               if (await alreadyDeclared.count()) continue
               await box.fill(name)
               await button(`Add file ${direction}`).click()
@@ -344,10 +356,10 @@ async function main() {
       if (port.startsWith('parameter-')) return port
       if (item.ports) return item.ports[direction][port]
       const files = item.spec[`file_${direction}`] || []
-      const indexed = port.match(/^(input|output)-file-(\d+)$/)
-      if (indexed && files.length) {
-        const index = Number(indexed[2]) - 1
-        const label = typeof files[index] === 'string' ? files[index] : files[index]?.id
+      const index = fileIndex(item.spec, direction, port)
+      if (index >= 0) {
+        const { path, id } = fileRole(files[index])
+        const label = path ?? id
         if (!label) return
         return nodeById(item.id)
           .locator('.port-label')
@@ -360,9 +372,8 @@ async function main() {
           .getAttribute('data-handleid', { timeout: 300 })
           .catch(() => undefined)
       }
-      const names = Object.keys(registry[item.spec.type]?.[direction] || {})
-      const index = names.indexOf(port)
-      return index < 0 ? undefined : prefix + '-' + index
+      const fixed = Object.keys(registry[item.spec.type]?.[direction] || {}).indexOf(port)
+      return fixed < 0 ? undefined : prefix + '-' + fixed
     }
 
     async function wire(edge, items, registry, prefix) {
@@ -668,7 +679,8 @@ function compare(expected, actual, prefix, issue, checkPosition = false) {
       .findIndex(([k]) => k === key)
     if (n.kind === 'group' && n[direction]?.[ref.port])
       return [name, occurrence, ...endpoints(n.workflow, direction, n[direction][ref.port])]
-    return [name, occurrence, ref.port]
+    const index = fileIndex(n, direction, ref.port)
+    return [name, occurrence, index < 0 ? ref.port : fileRole(n[`file_${direction}`][index])]
   }
   const connections = (s) =>
     Object.values(s.edges || {})
@@ -690,8 +702,6 @@ function compare(expected, actual, prefix, issue, checkPosition = false) {
         'kind',
         'choices',
         'value',
-        'file_inputs',
-        'file_outputs',
         'run_when',
         'configuration_exposures',
         'parameter_bindings',
@@ -699,6 +709,11 @@ function compare(expected, actual, prefix, issue, checkPosition = false) {
       ]) {
         if ((key in n || (key === 'run_when' && key in m)) && !isDeepStrictEqual(n[key], m[key]))
           issue(label, key, { expected: n[key], actual: m[key] })
+      }
+      for (const field of ['file_inputs', 'file_outputs']) {
+        const before = (n[field] ?? []).map(fileRole)
+        const after = (m[field] ?? []).map(fileRole)
+        if (!isDeepStrictEqual(before, after)) issue(label, field, { expected: before, actual: after })
       }
       function config(tree, saved, field) {
         for (const [k, v] of entries(tree)) {

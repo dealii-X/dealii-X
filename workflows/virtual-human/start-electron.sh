@@ -2,21 +2,16 @@
 set -euo pipefail
 
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-state="$(cd "$workflow/../.." && pwd -P)/.dealiix-tutorial"
-platform=${1:-"$state/platform-frontend"}
+repo=$(cd "$workflow/../.." && pwd -P)
+state="$repo/.dealiix-tutorial"
+platform=${1:-"$repo/tools/dealiiX-platform"}
 if [[ $# -gt 1 ]]; then
   printf 'Usage: %s [/path/to/dealiiX-platform]\n' "$0" >&2
   exit 2
 fi
-if [[ $# == 0 && ! -e "$platform" ]]; then
-  mkdir -p "$state"
-  source="$workflow/../../tools/dealiiX-platform"
-  if [[ -f "$source/package.json" ]]; then
-    git clone --single-branch "$source" "$platform"
-  else
-    git clone --single-branch --branch python-contract-desktop \
-      https://github.com/2listic/dealiiX-platform.git "$platform"
-  fi
+if [[ $# == 0 && ! -f "$platform/package.json" ]]; then
+  git -C "$repo" -c submodule.tools/dealiiX-platform.url=https://github.com/2listic/dealiiX-platform.git \
+    submodule update --init -- tools/dealiiX-platform
 fi
 if [[ ! -f "$platform/package.json" ]]; then
   printf 'Platform checkout not found at %s\n' "$platform" >&2
