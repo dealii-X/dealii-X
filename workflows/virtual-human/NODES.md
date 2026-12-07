@@ -11,112 +11,83 @@ graph while keeping its result files inside the group.
 | --- | --- | --- | --- | --- |
 | 0 | Pressure profile | Select `baseline` or `hypertension`. | User selection | Condition parameter → 1 |
 | 1 | MOX heart mock | Verify the recorded electromechanics history and write the selected case, time window and source paths. Python on `compute`. | 0 | 3 |
-| 3 | Selected MOX history | `mox.json` carries the selected history into circulation. | 1 | 81 |
-| 82 | Liver · IRCAD11 | Apply hepatic artery flow and vena cava pressure to the liver model. | 33 → 10 | Internal outputs 22, 23 |
-| 83 | Brain · ExaBrain | Drive the brain model with the selected cerebral vessel history. | 33 → 24 | Internal output 31 |
-| 84 | Lungs · 4C and ExaDG | Drive pulmonary deformation and gas transport, then replay deformation in two alveolar cells. | 33 → 32 | Internal outputs 53, 63, 73, 76, 77 |
+| 3 | Selected MOX history | `mox.json` carries the selected history to circulation and 4C. | 1 | 43, 44 |
+| 15 | 4C run selection | Select `pilot` or `full run` independently of the MOX pressure profile. | User selection | Run selection → 16, 20, 21 |
+| 43 | Systemic circulation · ADAN56 | Prepare and solve the arterial network. | 3 → 2 | Internal outputs 6, 7 |
+| 44 | 4C · Lungs | Simulate pulmonary deformation and gas transport. | 3, 15 | 39 → ExaDG (full run) |
+| 47 | ExaDG · Alveolar | Replay pulmonary deformation from the full 4C run in one selected alveolar cell. | 39 | 38 |
+| 56 | CORAL · ImmersX coupled Poisson | Solve the coupled bulk and embedded 2D example with the generated bulk grid. | 58 and 61 | 62 |
+| 57 | CORAL · deal.II mesh | Generate, refine and export the bulk grid using the CORAL VTK example. | Graph literals | 58 |
+| 58 | Bulk mesh | Supply the deal.II grid to ImmersX and its parameter generator. | 57 | 56, 60 |
+| 59 | Coupled Poisson template | Read `coupled_poisson_linked.prm` from the CORAL workdir. | External file | 60 |
+| 60 | Prepare coupled Poisson parameters | Apply the gear's overrides and resolve the mesh path in the template. | 58, 59 | 61 |
+| 61 | Coupled Poisson parameter file | Select the solver input name and destination. The example uses `solver.prm` in the CORAL Parameters workdir collection. | 60 | 56 |
+| 62 | Coupled Poisson results | Publish the multiplier PVD with both solution collections and their VTK pieces. | 56 | Result |
 
 ## Stage subgroups
 
 | Organ group | Subgroups |
 | --- | --- |
-| Liver · IRCAD11 | Data acquisition and staging, input preparation, simulation (IDA equilibration and transient) |
-| Brain · ExaBrain | Input preparation, simulation |
-| Lungs · 4C and ExaDG | Data acquisition and staging, input preparation, pilot simulation and checks, simulation, post-processing, alveolar input preparation, alveolar simulation |
+| Systemic circulation · ADAN56 | Input preparation, simulation |
+| 4C · Lungs | Data acquisition and staging, mesh and mask checks, input preparation, simulation, pilot checks, full-run post-processing |
+| ExaDG · Alveolar | Alveolar input preparation, alveolar simulation |
 
-Files passed between subgroups appear at the organ level. File nodes contained
-within a subgroup follow the stage that produces them.
+The 4C group supplies the deformation archive through one file connection.
+Within ExaDG, the lobe selector and the preparation node's element ID choose
+the tetrahedron whose deformation drives the replay.
 
-
-
-| ID | Node | Purpose | Input | Output |
-| --- | --- | --- | --- | --- |
-
-## Liver · IRCAD11
+## Systemic circulation · ADAN56
 
 | ID | Node | Purpose | Input | Output |
 | --- | --- | --- | --- | --- |
-| 11 | Stage the IRCAD11 mesh and network | Verify and stage the liver tissue mesh and archived vascular network. Python on `compute`. | Campaign mesh and checksums | 16 |
-| 12 | Configure the small IRCAD11 model | Generate the equilibration and transient parameter files for the staged model. Python on `compute`. | 13–16 | 19, 21 |
-| 13 | `liver-profile.json` | Case metadata used to select the liver parameter template. | 10 | 12 |
-| 14 | `inlet_ha.csv` | Hepatic artery inflow trace. | 10 | 12 |
-| 15 | `ivc_pressure.csv` | Inferior vena cava pressure trace. | 10 | 12 |
-| 16 | `liver-grid.sha256` | Mesh and vascular network manifest. Its directory anchors the staged inputs. | 11 | 12 |
-| 17 | Equilibrate IRCAD11 and save the IDA state | Generate the checkpoint for the transient solver at the same MPI rank count. `compute`, 16 ranks. | 19 | 20 |
-| 18 | ImmersX · IRCAD11 liver | Start from the saved IDA state and integrate the coupled liver model. `compute`, 16 MPI ranks. | 20, 21 | 22, 23 |
-| 19 | `liver-startup.prm` | Parameter file for equilibration and checkpoint creation. | 12 | 17 |
-| 20 | `initial-state-ready.txt` | Completion receipt for the restart state. | 17 | 18 |
-| 21 | `liver.prm` | Parameter file for the liver transient. | 12 | 18 |
-| 22 | `flow/flow.pvd` | Liver flow solution collection. | 18 | Result |
-| 23 | `solid/solid.pvd` | Liver solid solution collection. | 18 | Result |
+| 2 | Prepare ADAN56 inputs | Stage the tutorial mesh, extract MOX inflow and write solver parameters on `compute`. | 3 | 5 |
+| 4 | MetricFlowX · ADAN56 circulation | Solve the arterial network on `compute` at 8 MPI ranks. | 5 | 6, 7 |
+| 5 | `adan56.prm` | Read the staged network and signed aortic inflow. | 2 | 4 |
+| 6 | `output/terminals.csv` | Read pressures and flows at the inlet and outlets. | 4 | Result |
+| 7 | `output/adan56.pvd` | Read vascular fields over time. | 4 | Result |
 
-## Brain · ExaBrain
-
-| ID | Node | Purpose | Input | Output |
-| --- | --- | --- | --- | --- |
-| 24 | Extract vessel 2958 and generate the brain mesh | Extract the vessel forcing and build the reference annulus. Python on `compute`. | 33 | 26–30 |
-| 25 | ExaBrain · poroviscoelastic brain | Solve the poroviscoelastic response to the selected vessel history. `compute`, 12 MPI ranks. | 26–30 | 31 |
-| 26 | `brain.prm` | ExaBrain parameter file. | 24 | 25 |
-| 27 | `annulus.inp` | Reference annulus mesh. | 24 | 25 |
-| 28 | `forcing.csv` | Vessel forcing for the selected beat. | 24 | 25 |
-| 29 | `reference_radius.csv` | Reference vessel radius data. | 24 | 25 |
-| 30 | `forcing.csv.selection` | Receipt for the forcing selection. | 24 | 25 |
-| 31 | `output/solution.pvd` | Brain solution collection. | 25 | Result |
-
-## Lungs · 4C and ExaDG
+## Lungs
 
 ### Lung preparation and 4C
 
 | ID | Node | Purpose | Input | Output |
 | --- | --- | --- | --- | --- |
-| 34 | Download and verify the four Lung3D NIfTI masks | Check and stage the permanent segmentation inputs. Python on `pulmonary`, reused when verified. | Lung3D archive | 36–39 |
-| 35 | Verify the Lung3D mesh and lobe mask | Check the large lung mesh and stage its lobe mask. Python on `pulmonary`. | Campaign mesh, 36 | 79, 80 |
-| 36 | `lobe.nii.gz` | Downloaded lobe segmentation mask. | 34 | 35 |
-| 37 | `airway.nii.gz` | Downloaded airway segmentation mask. | 34 | Staged dataset |
-| 38 | `artery.nii.gz` | Downloaded arterial segmentation mask. | 34 | Staged dataset |
-| 39 | `vein.nii.gz` | Downloaded venous segmentation mask. | 34 | Staged dataset |
-| 40 | Prepare cardiopulmonary forcing and pilot input | Derive the pulmonary boundary pressures and build the pilot deck. Python on `pulmonary`. | 78, 79 | 42, 43 |
-| 41 | 4C · deformable lung (pilot) | Advance the deformable lung model to 0.20 s. `pulmonary`, 8 MPI ranks. | 42 | 45 |
-| 42 | `lung.4C.yaml` | Pilot solver deck. | 40 | 41 |
-| 43 | `boundary_pressures.csv` | Boundary-pressure series used in the pilot. | 40 | Result |
-| 44 | Validate the 0.20 s pilot run | Check mesh motion, blood fraction and deformation. Completion unlocks the full 4C run. Python on `pulmonary`. | 45, 79, 80 | 46, completion → 48 |
-| 45 | `lung-structure.pvd` | Pilot structural solution collection. | 41 | 44 |
-| 46 | `pilot-accepted.json` | Receipt from the pilot checks. | 44 | Result |
-| 47 | Prepare cardiopulmonary forcing and full input | Generate the full 4C deck and its boundary pressures. Python on `pulmonary`. | 78, 79 | 49, 50 |
-| 48 | 4C · deformable lung (full) | Advance the full deformable lung and transport model after pilot acceptance. `pulmonary`, 8 MPI ranks. | 44 completion, 49 | 52, 76, 77 |
-| 49 | `lung.4C.yaml` | Full solver deck. | 47 | 48 |
-| 50 | `boundary_pressures.csv` | Boundary-pressure series for the full run. | 47 | Result |
-| 51 | Recover deformation gradients and gas balances | Reconstruct the local deformation history and compute the gas balances. Python on `pulmonary`. | 52, 78–80 | 53, 74, 75 |
-| 52 | `lung-structure.pvd` | Full structural solution collection. | 48 | 51 |
-| 53 | `gas_balance.csv` | Time series of the lung gas balance. | 51 | Result |
-| 74 | `local_F_all_times.csv` | Nine deformation-gradient components over time for the selected sites. | 51 | 54, 64 |
-| 75 | `selection.json` | Lobe sampling and selection metadata for the alveolar inputs. | 51 | 54, 64 |
-| 76 | `lung-scatra.pvd` | Full scalar transport solution collection. | 48 | Result |
-| 77 | `lung-porofluid.pvd` | Full porous-fluid solution collection. | 48 | Result |
-| 79 | `large.json` | Verified large-mesh input definition. | 35 | 40, 44, 47, 51 |
-| 80 | `lobe.nii.gz` | Staged lobe mask for validation and deformation sampling. | 35 | 44, 51 |
+| 8 | Transfer MOX history to the lung worker | Stage the MOX manifest on `pulmonary`. | 3 | 40 |
+| 9 | Download and verify the four Lung3D NIfTI masks | Check and stage the permanent segmentation inputs. | Lung3D archive | 11–14 |
+| 10 | Verify the Lung3D mesh and lobe mask | Verify the large lung mesh and stage its lobe mask. | Campaign mesh, 11 | 41, 42 |
+| 11 | `lobe.nii.gz` | Downloaded lobe segmentation mask. | 9 | 10 |
+| 12 | `airway.nii.gz` | Downloaded airway segmentation mask. | 9 | Staged dataset |
+| 13 | `artery.nii.gz` | Downloaded arterial segmentation mask. | 9 | Staged dataset |
+| 14 | `vein.nii.gz` | Downloaded venous segmentation mask. | 9 | Staged dataset |
+| 16 | Prepare the selected 4C run | Generate the pilot or full deck and the MOX boundary-pressure series. | 15, 40, 41 | 18, 19 |
+| 17 | 4C · deformable lung | Solve the selected deck on `pulmonary` with eight MPI ranks. | 18 | 22–24 |
+| 18 | `lung.4C.yaml` | Solver deck for the selected mode. | 16 | 17 |
+| 19 | `boundary_pressures.csv` | MOX-derived boundary-pressure series. | 16 | Result |
+| 20 | Validate the 0.20 s pilot run | In pilot mode, check mesh motion, blood fraction and deformation and log the result. | 15, 22, 41, 42 | Stage log |
+| 21 | Recover deformation gradients and gas balances | In full-run mode, extract deformation histories and compute the gas balances. | 15, 22, 40–42 | 25, 39 |
+| 22 | `lung-structure.pvd` | Structural solution collection for the selected mode. | 17 | 20 or 21 |
+| 23 | `lung-scatra.pvd` | Scalar transport solution collection. | 17 | Result |
+| 24 | `lung-porofluid.pvd` | Porous-fluid solution collection. | 17 | Result |
+| 25 | `gas_balance.csv` | Time series of the lung gas balance. | 21 | Result |
+| 39 | `alveolar-replay.zip` | Full 4C deformation history, mesh labels and site metadata. | 21 | 26 |
+| 40 | `mox.json` | Selected MOX history at the lung worker. | 8 | 16, 21 |
+| 41 | `large.json` | Verified large-mesh definition. | 10 | 16, 20, 21 |
+| 42 | `lobe.nii.gz` | Staged lobe mask for validation and sampling. | 10 | 20, 21 |
 
 ### Alveolar replay
 
 | ID | Node | Purpose | Input | Output |
 | --- | --- | --- | --- | --- |
-| 54 | Transfer F(t) and generate a cell for lobe 4 | Map the lobe 4 deformation history to an alveolar cell. Python on `pulmonary`. | 74, 75, 78 | 57, 60, 62 |
-| 55 | ExaDG · alveolus (lobe 4) | Replay lobe 4 deformation in the alveolar model. `alveolar`, 2 MPI ranks. | 58, 61 | 63 |
-| 56 | Transfer input.json | Ship the lobe 4 solver JSON from `pulmonary` to `alveolar`. | 57 | 58 |
-| 57 | `input.json` | Lobe 4 solver JSON at the lung worker. | 54 | 56 |
-| 58 | `input.json` | Lobe 4 solver JSON at the alveolar worker. | 56 | 55 |
-| 59 | Transfer cell.msh | Ship the lobe 4 cell mesh from `pulmonary` to `alveolar`. | 60 | 61 |
-| 60 | `cell.msh` | Lobe 4 cell mesh at the lung worker. | 54 | 59 |
-| 61 | `cell.msh` | Lobe 4 cell mesh at the alveolar worker. | 59 | 55 |
-| 62 | `transfer.json` | Lobe 4 deformation-transfer provenance. | 54 | Result |
-| 63 | `output/cell_macroscopic_quantities.txt` | Lobe 4 macroscopic quantities from ExaDG. | 55 | Result |
-| 64 | Transfer F(t) and generate a cell for lobe 5 | Map the lobe 5 deformation history to an alveolar cell. Python on `pulmonary`. | 74, 75, 78 | 67, 70, 72 |
-| 65 | ExaDG · alveolus (lobe 5) | Replay lobe 5 deformation in the alveolar model. `alveolar`, 2 MPI ranks. | 68, 71 | 73 |
-| 66 | Transfer input.json | Ship the lobe 5 solver JSON from `pulmonary` to `alveolar`. | 67 | 68 |
-| 67 | `input.json` | Lobe 5 solver JSON at the lung worker. | 64 | 66 |
-| 68 | `input.json` | Lobe 5 solver JSON at the alveolar worker. | 66 | 65 |
-| 69 | Transfer cell.msh | Ship the lobe 5 cell mesh from `pulmonary` to `alveolar`. | 70 | 71 |
-| 70 | `cell.msh` | Lobe 5 cell mesh at the lung worker. | 64 | 69 |
-| 71 | `cell.msh` | Lobe 5 cell mesh at the alveolar worker. | 69 | 65 |
-| 72 | `transfer.json` | Lobe 5 deformation-transfer provenance. | 64 | Result |
-| 73 | `output/cell_macroscopic_quantities.txt` | Lobe 5 macroscopic quantities from ExaDG. | 65 | Result |
+| 26 | Prepare the selected alveolar replay | Extract the selected tetrahedron's deformation and write the periodic cell input and mesh. Set `element_id_4C` to 0 for automatic interior selection. Python on `pulmonary`. | 39, 27 | 30, 33, 35–37 |
+| 27 | Alveolar lobe | Select lobe 4 or 5 (default 5). | User selection | Lobe parameter → 26 |
+| 28 | ExaDG · selected alveolus | Run one periodic alveolar cell driven by the selected deformation history. `alveolar`, 2 MPI ranks. | 31, 34 | 38 |
+| 29 | Transfer input.json | Ship the solver JSON from `pulmonary` to `alveolar`. | 30 | 31 |
+| 30 | `input.json` | Alveolar solver JSON at the lung worker. | 26 | 29 |
+| 31 | `input.json` | Alveolar solver JSON at the alveolar worker. | 29 | 28 |
+| 32 | Transfer cell.msh | Ship the cell mesh from `pulmonary` to `alveolar`. | 33 | 34 |
+| 33 | `cell.msh` | Periodic cell mesh at the lung worker. | 26 | 32 |
+| 34 | `cell.msh` | Periodic cell mesh at the alveolar worker. | 32 | 28 |
+| 35 | `transfer.json` | Selected tetrahedron and deformation-transfer provenance. | 26 | Result |
+| 36 | `selection.json` | Selected 4C element ID, reference centroid and node IDs. | 26 | Result |
+| 37 | `local_F_all_times.csv` | Time history of the selected deformation gradient. | 26 | Result |
+| 38 | `output/cell_macroscopic_quantities.txt` | Macroscopic quantities from ExaDG. | 28 | Result |

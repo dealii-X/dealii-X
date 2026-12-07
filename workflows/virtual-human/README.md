@@ -30,12 +30,63 @@ container is already configured for the Python workflow service. Runtime logs,
 run records and outputs are under `.dealiix-tutorial/shared-data/virtual-human`.
 For a different host port, set `PLATFORM_PORT` when invoking Compose.
 
-Choose **baseline** or **hypertension** at the MOX heart mock. Each run follows
-one path through the Systemic circulation, Liver, Brain and Lungs groups. Open an organ group to see its preparation, simulation and post-processing
-stages. Lungs also separates the Lung3D download, the 4C pilot and the alveolar
-workflow. Files passed between subgroups appear at the organ level. The saved organ and subgroup views use Elastic layout positions measured in
-Electron. Subsequent launches preserve a workflow edited and saved at the
-generated path.
+Choose **baseline** or **hypertension** at the MOX heart mock. Set **4C run selection** independently on
+the main canvas. **pilot** runs 4C for 0.20 s and checks the resulting
+solution. **full run** starts 4C directly with the full simulation deck and
+then runs the pulmonary post-processing and **ExaDG · Alveolar**. Both
+modes generate the selected deck as `lung.4C.yaml` in the run directory. The full run passes the deformation history and mesh metadata to ExaDG
+in `alveolar-replay.zip`. ExaDG replays one alveolar cell.
+
+To recreate a selector from scratch, open the Python stage’s gear and add
+`condition`, `runselection` or `lobe` under **parameters**. Choose
+**Selection input…** beside the field, enter its choices, then apply and
+save. Drag that input onto the empty canvas to create a matching selector.
+Connect the same **4C run selection** output to the preparation, pilot check
+and post-processing inputs so one dropdown controls all three.
+
+In the gear for **Validate the 0.20 s pilot run**, enable **Only run when**,
+choose **parameters / runselection**, select **pilot** and save. Repeat on
+**Recover deformation gradients and gas balances** with **full run**.
+The 4C solver runs in both modes. ExaDG follows the full-run branch through
+its input file, `alveolar-replay.zip`.
+
+Open **ExaDG · Alveolar → Alveolar input preparation**. Set **Alveolar lobe**
+to 4 or 5 (default 5). Open the gear on **Prepare the selected alveolar
+replay** and set `parameters.element_id_4C` to a one-based 4C tetrahedron
+ID in that lobe. Leave it at 0 to use the campaign's interior-site
+selection, which maximizes the minimum distance to the exterior-face
+centroids and the hilar clamp. The selected site's `F(t)` drives the ExaDG cell. The node
+records the element ID, reference centroid and source checksums in
+`transfer.json`.
+
+A stage has a separate numbered **Input file** port for each file.
+The order follows the command-line arguments. Files read through a solver
+deck follow those explicitly referenced on the command line.
+
+The main canvas, organ groups and subgroups use the Elastic layout positions
+saved in Electron. Subsequent launches preserve a workflow edited and saved
+at the generated path.
+
+The main canvas also contains a CORAL example branch. **CORAL · deal.II mesh**
+uses the `vtk-single` example to generate, refine and export a bulk grid as
+`bulk-grid.vtk`. The **Bulk mesh** File node passes that grid to **CORAL · ImmersX coupled
+Poisson**, which uses it for the bulk part of the installed
+`coupled_poisson_2d` example and produces three PVD files. Each child graph
+uses its own plugin registry on the CORAL worker. Startup places `coupled_poisson_linked.prm` in the CORAL workdir.
+**Prepare coupled Poisson parameters** reads that template and binds
+`{input:mesh}` to **Bulk mesh**. Open the generator's gear to override
+solver settings. **Coupled Poisson parameter file** selects `solver.prm`
+in its workdir collection. ImmersX reads the resulting File through its
+`parameters` input. To rename the mesh or parameter file, edit the
+corresponding File node once.
+
+Every executable, Python stage, transfer and parameter generator uses
+`if_missing`. Their File outputs are stored under the producing host's
+`{workdir}/virtual-human-cache/<collection>/<run>/<stage>/`. The backend checks the stage inputs and
+the collection contents before reusing a successful generation. Changing a
+pressure profile or lobe can create another generation. Switching back can
+reuse the earlier one. The pilot validation has no output and checks the
+selected pulmonary result whenever its condition is met.
 
 Preparation and post-processing stages use the **Python script** registry
 entry. Each instance has its own display name, worker, script path relative to
@@ -114,8 +165,9 @@ driver directory for the container build.
 - **Lung and alveoli.** The graph reads the verified Lung3D snapshot and
   recalculates the pulmonary pressures from MOX QPV, pLA and pVENPUL. Each
   deformable 4C pilot covers 0.20 s and checks the ALE motion, blood fraction and
-  deformation gradient before unlocking the full case. The post-processing stage
-  transfers all nine components of F to ExaDG cells in lobes 4 and 5.
+  deformation gradient. The validation stage logs the step count and final time.
+  In full-run mode, the post-processing stage
+  provides all nine components of F for one ExaDG cell in the selected lobe.
   [#50](https://github.com/dealii-X/dealii-X/issues/50) · [#51](https://github.com/dealii-X/dealii-X/pull/51) · [#52](https://github.com/dealii-X/dealii-X/issues/52)
 
 The workflow regenerates the cerebral annulus and

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-revision=992fb8fc386d959316fe5efb9f4441a475b80b5b
+revision=2dd343e4f2546f1e383bd4283213a5474dad79a8
 cache="$workflow/.workflow-services"
 service="$cache/$revision-runtime"
 entry=tools/orchestrator/orchestrator
@@ -14,13 +14,19 @@ if [[ ${1:-} == --prepare ]]; then
   mkdir -p "$cache"
   scratch=$(mktemp -d "$cache/.download.XXXXXX")
   trap 'rm -rf "$scratch"' EXIT
-  archive="$scratch/platform.tar.gz"
-  curl --fail --location --silent --show-error --retry 3 \
-    "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/$revision" -o "$archive"
-  archive_root="dealiiX-platform-$revision"
   mkdir "$scratch/source"
-  tar --exclude="*/tools/orchestrator/examples" -xzf "$archive" -C "$scratch/source" --strip-components=1 \
-    "$archive_root/tools/orchestrator" "$archive_root/schemas"
+  platform="$workflow/../../tools/dealiiX-platform"
+  if [[ -f "$platform/$entry" ]] && git -C "$platform" cat-file -e "$revision^{commit}" 2>/dev/null; then
+    git -C "$platform" archive "$revision" tools/orchestrator schemas |
+      tar --exclude=tools/orchestrator/examples -xf - -C "$scratch/source"
+  else
+    archive="$scratch/platform.tar.gz"
+    curl --fail --location --silent --show-error --retry 3 \
+      "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/$revision" -o "$archive"
+    archive_root="dealiiX-platform-$revision"
+    tar --exclude="*/tools/orchestrator/examples" -xzf "$archive" -C "$scratch/source" --strip-components=1 \
+      "$archive_root/tools/orchestrator" "$archive_root/schemas"
+  fi
   test -x "$scratch/source/$entry"
   python3 - "$scratch/source" "$service" <<'PY'
 import errno

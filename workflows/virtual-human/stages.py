@@ -12,6 +12,8 @@ import sys
 import tempfile
 import zipfile
 
+from alveolar_replay import replay_site, write_bundle
+
 CAMPAIGN = Path("/campaign")
 LUNGS = CAMPAIGN / "lungs/4c-lung-deform-fixednu.55c0jsl6"
 PULMONARY = Path("/opt/vh-sources/lung/integration")
@@ -155,7 +157,7 @@ def pulmonary_inputs(case, output, mox_csv, legend, grid, mode):
     (output / "lung.4C.yaml").write_text(yaml.safe_dump(template, sort_keys=False, width=100000))
 
 
-def check_pilot(output, lung_pvd, grid, labels):
+def check_pilot(lung_pvd, grid, labels):
     sys.path.insert(0, str(LUNGS))
     from analyze import Mesh, series
     import numpy as np
@@ -180,7 +182,11 @@ def check_pilot(output, lung_pvd, grid, labels):
                     or not np.allclose(fraction, 0.1, rtol=0, atol=1e-10)
                     or np.max(np.abs(ale - displacement)) > 1e-8 * max(1, np.max(abs(displacement)))):
                 raise ValueError(f"Pilot validation failed at {t} s")
-    (output / "pilot-accepted.json").write_text(json.dumps({"steps": 20, "end_s": times[-1]}) + "\n")
+    print(
+        f"4C pilot validated: {len(times) - 1} steps, final time {times[-1]:g} s. "
+        "Mesh motion, blood fraction and deformation checks passed.",
+        flush=True,
+    )
 
 
 def lung_history(profile, output, lung_pvd, grid, labels):
@@ -198,24 +204,37 @@ def lung_history(profile, output, lung_pvd, grid, labels):
         end_time = math.floor(profile["end_time_s"] * 100 + 1e-9) / 100
         if not times or not math.isclose(times[-1], end_time, abs_tol=1e-10):
             raise ValueError("4C structural history did not reach its declared end time")
-        extract(mesh, native, CASES[profile["case"]][1], 5 * profile["period_s"])
-        for name in ("local_F_all_times.csv", "selection.json", "gas_balance.csv"):
-            shutil.copyfile(native / "analysis" / name, output / name)
+        campaign_case = CASES[profile["case"]][1]
+        respiratory_period = 5 * profile["period_s"]
+        # Post-process a private view. The complete native simulation may be
+        # shared by readers that selected the same cached generation.
+        results = root / "results"
+        results.mkdir()
+        for source in native.iterdir():
+            if source.name != "analysis":
+                (results / source.name).symlink_to(source)
+        extract(mesh, results, campaign_case, respiratory_period)
+        shutil.copyfile(results / "analysis/gas_balance.csv", output / "gas_balance.csv")
+        write_bundle(output / "alveolar-replay.zip", results / "analysis", profile["case"],
+                     campaign_case, respiratory_period)
 
 
-def alveolar_transfer(case, output, history, selection, lobe):
+def alveolar_transfer(output, bundle, parameters):
     with tempfile.TemporaryDirectory() as directory:
-        replay = Path(directory) / "cell"
-        run(sys.executable, LUNGS / "prepare_alveolar.py", replay, "--case", CASES[case][1],
-            "--history", history, "--selection", selection, "--lobe", lobe)
+        workdir = Path(directory)
+        replay = workdir / "cell"
+        case, campaign_case, lobe, cell = replay_site(bundle, data(parameters), workdir, output)
+        run(sys.executable, LUNGS / "prepare_alveolar.py", replay, "--case", campaign_case,
+            "--history", output / "local_F_all_times.csv", "--selection", output / "selection.json",
+            "--lobe", lobe)
         generated = ("input.json", "cell.msh")
         for name in generated:
             shutil.copyfile(replay / name, output / name)
         provenance = {
             "case": case,
             "lobe": int(lobe),
-            "reference_RAS": data(selection)["cells"][lobe],
-            "inputs_sha256": {path.name: sha(path) for path in (history, selection)},
+            "reference_RAS": cell,
+            "inputs_sha256": {bundle.name: sha(bundle), parameters.name: sha(parameters)},
             "generated_sha256": {name: sha(output / name) for name in generated},
         }
         (output / "transfer.json").write_text(json.dumps(provenance, indent=2) + "\n")
@@ -240,14 +259,17 @@ def main():
         lung_grid(output, remaining[0])
     elif action == "pulmonary-mox":
         profile = data(remaining[0])
+        selection = data(remaining[2])["runselection"]["value"]
+        mode = {"pilot": "pilot", "full run": "full"}[selection]
+        print(f"Preparing 4C mode: {selection}", flush=True)
         pulmonary_inputs(profile["case"], output, Path(profile["history"]), Path(profile["legend"]),
-                         remaining[1], rest[2])
+                         remaining[1], mode)
     elif action == "pilot":
-        check_pilot(output, *remaining)
+        check_pilot(*remaining)
     elif action == "lung-history":
         lung_history(data(remaining[0]), output, *remaining[1:])
     elif action == "alveolar-transfer":
-        alveolar_transfer(data(remaining[0])["case"], output, *remaining[1:3], rest[3])
+        alveolar_transfer(output, *remaining)
     else:
         parser.error(f"unknown stage: {action}")
 
