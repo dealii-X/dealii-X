@@ -14,6 +14,14 @@ if [[ ! -x "$venv/bin/python" ]]; then
 fi
 "$venv/bin/python" "$workflow/campaign_assets.py"
 "$workflow/workflow-service.sh" --prepare
+coral_inputs="$state/shared-data/virtual-human/compute"
+mkdir -p "$coral_inputs"
+coral_parameters="$workflow/coupled_poisson_linked.prm"
+installed_parameters="$coral_inputs/coupled_poisson_linked.prm"
+if [[ ! -e "$installed_parameters" ]] ||
+   cmp -s "$installed_parameters" <(sed 's/{input:mesh}/{input:bulk-grid.vtk}/' "$coral_parameters"); then
+  cp "$coral_parameters" "$installed_parameters"
+fi
 "$venv/bin/python" "$workflow/make_network.py" "$state/shared-data/virtual-human"
 if [[ ${1:-} == --prepare-only ]]; then
   exit 0

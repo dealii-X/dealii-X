@@ -10,8 +10,13 @@ if [[ $# -gt 1 ]]; then
 fi
 if [[ $# == 0 && ! -e "$platform" ]]; then
   mkdir -p "$state"
-  git clone --single-branch --branch python-contract-desktop \
-    https://github.com/2listic/dealiiX-platform.git "$platform"
+  source="$workflow/../../tools/dealiiX-platform"
+  if [[ -f "$source/package.json" ]]; then
+    git clone --single-branch "$source" "$platform"
+  else
+    git clone --single-branch --branch python-contract-desktop \
+      https://github.com/2listic/dealiiX-platform.git "$platform"
+  fi
 fi
 if [[ ! -f "$platform/package.json" ]]; then
   printf 'Platform checkout not found at %s\n' "$platform" >&2
