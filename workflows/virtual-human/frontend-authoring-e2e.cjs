@@ -387,7 +387,11 @@ async function main() {
       }
       const count = await edges.count()
       for (const socket of handles) await socket.dispatchEvent('click')
-      if ((await edges.count()) !== count + 1) issue(prefix, 'connection', edge)
+      try {
+        await expect(edges).toHaveCount(count + 1)
+      } catch {
+        issue(prefix, 'connection', edge)
+      }
     }
 
     async function saveCheckpoint() {
