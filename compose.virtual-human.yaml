@@ -46,7 +46,7 @@ services:
         condition: service_healthy
 
   coral:
-    image: ${VH_CORAL_IMAGE:-ghcr.io/dealii-x/dealii-x/coral:platform-pr277-8d982c0-compatible}
+    image: ${VH_CORAL_IMAGE:-ghcr.io/2listic/coral@sha256:5fadd6b29ed1c297dd5fac684f7ded26494e7fbba74c46af7f08376e82441176}
     profiles: [images]
 
   metricflowx:

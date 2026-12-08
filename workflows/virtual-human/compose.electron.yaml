@@ -1,6 +1,6 @@
 services:
   electron-backend:
-    image: dealiix/virtual-human-platform:8d982c0
+    image: dealiix/virtual-human-platform:8d982c0-runtime
     entrypoint: [sleep, infinity]
     depends_on:
       coral-ssh-slurm:
