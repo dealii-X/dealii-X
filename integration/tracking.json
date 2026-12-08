@@ -51,7 +51,7 @@
       "title": "4C: upstream positive oxygen inversion and Sacado derivative fix",
       "target": "4C-multiphysics/4C",
       "url": "https://github.com/dealii-X/dealii-X/issues/22",
-      "patch": "integration/patches/4c.patch",
+      "patch": null,
       "status": "open"
     },
     {
@@ -123,6 +123,14 @@
       "title": "4C: build complete pinned sources and validate pulmonary exchange case",
       "target": "4C-multiphysics/4C",
       "url": "https://github.com/dealii-X/dealii-X/issues/31",
+      "patch": null,
+      "status": "open"
+    },
+    {
+      "id": "4c-pulmonary-coupling",
+      "title": "Drive a small 4C lung case with MOX pulmonary pressures",
+      "target": "dealii-X integration",
+      "url": "https://github.com/dealii-X/dealii-X/issues/50",
       "patch": null,
       "status": "open"
     },

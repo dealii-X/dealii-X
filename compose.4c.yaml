@@ -1,0 +1,9 @@
+# Set DEALIIX_TAG to a local tag before building the optional service.
+services:
+  coral-ssh-slurm:
+    build:
+      dockerfile: 4c.Dockerfile
+      target: execution
+      args:
+        EXECUTION_IMAGE: ${EXECUTION_IMAGE:-ghcr.io/dealii-x/dealii-x:main}
+        FOURC_IMAGE: ${FOURC_IMAGE:-ghcr.io/dealii-x/dealii-x/4c:main}

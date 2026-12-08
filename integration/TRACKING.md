@@ -16,7 +16,7 @@ All coordination issues live in this repository. Status checked on 2026-10-22.
 | completed | [deal.II: resolve empty-rank SUNDIALS NVector minimum failure](https://github.com/dealii-X/dealii-X/issues/19) | dealii/dealii | — |
 | open | [dealiiX-platform: port per-stage profiles and named artifacts upstream](https://github.com/dealii-X/dealii-X/issues/20) | 2listic/dealiiX-platform | integration/patches/platform.patch |
 | completed | [Polydeal: upstream explicit quadrature includes and verify examples](https://github.com/dealii-X/dealii-X/issues/21) | fdrmrc/Polydeal | — |
-| open | [4C: upstream positive oxygen inversion and Sacado derivative fix](https://github.com/dealii-X/dealii-X/issues/22) | 4C-multiphysics/4C | integration/patches/4c.patch |
+| open | [4C: upstream positive oxygen inversion and Sacado derivative fix](https://github.com/dealii-X/dealii-X/issues/22) | 4C-multiphysics/4C | Fix included in the selected 4C revision via [4C #2360](https://github.com/4C-multiphysics/4C/pull/2360) |
 | open | [ExaBrain: modernize deal.II APIs and port portable compiler flags upstream](https://github.com/dealii-X/dealii-X/issues/23) | BRAINIACS-Group/ExaBrain | integration/patches/exabrain.patch |
 | open | [lifeX: resolve deal.II compatibility and identify the complete MOX model](https://github.com/dealii-X/dealii-X/issues/24) | gitlab.com/lifex/lifex-public | — |
 | open | [ExaDG: resolve alveolar-branch SIMD portability and verify Linux build](https://github.com/dealii-X/dealii-X/issues/25) | temuer/exadg:alveolar-model | — |
@@ -26,6 +26,7 @@ All coordination issues live in this repository. Status checked on 2026-10-22.
 | open | [ImmersX/liver: implement physiological terminal-to-organ coupling case](https://github.com/dealii-X/dealii-X/issues/29) | luca-heltai/immersx | — |
 | open | [ExaBrain: select vascularized brain case and map ADAN56 terminals](https://github.com/dealii-X/dealii-X/issues/30) | BRAINIACS-Group/ExaBrain | — |
 | open | [4C: build complete pinned sources and validate pulmonary exchange case](https://github.com/dealii-X/dealii-X/issues/31) | 4C-multiphysics/4C | — |
+| open | [MOX pulmonary pressures and 4C lung case](https://github.com/dealii-X/dealii-X/issues/50) | dealii-X integration | — |
 | open | [Heart/MOX: confirm valve sign, pressure datum and ADAN56 RCR compatibility](https://github.com/dealii-X/dealii-X/issues/32) | MOX model / MetricFlowX scientific interface | — |
 | open | [ADAN56: complete 8-second, refinement and conservation validation](https://github.com/dealii-X/dealii-X/issues/33) | luca-heltai/metric-flow-x / integration | — |
 | open | [Sources/deal.II: validate common Linux baseline and freeze gitlinks](https://github.com/dealii-X/dealii-X/issues/34) | All application/library repositories | — |
