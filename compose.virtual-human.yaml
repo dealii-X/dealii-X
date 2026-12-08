@@ -50,10 +50,6 @@ services:
     profiles: [images]
 
   metricflowx:
-    image: ${VH_METRICFLOWX_IMAGE:-ghcr.io/dealii-x/dealii-x/metric-flow-x:platform-pr277-8d982c0-compatible}
-    profiles: [images]
-
-  metricflowx-v3:
     image: dealiix/metricflowx:adan56-187e620-trilinos
     build:
       context: ./containers/virtual-human
