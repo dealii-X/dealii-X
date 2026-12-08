@@ -11,7 +11,7 @@
         "timeout": "5s"
       },
       "hostname": "slurm",
-      "image": "ghcr.io/dealii-x/dealii-x:platform-pr277-8d982c0-compatible@sha256:8f26867f3d114c575db1d11f61e7b0575710df43117d70fafeb1885a98c9c681",
+      "image": "ghcr.io/dealii-x/dealii-x:platform-pr277-8d982c0-compatible@sha256:cfffa2ac45201bfe56ddf04850c56f3bbfa7dc316560ce6584c4056ae8fb4ee8",
       "ports": [
         "127.0.0.1:${CORAL_SSH_PORT:-2222}:22"
       ],
@@ -105,7 +105,7 @@
         "-eu",
         "-c"
       ],
-      "image": "ghcr.io/dealii-x/dealii-x/immersx:platform-pr277-8d982c0-compatible@sha256:5e79f09379514aecb43b4816e408766b0c08955a6b81bfcf652f6c6b2fed4084",
+      "image": "ghcr.io/dealii-x/dealii-x/immersx:platform-pr277-8d982c0-compatible@sha256:9b6faf0353042b4dabe3dd01bee5fb2f4800e844c5e5eefa1dd47937b291e2e3",
       "user": "root",
       "volumes": [
         {

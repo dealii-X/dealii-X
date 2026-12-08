@@ -2,7 +2,7 @@
 
 The Compose stack includes dealiiX Platform, CORAL, Coral Visualizer, lifeX, ExaDG,
 MetricFlowX, ImmersX and 4C. The checked-in base Compose is the artifact
-from [build 47363588862](https://github.com/dealii-X/dealii-X/actions/runs/47363588862).
+from [build 48038504693](https://github.com/dealii-X/dealii-X/actions/runs/48038504693).
 It pins Platform PR [#277](https://github.com/2listic/dealiiX-platform/pull/277) at
 `8d982c01a5d5bd3bfa8e41936e6922105cd465f2` and is usable after the Actions
 artifact expires. Both the scientific MetricFlowX build and the SDK used by
