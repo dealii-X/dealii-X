@@ -1,0 +1,5 @@
+-r ../heart_circulation/requirements.txt
+nibabel>=5.2
+scikit-image==0.26.0
+fast-simplification==0.2.0
+tetgen==0.8.4

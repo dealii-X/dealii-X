@@ -21,6 +21,10 @@ for ((attempt = 1; attempt <= 30; attempt++)); do
     -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=2 \
     root@localhost 'coral-release --help >/dev/null && scontrol ping'; then
     timeout 60 docker exec "$backend" srun --mpi=none -n 1 /bin/true
+    if [[ "${DEALIIX_TEST_FOURC:-false}" == true ]]; then
+      timeout 180 docker exec "$backend" srun --mpi=none -n 1 --cpus-per-task=3 \
+        /opt/4c/share/dealiix/smoke-test.sh
+    fi
     exit
   fi
   if [[ "$(docker inspect --format '{{.State.Running}}' "$backend")" == false ]]; then
