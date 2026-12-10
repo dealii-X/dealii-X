@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 from functools import cache
+from urllib.error import HTTPError
 
 from resolve_container_release import SEMVER, public_registry_auth, registry_tags
 
@@ -18,13 +19,19 @@ REPOSITORIES = {
     "dealiix-platform": "2listic/dealiiX-platform",
     "coral-visualizer": "2listic/coral-visualizer",
 }
+EXABRAIN_REPOSITORY = "BRAINIACS-Group/ExaBrain"
 ARCHITECTURES = ("amd64", "arm64")
 REVISION = "org.opencontainers.image.revision"
 CORAL_IMAGE = "io.github.luca-heltai.immersx.coral-image"
 METRIC_FLOW_X_IMAGE = "io.github.luca-heltai.immersx.metric-flow-x-image"
 IMMERSX_IMAGE = "org.opencontainers.image.base.name"
+EXABRAIN_IMAGE = "org.dealii-x.exabrain-image"
 SHA = re.compile(r"[0-9a-f]{40}")
 TAG = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}")
+
+
+class RegistryTokenForbidden(RuntimeError):
+    """GHCR returned 403 for a tag lookup's token request."""
 
 
 @cache
@@ -34,10 +41,16 @@ def inspect_image(reference, template):
         text=True, capture_output=True, check=False,
     )
     if result.returncode:
-        # Registry outages and permission failures must not trigger a rebuild.
-        if result.stderr.strip() == f"ERROR: {reference}: not found":
+        error = result.stderr.strip()
+        if error == f"ERROR: {reference}: not found":
             return None
-        raise RuntimeError(result.stderr.strip() or f"Cannot inspect {reference}")
+        if ("@" not in reference and
+                "https://ghcr.io/token" in error and
+                ("failed to fetch anonymous token" in error or "failed to fetch oauth token" in error) and
+                error.endswith("403 Forbidden")):
+            raise RegistryTokenForbidden(error)
+        # Other registry failures must not trigger a rebuild.
+        raise RuntimeError(error or f"Cannot inspect {reference}")
     return json.loads(result.stdout)
 
 
@@ -73,6 +86,8 @@ def matching_image(reference, revision, dependencies, *, execution=False):
         if configuration is None:
             return None
         labels = configuration["config"].get("Labels") or {}
+        if execution and EXABRAIN_IMAGE not in dependencies and labels.get(EXABRAIN_IMAGE):
+            return None
         actual_revision = labels.get(REVISION, "")
         actual = execution_tree(actual_revision) if execution else actual_revision
         if actual != revision:
@@ -85,7 +100,7 @@ def matching_image(reference, revision, dependencies, *, execution=False):
     return {"reference": pinned, "digest": digest, "platforms": platform_digests}
 
 
-def candidate_refs(destination, requested_tag, cache_tag, upstream, ref, revision):
+def candidate_refs(destination, requested_tag, cache_tag, upstream, ref, revision, *, allow_unpublished):
     tags = [ref.removeprefix("refs/tags/"), "main", "master", "latest", f"sha-{revision}"]
     for tag in dict.fromkeys(tags):
         if TAG.fullmatch(tag):
@@ -96,8 +111,13 @@ def candidate_refs(destination, requested_tag, cache_tag, upstream, ref, revisio
 
     # Some upstream releases publish version tags without a sha-* alias.
     repository = upstream.removeprefix("ghcr.io/")
-    versions = registry_tags(repository, public_registry_auth(repository))
-    for tag in versions:
+    try:
+        auth = public_registry_auth(repository)
+    except HTTPError as error:
+        if allow_unpublished and error.code == 403:
+            return
+        raise
+    for tag in registry_tags(repository, auth):
         if tag not in tags and re.fullmatch(f"v?{SEMVER}", tag):
             yield f"{upstream}:{tag}"
 
@@ -105,6 +125,16 @@ def candidate_refs(destination, requested_tag, cache_tag, upstream, ref, revisio
 def plan_images(destination, requested_tag, revisions, refs, execution_context):
     plan = {}
     selected = {}
+
+    @cache
+    def anonymous_token_denied(repository):
+        try:
+            public_registry_auth(repository)
+        except HTTPError as error:
+            if error.code == 403:
+                return True
+            raise
+        return False
 
     def add(component, upstream, revision, parent_labels):
         # This tag is a lookup hint. The image must still match the actual
@@ -115,10 +145,24 @@ def plan_images(destination, requested_tag, revisions, refs, execution_context):
         target = destination if component == "execution" else f"{destination}/{component}"
         source = None
         if all(image is not None for image in dependencies.values()):
-            candidates = candidate_refs(target, requested_tag, f"inputs-{key}", upstream,
-                                        refs.get(component, ""), revisions.get(component, revision))
+            # An explicitly requested ExaBrain ref can bootstrap the first package.
+            allow_unpublished = component == "exabrain"
+            candidates = candidate_refs(
+                target, requested_tag, f"inputs-{key}", upstream, refs.get(component, ""),
+                revisions.get(component, revision), allow_unpublished=allow_unpublished,
+            )
             for candidate in candidates:
-                source = matching_image(candidate, revision, dependencies, execution=component == "execution")
+                try:
+                    source = matching_image(candidate, revision, dependencies, execution=component == "execution")
+                except RegistryTokenForbidden as error:
+                    if not allow_unpublished:
+                        raise
+                    # Buildx is authenticated in CI. Confirm the known
+                    # anonymous response before ignoring an OAuth failure.
+                    if ("failed to fetch anonymous token" not in str(error) and
+                            not anonymous_token_denied(candidate.removeprefix("ghcr.io/").rsplit(":", 1)[0])):
+                        raise
+                    continue
                 if source:
                     break
 
@@ -130,7 +174,11 @@ def plan_images(destination, requested_tag, revisions, refs, execution_context):
             CORAL_IMAGE: "coral", METRIC_FLOW_X_IMAGE: "metric-flow-x",
         } if component == "immersx" else {}
         add(component, f"ghcr.io/{repository.lower()}", revisions[component], parents)
-    add("execution", destination, execution_context, {IMMERSX_IMAGE: "immersx"})
+    parents = {IMMERSX_IMAGE: "immersx"}
+    if revisions.get("exabrain"):
+        add("exabrain", f"ghcr.io/{EXABRAIN_REPOSITORY.lower()}", revisions["exabrain"], {})
+        parents[EXABRAIN_IMAGE] = "exabrain"
+    add("execution", destination, execution_context, parents)
     return plan
 
 
@@ -140,6 +188,7 @@ def main():
         "coral": "CORAL_REF", "metric-flow-x": "METRIC_FLOW_X_REF", "immersx": "IMMERSX_REF",
         "dealiix-platform": "PLATFORM_REF", "coral-visualizer": "VISUALIZER_REF",
     }.items()}
+    refs["exabrain"] = os.environ.get("EXABRAIN_REF", "")
     revisions["execution"] = os.environ["GITHUB_SHA"]
     execution_context = execution_tree(revisions["execution"])
     if not execution_context:

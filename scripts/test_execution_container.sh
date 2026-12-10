@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+with_exabrain=${2:-false}
 backend=$(docker run -d --hostname slurm "$1")
 # The EXIT trap calls this function.
 # shellcheck disable=SC2329
@@ -21,6 +22,11 @@ for ((attempt = 1; attempt <= 30; attempt++)); do
     -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=2 \
     root@localhost 'coral-release --help >/dev/null && scontrol ping'; then
     timeout 60 docker exec "$backend" srun --mpi=none -n 1 /bin/true
+    if [[ "$with_exabrain" == true ]]; then
+      for config in Release Debug; do
+        timeout 120 docker exec --user 1000:1000 "$backend" bash /opt/exabrain/share/exabrain/smoke-test.sh "$config"
+      done
+    fi
     exit
   fi
   if [[ "$(docker inspect --format '{{.State.Running}}' "$backend")" == false ]]; then

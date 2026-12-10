@@ -14,8 +14,10 @@ services:
     image: ghcr.io/dealii-x/dealii-x:${DEALIIX_TAG:-main}
     build:
       context: ./containers/execution
+      target: ${DEALIIX_EXECUTION_TARGET:-execution}
       args:
         IMMERSX_IMAGE: ghcr.io/luca-heltai/immersx:${IMMERSX_TAG:-main}
+        EXABRAIN_IMAGE: ${EXABRAIN_IMAGE:-scratch}
     hostname: slurm
     ports:
       - '127.0.0.1:${CORAL_SSH_PORT:-2222}:22'
