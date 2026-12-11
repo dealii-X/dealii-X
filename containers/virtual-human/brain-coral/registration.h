@@ -63,6 +63,7 @@ coral_load_plugin(const char *configuration, const CoralLogger *logger)
         }
 
       const std::string name = "ImmersX::BrainMetricFlowXElastodynamics";
+      coral::detail::set_type_alias<std::string>("std::string");
       coral::NodeObject::register_elementary_type<std::string>();
       coral::detail::set_type_alias<BrainElastodynamics>(name);
       coral::NodeObject::register_type<BrainElastodynamics, const std::string &>(
