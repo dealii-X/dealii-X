@@ -275,6 +275,8 @@ def brain_parameters(root, selection, output):
 
 def prepare_mounts(root, destination, brain_source=None):
     root = root.resolve(strict=True)
+    mount_layout = destination.parent / "paper-layout"
+    mount_layout.mkdir(exist_ok=True)
     mounts = []
 
     def mount(path, relative):
@@ -283,21 +285,25 @@ def prepare_mounts(root, destination, brain_source=None):
             "read_only": True, "bind": {"create_host_path": False},
         })
 
-    mount(root, Path("."))
-    # A study archive can use links to complete existing case directories. Add
-    # the resolved host paths to the same container layout without copying grids.
+    # Mount real placeholders first. The archive can have absolute symlinks
+    # that Docker cannot resolve inside a Linux container.
+    mount(mount_layout.resolve(), Path("."))
     locations = [Path("mox"), Path("mox-pulmonary-subset"), Path("inputs/brain-immersx/network")]
     locations.extend(Path(group) / case for group in
                      ("systemic", "liver", "brain", "brain-immersx", "lungs", "pulmonary", "alveoli",
                       "inputs/ports") for case in CASE_IDS)
     for relative in locations:
         candidate = root / relative
-        if candidate.exists() and candidate.resolve() != candidate:
+        (mount_layout / relative).mkdir(parents=True, exist_ok=True)
+        if candidate.is_dir():
             mount(candidate.resolve(), relative)
     for case in CASE_IDS:
         protocol = root / "lungs" / case / "full" / "input-receipt.json"
+        receipt_target = Path("lung-protocol") / f"{case}.json"
+        (mount_layout / receipt_target).parent.mkdir(exist_ok=True)
+        (mount_layout / receipt_target).touch(exist_ok=True)
         if protocol.is_file():
-            mount(protocol.resolve(), Path("lung-protocol") / f"{case}.json")
+            mount(protocol.resolve(), receipt_target)
     services = {
         name: {"volumes": mounts} for name in ("coral-ssh-slurm", "coral-visualizer")
     }
