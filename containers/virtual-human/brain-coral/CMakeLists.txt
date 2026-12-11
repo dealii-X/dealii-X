@@ -26,7 +26,9 @@ file(WRITE "${_plugin_source}" "${_body}\n#include \"registration.h\"\n#else\n#e
 get_filename_component(_app_directory "${IMMERSX_ELASTODYNAMICS_SOURCE}" DIRECTORY)
 
 add_library(virtual_human_brain_coral MODULE "${_plugin_source}")
-target_compile_features(virtual_human_brain_coral PRIVATE cxx_std_20)
+# Retain the C++ standard selected by the native SDK. Its Taskflow executor
+# selects a different layout when the application is forced to use C++20.
+target_compile_features(virtual_human_brain_coral PRIVATE cxx_std_17)
 target_include_directories(virtual_human_brain_coral PRIVATE
   "${_app_directory}" "${CMAKE_CURRENT_SOURCE_DIR}" ${IMMERSX_APP_INCLUDE_DIR})
 target_link_libraries(virtual_human_brain_coral PRIVATE ImmersX::immersx coral::core)
