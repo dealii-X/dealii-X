@@ -4,11 +4,13 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 from urllib.parse import quote
 
 from paper_assets import CASE_IDS
+from demo_runtime import SIZES, REQUIRED
 
 ROOT = "/app/shared-data"
 TYPE = "orchestrator::"
@@ -74,13 +76,15 @@ def input_file(path):
 
 
 class Network:
-    def __init__(self):
+    def __init__(self, organs=ORGANS, file_node="RemoteFile"):
+        self.organs = organs
+        self.file_node = file_node
         self.nodes = {}
         self.edges = {}
         self.locations = {}
         self.targets = {}
         self.registry = {
-            TYPE + "RemoteFile": REMOTE,
+            TYPE + self.file_node: REMOTE,
             TYPE + PYTHON: PROGRAM,
         }
         self.targets[PYTHON] = dict(
@@ -107,7 +111,7 @@ class Network:
         del self.nodes[key]["configuration"]
         self.nodes[key].update(choices=list(choices), value=default)
         self.registry.setdefault(TYPE + "Selection", signature(
-            [], [("Selected value", "selection", {"choices": [*CASE_IDS, *BRAIN_MODES]})],
+            [], [("Selected value", "selection", {"choices": [*CASE_IDS, *BRAIN_MODES, *SIZES]})],
         ))
         return key
 
@@ -134,9 +138,9 @@ class Network:
                          run_policy="if_missing")
 
     def python(self, label, x, y, action, *args, organ, host="compute",
-               phase="inputs"):
+               phase="inputs", script="paper_assets.py"):
         return self.node(
-            PYTHON, label, x, y, organ, phase=phase if organ else None, host=host, script="paper_assets.py",
+            PYTHON, label, x, y, organ, phase=phase if organ else None, host=host, script=script,
             arguments=json.dumps([action, "{rundir}", *args]),
             run_policy="always",
         )
@@ -150,7 +154,7 @@ class Network:
             collection = json.loads(producer["configuration"]["arguments"])[0]
         else:
             collection = producer["type"].removeprefix(TYPE).lower()
-        artifact = self.node("RemoteFile", label or path, x, y, scope[0] if scope else None,
+        artifact = self.node(self.file_node, label or path, x, y, scope[0] if scope else None,
                              path=path, input_file=bool(consumers), output_file=True,
                              target="auto", location="workdir",
                              workdir_collection="z-anatomy-paper/" + collection)
@@ -174,7 +178,7 @@ class Network:
             groups[path] = group
             scopes[path] = group["workflow"]
 
-        for organ, label, x, y in ORGANS:
+        for organ, label, x, y in self.organs:
             add_group((organ,), label, 350 * x, 120 * y)
 
         def add_phases(parent, phases):
@@ -183,7 +187,7 @@ class Network:
             for index, (phase, title) in enumerate(active):
                 add_group(parent + (phase,), title, 360 * index, 0)
 
-        for organ, *_ in ORGANS:
+        for organ, *_ in self.organs:
             add_phases((organ,), PHASES)
 
         artifacts = {}
@@ -262,7 +266,7 @@ def write_generated_workflow(output, graph):
     stamp.write_text(hashlib.sha256(generated).hexdigest() + "\n")
 
 
-def main(output):
+def paper_replay(output):
     network = Network()
     py, solver, file = network.python, network.stage, network.file
     selection = network.selection("MOX pressure profile", -3, 0, None, None, CASE_IDS, CASE_IDS[0])
@@ -321,6 +325,52 @@ def main(output):
     for row, name in enumerate(("solid/solid.pvd", "flow/flow.pvd", "flow/pressure_jump.pvd"), 1):
         file(name, solve_brain, [], 2, row)
 
+    write_profile(output, network)
+
+
+def executable_demo(output, native_assets=None):
+    labels = {"heart": "Heart · MOX forcing", "brain": "Brain · CORAL / ImmersX"}
+    files = "LocalFile" if native_assets is not None else "RemoteFile"
+    network = Network(tuple((key, labels.get(key, label), x, y) for key, label, x, y in ORGANS), files)
+
+    def stage(label, action, *arguments, organ):
+        return network.python(label, 0, 0, action, *arguments, organ=organ,
+                              phase="simulation", script="demo_runtime.py")
+
+    condition = network.selection("MOX pressure profile", -3, 0, None, None, CASE_IDS, CASE_IDS[0])
+    size = network.selection("Simulation size", -3, 2, None, None, SIZES, "tiny")
+    window = stage("Simulation window in seconds", "request", "{parameters_file}", organ="heart")
+    network.bind_selection(condition, window, "condition")
+    network.bind_selection(size, window, "size")
+    request = network.nodes[window]
+    request["configuration"]["parameters"].update(start_s="0.10", end_s="0.105")
+    for key in ("start_s", "end_s"):
+        request["configuration_exposures"]["exposures"].append({
+            "path": ["parameters", key], "type": "double", "input": True, "output": False,
+        })
+
+    settings = input_file("demo-request.json")
+    ports = input_file("downstream.csv")
+    system = stage("Solve Z-Anatomy circulation with MOX forcing", "cardiosystemic", settings, organ="circulation")
+    liver = stage("Solve coupled ImmersX–MetricFlowX liver", "liver", settings, ports, organ="liver")
+    brain = stage("Solve regional brain with CORAL and ImmersX", "brain", settings, ports, organ="brain")
+    lung = stage("Solve lung and alveolar wall with 4C and ExaDG", "pulmonary", settings, organ="fourc")
+    network.file("demo-request.json", window, [system, liver, brain, lung], 0, 0,
+                 label="MOX case, size and time window")
+    network.file("downstream.csv", system, [liver, brain], 1, 0,
+                 label="Computed hepatic and cerebral ports")
+    for name, node in (("cardiosystemic", system), ("liver", liver), ("brain", brain), ("pulmonary", lung)):
+        outputs = [value for value in REQUIRED[name] if value != "downstream.csv"]
+        for row, value in enumerate((*outputs, f"{name}-execution.json"), 1):
+            artifact = network.file(value, node, [], 2, row)
+            if value == "alveolar-cell.pvd":
+                network.locations[artifact] = ("alveoli", "results")
+            elif value == "mox-heart.csv":
+                network.locations[artifact] = ("heart", "results")
+    write_profile(output, network, native_assets=native_assets)
+
+
+def write_profile(output, network, native_assets=None):
     for target in network.targets.values():
         target["legacy_file_ports"] = "true"
     configuration = {
@@ -328,6 +378,22 @@ def main(output):
         "Hosts": {"compute": host("coral-ssh-slurm", "compute")},
         "Executables": network.targets,
     }
+    if native_assets is not None:
+        workspace = output.resolve()
+        settings = {"address": "", "workdir": str(workspace), "rundir": str(workspace / "stages"),
+                    "visualizer_root": str(workspace), "mpi": {"launcher": "mpirun"}}
+        configuration.update(runs_directory=str(workspace / "records"), Hosts={"compute": settings})
+        target = network.targets[PYTHON]
+        target["script_directory"] = str(Path(__file__).resolve().parent)
+        target["environment"] = {**target["environment"], "DEALIIX_DEMO_ASSETS": str(native_assets.resolve(strict=True))}
+        # The native profile may live in a site environment with already installed solvers.
+        for name in ("PYTHONPATH", "DEALIIX_LIVER_BINARY", "DEALIIX_LIVER_MPI_LAUNCHER", "DEALIIX_MPI",
+                     "FOURC_EXECUTABLE", "FOURC_IMAGE", "FOURC_EXTRA_GID", "FOURC_RANKS",
+                     "EXADG_ALVEOLAR_EXECUTABLE", "EXADG_RANKS",
+                     "VH_METRICFLOWX_EXECUTABLE", "VH_METRICFLOWX_MPI", "VH_DEMO_MPIRUN",
+                     "VH_CORAL_EXECUTABLE", "VH_BRAIN_CORAL_PLUGIN", "VH_BRAIN_CORAL_LAUNCHER"):
+            if name in os.environ:
+                target["environment"][name] = os.environ[name]
     profile = {"backend": {"id": "orchestrator"}, "configuration": record(configuration)}
     graph = {"version": 1, "registry": "orchestrator", "registries": {"orchestrator": network.registry},
              "workflow": network.grouped_workflow()}
@@ -338,7 +404,13 @@ def main(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--paper-replay", action="store_true", help="Generate the archived scientific workflow")
+    mode.add_argument("--native-assets", type=Path, help="Run the demo on this host with the extracted assets")
     args = parser.parse_args()
     destination = args.destination
     destination.mkdir(parents=True, exist_ok=True)
-    main(destination)
+    if args.paper_replay:
+        paper_replay(destination)
+    else:
+        executable_demo(destination, native_assets=args.native_assets)

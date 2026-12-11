@@ -20,14 +20,30 @@ case ${1:-} in
 esac
 
 ./scripts/tutorial-init.sh
+brain_context=()
 if [[ -n ${VH_BRAIN_APP_DIR:-} ]]; then
-  python3 -B "$workflow/paper_assets.py" --root "$paper_root" mounts "$state/paper-mounts.json" \
-    --brain-source "$VH_BRAIN_APP_DIR"
-else
-  python3 -B "$workflow/paper_assets.py" --root "$paper_root" mounts "$state/paper-mounts.json"
+  brain_context=(--brain-source "$VH_BRAIN_APP_DIR")
 fi
+workflow_mode=${VH_WORKFLOW_MODE:-demo}
+case "$workflow_mode" in
+  demo)
+    demo_assets=${VH_DEMO_ASSETS:-"$state/demo-assets"}
+    if [[ -z ${VH_DEMO_ASSETS:-} ]]; then
+      python3 -B "$workflow/fetch-demo-assets.py" "$demo_assets"
+    fi
+    python3 -B "$workflow/demo_runtime.py" --assets "$demo_assets" mounts "$state/paper-mounts.json" \
+      ${brain_context[@]+"${brain_context[@]}"}
+    graph_mode=()
+    ;;
+  paper)
+    python3 -B "$workflow/paper_assets.py" --root "$paper_root" mounts "$state/paper-mounts.json" \
+      ${brain_context[@]+"${brain_context[@]}"}
+    graph_mode=(--paper-replay)
+    ;;
+  *) printf 'VH_WORKFLOW_MODE must be demo or paper\n' >&2; exit 2 ;;
+esac
 "$workflow/workflow-service.sh" --prepare
-python3 -B "$workflow/make_network.py" "$state/shared-data/virtual-human"
+python3 -B "$workflow/make_network.py" "$state/shared-data/virtual-human" ${graph_mode[@]+"${graph_mode[@]}"}
 if [[ ${1:-} == --prepare-only ]]; then
   exit 0
 fi
