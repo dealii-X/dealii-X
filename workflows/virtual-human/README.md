@@ -22,7 +22,8 @@ Point `VH_DEMO_ASSETS` at the directory containing the extracted
 `cardiosystemic`, `liver`, `brain` and `pulmonary` datasets. Launch the desktop
 with `start.sh`. With no override, it installs the pinned archive from the
 [deal.II-X assets release](https://github.com/dealii-X/dealii-X/releases/tag/assets)
-into `.dealiix-tutorial/demo-assets` and verifies the archive and each file.
+into a versioned directory under `.dealiix-tutorial/assets` and verifies
+the archive and each file.
 The execution worker needs compatible native MetricFlowX, ImmersX–MetricFlowX,
 CORAL brain, 4C and ExaDG executables. The assets provide solver inputs and
 runners. Their READMEs identify the solver selectors and tested tiers.
@@ -38,6 +39,9 @@ window 0.100–0.105 s and the severe window 11.631–11.636 s. Both runs took
 about 36 seconds from worker start to completion. The hepatic and cerebral
 stages matched the systemic `downstream.csv` hash. Every published PVD
 collection started and ended at the selected MOX times.
+The same worker completed `small`, `medium`, `large` and `exascale`
+over 0.100–0.101 s under normal pressure. The `exascale` brain dataset
+uses a conforming, pre-refined 217,232-tetrahedron mesh.
 
 The paper replay remains available with `VH_WORKFLOW_MODE=paper` and
 `VH_PAPER_ROOT` for the scientific archives. The following sections describe

@@ -1,7 +1,7 @@
 {
-  "filename": "z-anatomy-platform-demo-v1.tar.gz",
-  "sha256": "bf681505a955ac391d09d67a67b0b600a18ac1cf4308461b9df8fcdc997ab945",
-  "bytes": 39018617,
+  "filename": "z-anatomy-platform-demo-v2.tar.gz",
+  "sha256": "b22d1c67cea3f942ad21eabe2ce93fe92d2dbcd2905fd8923bd9869cca8970c4",
+  "bytes": 41372133,
   "profiles": [
     "tiny",
     "small",
@@ -15,5 +15,5 @@
     "liver",
     "pulmonary"
   ],
-  "file_count": 365
+  "file_count": 367
 }
