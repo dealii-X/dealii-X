@@ -36,10 +36,10 @@ config=$("$compose" config --format json)
 build_services=$(jq -r '.services | to_entries[] | select(.value.build) |
   [.key, .value.image, (.value.platform // "")] | @tsv' <<< "$config")
 missing=()
-while IFS=$'\t' read -r service image platform; do
+while IFS=$'\t' read -r build_service image platform; do
   actual=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image" 2>/dev/null) || actual=
   if [[ -z "$actual" || ( -n "$platform" && "$actual" != "$platform" ) ]]; then
-    missing+=("$service")
+    missing+=("$build_service")
   fi
 done <<< "$build_services"
 
