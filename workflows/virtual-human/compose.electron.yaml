@@ -1,13 +1,9 @@
 services:
   electron-backend:
-    image: dealiix/virtual-human-platform:8d982c0-runtime
+    image: dealiix/virtual-human-platform:z-anatomy-paper
     entrypoint: [sleep, infinity]
     depends_on:
       coral-ssh-slurm:
-        condition: service_healthy
-      pulmonary-worker:
-        condition: service_healthy
-      alveolar-worker:
         condition: service_healthy
       coral-visualizer:
         condition: service_started

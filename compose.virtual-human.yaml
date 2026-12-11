@@ -1,21 +1,7 @@
-# Use with the compose.special.json emitted by the Platform #277 build.
-x-worker: &worker
-  depends_on:
-    coral-ssh-slurm:
-      condition: service_healthy
-  volumes:
-    - ./.dealiix-tutorial/shared-data:/app/shared-data
-    - ./.dealiix-tutorial/ssh:/run/tutorial-ssh:ro
-    - ./workflows/virtual-human:/opt/virtual-human:ro
-  healthcheck:
-    test: [CMD-SHELL, 'test -s /root/.ssh/authorized_keys && ssh-keyscan -T 2 127.0.0.1 >/dev/null 2>&1']
-    interval: 3s
-    timeout: 3s
-    retries: 20
-
+# Use with the pinned compose.special.json and the generated read-only paper mounts.
 services:
   coral-ssh-slurm:
-    image: dealiix/virtual-human-execution:adan56-187e620
+    image: dealiix/virtual-human-execution:z-anatomy-paper
     build:
       context: ./containers/virtual-human
       target: execution
@@ -23,10 +9,9 @@ services:
         EXECUTION_IMAGE: ${VH_EXECUTION_IMAGE:-ghcr.io/dealii-x/dealii-x:platform-pr277-8d982c0-compatible}
     volumes:
       - ./workflows/virtual-human:/opt/virtual-human:ro
-      - ${VH_CAMPAIGN_DIR:-.dealiix-tutorial/virtual-human/lung3d-v2}:/campaign:ro
 
   dealiix-platform:
-    image: dealiix/virtual-human-platform:8d982c0-runtime
+    image: dealiix/virtual-human-platform:z-anatomy-paper
     environment:
       ELECTRON_USERDATA: /var/lib/dealiix-platform/virtual-human
       DEALIIX_BACKEND_COMMAND: '["/opt/virtual-human/workflow-service.sh"]'
@@ -39,73 +24,3 @@ services:
     volumes:
       - ./workflows/virtual-human:/opt/virtual-human:ro
       - ./.dealiix-tutorial/shared-data:/app/shared-data
-    depends_on:
-      pulmonary-worker:
-        condition: service_healthy
-      alveolar-worker:
-        condition: service_healthy
-
-  coral:
-    image: ${VH_CORAL_IMAGE:-ghcr.io/2listic/coral@sha256:5fadd6b29ed1c297dd5fac684f7ded26494e7fbba74c46af7f08376e82441176}
-    profiles: [images]
-
-  metricflowx:
-    image: dealiix/metricflowx:adan56-187e620-trilinos
-    build:
-      context: ./containers/virtual-human
-      target: metricflowx-v3
-      args:
-        EXECUTION_IMAGE: ${VH_EXECUTION_IMAGE:-ghcr.io/dealii-x/dealii-x:platform-pr277-8d982c0-compatible}
-    profiles: [images]
-
-  lifex:
-    image: dealiix/lifex:2.1.0
-    platform: linux/amd64
-    build:
-      context: ./containers/virtual-human
-      target: lifex
-    profiles: [images]
-
-  exadg:
-    profiles: [images]
-    image: dealiix/exadg:dcbfa96
-    platform: linux/amd64
-    build:
-      context: ./containers/virtual-human
-      target: exadg
-
-  fourc:
-    scale: 0
-    image: dealiix/4c:85375f4
-    platform: linux/amd64
-    build:
-      context: ./containers/4c
-
-  alveolar-worker:
-    <<: *worker
-    environment:
-      VH_HOSTNAME: alveolar-worker
-    image: dealiix/virtual-human-alveolar:dcbfa96
-    platform: linux/amd64
-    build:
-      context: ./containers/virtual-human
-      target: alveolar-worker
-
-  pulmonary-worker:
-    <<: *worker
-    volumes:
-      - ./.dealiix-tutorial/shared-data:/app/shared-data
-      - ./.dealiix-tutorial/ssh:/run/tutorial-ssh:ro
-      - ./workflows/virtual-human:/opt/virtual-human:ro
-      - ${VH_CAMPAIGN_DIR:-.dealiix-tutorial/virtual-human/lung3d-v2}:/campaign:ro
-    environment:
-      VH_HOSTNAME: pulmonary-worker
-    image: dealiix/virtual-human-pulmonary:mox-367af34
-    platform: linux/amd64
-    build:
-      context: ./containers/virtual-human
-      target: pulmonary-worker
-      additional_contexts:
-        fourc-image: service:fourc
-      args:
-        FOURC_IMAGE: fourc-image

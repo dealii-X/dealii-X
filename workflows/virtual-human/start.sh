@@ -5,29 +5,34 @@ workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 cd "$workflow/../.."
 
 state="$PWD/.dealiix-tutorial"
-venv="$state/virtual-human-venv"
 compose="$workflow/compose.sh"
+paper_root=${VH_PAPER_ROOT:-"$HOME/dealii-X/virtual-human/detailed-campaign"}
+service=dealiix-platform
+extra_compose=()
+case ${1:-} in
+  "") ;;
+  --prepare-only) ;;
+  --electron-backend)
+    service=electron-backend
+    extra_compose=(-f "$workflow/compose.electron.yaml")
+    ;;
+  *) printf 'Usage: %s [--prepare-only | --electron-backend]\n' "$0" >&2; exit 2 ;;
+esac
 
 ./scripts/tutorial-init.sh
-if [[ ! -x "$venv/bin/python" ]]; then
-  python3 -m venv "$venv"
+if [[ -n ${VH_BRAIN_APP_DIR:-} ]]; then
+  python3 -B "$workflow/paper_assets.py" --root "$paper_root" mounts "$state/paper-mounts.json" \
+    --brain-source "$VH_BRAIN_APP_DIR"
+else
+  python3 -B "$workflow/paper_assets.py" --root "$paper_root" mounts "$state/paper-mounts.json"
 fi
-"$venv/bin/python" "$workflow/campaign_assets.py"
 "$workflow/workflow-service.sh" --prepare
-coral_inputs="$state/shared-data/virtual-human/compute"
-mkdir -p "$coral_inputs"
-coral_parameters="$workflow/coupled_poisson_linked.prm"
-installed_parameters="$coral_inputs/coupled_poisson_linked.prm"
-if [[ ! -e "$installed_parameters" ]] ||
-   cmp -s "$installed_parameters" <(sed 's/{input:mesh}/{input:bulk-grid.vtk}/' "$coral_parameters"); then
-  cp "$coral_parameters" "$installed_parameters"
-fi
-"$venv/bin/python" "$workflow/make_network.py" "$state/shared-data/virtual-human"
+python3 -B "$workflow/make_network.py" "$state/shared-data/virtual-human"
 if [[ ${1:-} == --prepare-only ]]; then
   exit 0
 fi
 
-config=$("$compose" --profile images config --format json)
+config=$("$compose" config --format json)
 build_services=$(jq -r '.services | to_entries[] | select(.value.build) |
   [.key, .value.image, (.value.platform // "")] | @tsv' <<< "$config")
 missing=()
@@ -38,11 +43,13 @@ while IFS=$'\t' read -r service image platform; do
   fi
 done <<< "$build_services"
 
-"$compose" --profile images pull --ignore-buildable --policy missing
+"$compose" pull --ignore-buildable --policy missing
 if (( ${#missing[@]} )); then
-  "$compose" --profile images build "${missing[@]}"
+  "$compose" build "${missing[@]}"
 fi
-"$compose" up --no-build -d --wait dealiix-platform
+"$compose" ${extra_compose[@]+"${extra_compose[@]}"} up --no-build -d --wait "$service"
 
-printf '\nVirtual Human desktop: http://%s\n' "$("$compose" port dealiix-platform 6080)"
+if [[ $service == dealiix-platform ]]; then
+  printf '\nVirtual Human desktop: http://%s\n' "$("$compose" port dealiix-platform 6080)"
+fi
 printf 'Network: /app/shared-data/virtual-human/virtual-human.network.json\n'

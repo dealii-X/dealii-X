@@ -509,32 +509,7 @@ async function main() {
       return items
     }
 
-    const order = actorOrder(reference.workflow)
-    const result = await build(reference.workflow, live, '', order)
-    const generator = result.get('poisson-parameters')
-    if (generator) {
-      const file = result.get('poisson-parameter-file')
-      const fileGear = nodeById(file.id).getByTitle('Configure node', { exact: true })
-      const generatorGear = nodeById(generator.id).getByTitle('Configure node', { exact: true })
-      for (const [location, overwrite, collection] of [['rundir', false, ''], ['workdir', true, ''],
-        ['workdir', false, file.spec.configuration.workdir_collection]]) {
-        await fileGear.dispatchEvent('click')
-        await setField(file.label, 'workdir_collection', collection)
-        await setField(file.label, 'location', location)
-        await setField(file.label, 'overwrite', overwrite)
-        await button('Save').click()
-        await button('Back to graph').click()
-        await fileGear.dispatchEvent('click')
-        const policy = page.locator('.param-leaf').filter({ has: page.getByText('overwrite', { exact: true }) })
-        await expect(policy.getByRole('checkbox').first()).toBeChecked({ checked: overwrite })
-        await button('Back to graph').click()
-        await generatorGear.dispatchEvent('click')
-        const prefix = collection ? collection + '/<run>/<stage>/' : ''
-        await expect(page.getByLabel('Parameter file destination')).toContainText(`{${location}}/${prefix}solver.prm`)
-        await expect(page.locator('.parameters-view')).toContainText('Linear adapter', { timeout: 15000 })
-        await button('Back to graph').click()
-      }
-    }
+    const result = await build(reference.workflow, live, '')
     await elastic()
     await saveCheckpoint()
     // Discard one node in memory. Its reappearance proves that the saved file was reopened.
@@ -574,8 +549,7 @@ async function main() {
   }
 }
 
-// Within an actor, place each producer before its files and consumers.
-// The outer organ sequence is chosen explicitly in actorOrder.
+// Place each producer before its files and consumers.
 function producerOrder(scope) {
   const keys = new Map(entries(scope.nodes).map(([key, n]) => [String(n.id ?? key), key]))
   const upstream = new Map([...keys.values()].map((key) => [key, new Set()]))
@@ -593,64 +567,6 @@ function producerOrder(scope) {
     upstream.delete(next)
     for (const deps of upstream.values()) deps.delete(next)
   }
-  return order
-}
-
-// The reference keeps MOX at the root. Give its three nodes the requested
-// Heart boundary while preserving every original data dependency.
-function actorOrder(root) {
-  function named(name) {
-    const pair = entries(root.nodes).find(([, node]) => node.name === name)
-    assert(pair, 'Missing actor or handoff: ' + name)
-    return pair[0]
-  }
-  const members = ['Pressure profile', 'MOX heart mock', 'Selected MOX history'].map(named)
-  const heart = {
-    kind: 'group',
-    name: 'Heart · MOX',
-    id: 'heart',
-    workflow: { nodes: {}, edges: {} },
-    inputs: {},
-    outputs: {},
-  }
-  for (const key of members) {
-    heart.workflow.nodes[key] = root.nodes[key]
-    delete root.nodes[key]
-  }
-  for (const [key, edge] of entries(root.edges)) {
-    if (members.includes(edge.target.node) && members.includes(edge.source.node)) {
-      heart.workflow.edges[key] = edge
-      delete root.edges[key]
-    } else
-      for (const [side, direction] of [
-        ['source', 'outputs'],
-        ['target', 'inputs'],
-      ]) {
-        const endpoint = edge[side]
-        if (!members.includes(endpoint.node)) continue
-        const port = endpoint.node + ':' + endpoint.port
-        heart[direction][port] = endpoint
-        edge[side] = { node: 'heart', port }
-      }
-  }
-  root.nodes.heart = heart
-  const order = [
-    'heart',
-    ...[
-      'Systemic circulation · ADAN56',
-      '4C run selection',
-      '4C · Lungs',
-      'ExaDG · Alveolar',
-      'CORAL · deal.II mesh',
-      'Bulk mesh',
-      'Coupled Poisson template',
-      'Prepare coupled Poisson parameters',
-      'Coupled Poisson parameter file',
-      'CORAL · ImmersX coupled Poisson',
-      'Coupled Poisson results',
-    ].map(named),
-  ]
-  assert.equal(order.length, Object.keys(root.nodes).length, 'Update the authoring order for new actors')
   return order
 }
 

@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
-from alveolar_replay import DEFAULT_LOBE, LOBES
+from paper_assets import CASE_IDS
 
 ROOT = "/app/shared-data"
 TYPE = "orchestrator::"
@@ -17,31 +17,20 @@ FILE = TYPE + "file"
 ENV = dict(OMPI_ALLOW_RUN_AS_ROOT="1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM="1",
            OMPI_MCA_rmaps_base_oversubscribe="1", OMP_NUM_THREADS="1",
            OPENBLAS_NUM_THREADS="1", DEAL_II_NUM_THREADS="1")
-CHOICES = ["baseline", "hypertension"]
-PULMONARY_RUNS = ["pilot", "full run"]
-CORAL = "/opt/dealiix/coral/Release/bin/Release/coral"
+BRAIN_MODES = ["archived", "run with CORAL"]
 INPUT_REFERENCE = re.compile(r"\{(?:input|input_dir):([^{}]+)\}")
 ORGANS = (
-    ("circulation", "Systemic circulation · ADAN56", 1, 0),
-    ("fourc", "4C · Lungs", 0, 5),
+    ("heart", "Heart · MOX iHEART", -1, 0),
+    ("circulation", "Systemic · detailed Z-Anatomy", 1, 0),
+    ("liver", "Liver · ImmersX", 3, -2),
+    ("brain", "Brain · ExaBrain M1 and ImmersX", 3, 0),
+    ("fourc", "Lungs · 4C bilateral Z-Anatomy", 1, 2),
 )
 PHASES = (
-    ("data", "Data acquisition and staging"),
+    ("data", "Data and provenance"),
     ("inputs", "Input preparation"),
     ("simulation", "Simulation"),
-    ("results", "Post-processing"),
-)
-PULMONARY_PHASES = (
-    ("data", "Data acquisition and staging"),
-    ("inputs", "Mesh and mask checks"),
-    ("preparation", "Input preparation"),
-    ("pilot", "Pilot checks"),
-    ("simulation", "Simulation"),
-    ("results", "Post-processing"),
-)
-ALVEOLAR_PHASES = (
-    ("alveolar-inputs", "Alveolar input preparation"),
-    ("alveolar-simulation", "Alveolar simulation"),
+    ("results", "Native results"),
 )
 
 
@@ -77,7 +66,6 @@ PROGRAM["dynamic_ports"] = {
     "outputs": {"type": FILE, "label": "Output file", "binding": "path", "replace": ["Output files"]},
 }
 REMOTE = signature([("Produced by", FILE, {})], [("Read by", FILE, {})])
-TRANSFER = signature([("Source file", FILE, {})], [("Destination file", FILE, {"max_connections": 1})])
 
 
 def input_file(path):
@@ -92,7 +80,6 @@ class Network:
         self.targets = {}
         self.registry = {
             TYPE + "RemoteFile": REMOTE,
-            TYPE + "Transfer": TRANSFER,
             TYPE + PYTHON: PROGRAM,
         }
         self.targets[PYTHON] = dict(
@@ -119,7 +106,7 @@ class Network:
         del self.nodes[key]["configuration"]
         self.nodes[key].update(choices=list(choices), value=default)
         self.registry.setdefault(TYPE + "Selection", signature(
-            [], [("Selected value", "selection", {"choices": [*CHOICES, *LOBES, *PULMONARY_RUNS]})],
+            [], [("Selected value", "selection", {"choices": [*CASE_IDS, *BRAIN_MODES]})],
         ))
         return key
 
@@ -148,45 +135,31 @@ class Network:
     def python(self, label, x, y, action, *args, organ, host="compute",
                phase="inputs"):
         return self.node(
-            PYTHON, label, x, y, organ, phase=phase if organ else None, host=host, script="stages.py",
+            PYTHON, label, x, y, organ, phase=phase if organ else None, host=host, script="paper_assets.py",
             arguments=json.dumps([action, "{rundir}", *args]),
-            run_policy="if_missing",
+            run_policy="always",
         )
 
-    def file(self, path, source, consumers, x, y, *, transferred=False, target="auto",
-             shared_label=None):
-        scope = self.locations[source] if shared_label is None else ()
-        organ = scope[0] if scope else None
+    def file(self, path, source, consumers, x, y, *, label=None):
+        scope = self.locations[source]
         for consumer in consumers:
             scope = common_scope(scope, self.locations[consumer])
         producer = self.nodes[source]
         if producer["type"] == TYPE + PYTHON:
             collection = json.loads(producer["configuration"]["arguments"])[0]
-        elif producer["type"] == TYPE + "Transfer":
-            collection = "transfer-" + Path(path).name
         else:
             collection = producer["type"].removeprefix(TYPE).lower()
-        artifact = self.node("RemoteFile", shared_label or path, x, y, organ, path=path,
-                             input_file=bool(consumers), output_file=True, target=target,
-                             location="workdir", workdir_collection="virtual-human-cache/" + collection)
-        if scope:
-            self.locations[artifact] = scope
-        self.edge(source, "Destination file" if transferred else "Output files",
-                  artifact, "Produced by")
+        artifact = self.node("RemoteFile", label or path, x, y, scope[0] if scope else None,
+                             path=path, input_file=bool(consumers), output_file=True,
+                             target="auto", location="workdir",
+                             workdir_collection="z-anatomy-paper/" + collection)
+        self.locations[artifact] = scope
+        self.edge(source, "Output files", artifact, "Produced by")
         for consumer in consumers:
-            is_transfer = self.nodes[consumer]["type"] == TYPE + "Transfer"
-            self.edge(artifact, "Read by", consumer, "Source file" if is_transfer else "Input files")
+            self.edge(artifact, "Read by", consumer, "Input files")
         return artifact
 
-    def ship(self, path, source, destination, x, y, consumer):
-        scope = self.locations[source]
-        transfer = self.node("Transfer", f"Transfer {path}", x, y, scope[0], run_policy="if_missing")
-        self.locations[transfer] = scope
-        self.file(path, source, [transfer], x - 0.4, y)
-        self.file(path, transfer, [consumer], x + 0.4, y, transferred=True, target=destination)
-        return transfer
-
-    def grouped_workflow(self, coral_examples):
+    def grouped_workflow(self):
         root = {"nodes": {}, "edges": {}}
         scopes = {(): root}
         groups = {}
@@ -210,11 +183,7 @@ class Network:
                 add_group(parent + (phase,), title, 360 * index, 0)
 
         for organ, *_ in ORGANS:
-            if organ != "fourc":
-                add_phases((organ,), PHASES)
-        add_group(("exadg",), "ExaDG · Alveolar", 1050, 600)
-        add_phases(("fourc",), PULMONARY_PHASES)
-        add_phases(("exadg",), ALVEOLAR_PHASES)
+            add_phases((organ,), PHASES)
 
         artifacts = {}
         for key, node in self.nodes.items():
@@ -239,18 +208,6 @@ class Network:
                 boundary_edge[side] = endpoint
             scopes[shared_scope]["edges"][key] = boundary_edge
 
-        first_example = len(self.nodes) + len(groups)
-        for index, node in enumerate(coral_examples["nodes"].values(), start=first_example):
-            root["nodes"][str(index)] = node
-        for index, edge in enumerate(coral_examples["edges"].values(), start=len(self.edges)):
-            root["edges"][str(index)] = edge
-
-        layout = json.loads(Path(__file__).with_name("elastic-layout.json").read_text())
-        for scope in scopes.values():
-            for key, node in scope["nodes"].items():
-                saved = layout.get(key)
-                if saved and saved["name"] == node["name"]:
-                    node["position"] = saved["position"]
         return root
 
     def assign_file_ports(self):
@@ -289,54 +246,6 @@ def host(address, directory):
     return settings
 
 
-def execution_profile(network, destination, defaults):
-    profile = {"backend": {"id": "orchestrator"}, "configuration": record(defaults)}
-    if not destination.is_file():
-        return profile
-
-    previous = json.loads(destination.read_text())
-    configuration = previous.get("configuration", {})
-    if previous.get("backend", {}).get("id") != "orchestrator":
-        return profile
-    executables = {
-        target["node_id"]["value"]: target for target in configuration.get("Executables", {}).values()
-        if "node_id" in target
-    }
-    worker_types = {"compute": "ADAN56", "pulmonary": "FourC", "alveolar": "ExaDG"}
-    if not set(worker_types.values()) <= executables.keys():
-        return profile
-    hosts = {name: executables[node_type]["target"]["value"] for name, node_type in worker_types.items()}
-    files = {
-        name: executables[node_type].get("file_target_id", executables[node_type]["node_id"])["value"]
-        for name, node_type in worker_types.items() if name != "compute"
-    }
-    for node in network.nodes.values():
-        settings = node.get("configuration", {})
-        if node["type"] == TYPE + PYTHON:
-            settings["host"] = hosts[settings["host"]]
-        elif node["type"] == TYPE + "RemoteFile" and settings["target"] in files:
-            settings["target"] = files[settings["target"]]
-    for name, target in network.targets.items():
-        node_id = target["node_id"]
-        if node_id not in executables:
-            section = record({**target, "target": hosts[target["target"]]})
-            configuration["Executables"][name] = section
-            executables[node_id] = section
-        executables[node_id]["dependency_ports"] = record({"dependency_ports": "false"})["dependency_ports"]
-        if "legacy_file_ports" in target:
-            executables[node_id]["legacy_file_ports"] = record(target)["legacy_file_ports"]
-        else:
-            executables[node_id].pop("legacy_file_ports", None)
-    for settings in configuration.get("Hosts", {}).values():
-        settings.setdefault("display_name", record({"display_name": ""})["display_name"])
-        if settings.get("address", {}).get("value") == "coral-ssh-slurm":
-            settings.setdefault("scheduler", record({"scheduler": "slurm"})["scheduler"])
-    parameters = configuration.setdefault("Parameters", record({"Parameters": {"target": hosts["compute"]}}))
-    if "Parameters" in parameters:
-        parameters["Parameters"]["dependency_ports"] = record({"dependency_ports": "false"})["dependency_ports"]
-    return previous
-
-
 def write_generated_workflow(output, graph):
     destination = output / "virtual-human.network.json"
     stamp = output / ".generated-network-sha256"
@@ -355,104 +264,67 @@ def write_generated_workflow(output, graph):
 def main(output):
     network = Network()
     py, solver, file = network.python, network.stage, network.file
-    selection = network.selection("Pressure profile", -4, 0, None, None, CHOICES, CHOICES[0])
-    mox = py("MOX heart mock", -3, 0, "mox", "{parameters_file}", organ=None)
+    selection = network.selection("MOX pressure profile", -3, 0, None, None, CASE_IDS, CASE_IDS[0])
+    mox = py("Verify recorded MOX inputs", 0, 0, "mox", "{parameters_file}", organ="heart", phase="data")
     network.bind_selection(selection, mox, "condition")
+    file("mox-history.csv", mox, [], 2, 0)
+    file("mox-circulatory-parameters.csv", mox, [], 2, 1)
 
-    systemic_inputs = py("Prepare ADAN56 inputs", 0, 0, "systemic-inputs",
-                        input_file("mox.json"), organ="circulation")
-    mox_history = file("mox.json", mox, [systemic_inputs], -2, 0, shared_label="Selected MOX history")
-    systemic = solver("ADAN56", "MetricFlowX · ADAN56 circulation", 2, 0,
-                      "/opt/metricflowx-v3/bin/blood_flow", [input_file("adan56.prm")],
-                      organ="circulation", ranks=8, display_name="MetricFlowX", section="MetricFlowX")
-    file("adan56.prm", systemic_inputs, [systemic], 1, 0)
-    file("output/terminals.csv", systemic, [], 3, 0)
-    file("output/adan56.pvd", systemic, [], 3, 1)
+    systemic = py("Read the MOX-calibrated 540-bed circulation", 0, 0, "circulation",
+                  input_file("mox.json"), organ="circulation", phase="results")
+    lungs = py("Read native 4C lung results", 0, 0, "lungs", input_file("mox.json"),
+               organ="fourc", phase="results")
+    file("mox.json", mox, [systemic, lungs], 0, 0, label="Selected MOX campaign")
 
-    lung_transfer = network.node("Transfer", "Transfer MOX history to the lung worker", -1, 0, "fourc",
-                                 phase="data", run_policy="if_missing")
-    network.edge(mox_history, "Read by", lung_transfer, "Source file")
-    lung_data = py("Download and verify the four Lung3D NIfTI masks", -2, 7,
-                   "lung3d", organ="fourc", host="pulmonary", phase="data")
-    lung_grid = py("Verify the Lung3D mesh and lobe mask", -1, 7, "lung-grid",
-                   input_file("lobe.nii.gz"), organ="fourc", host="pulmonary")
-    for row, mask in enumerate(("lobe", "airway", "artery", "vein"), 7):
-        file(f"{mask}.nii.gz", lung_data, [lung_grid] if row == 7 else [], -1.5, row)
+    liver = py("Read native liver results", 0, 0, "liver", input_file("systemic.json"),
+               organ="liver", phase="results")
+    brain = py("Read native ExaBrain M1 results", 0, 0, "brain", input_file("systemic.json"),
+               organ="brain", phase="results")
+    whole_brain = py("Read native whole-brain results", 0, 2, "brain-immersx",
+                     input_file("systemic.json"), organ="brain", phase="results")
+    brain_inputs = py("Prepare detailed-network brain inputs for CORAL", 0, 0, "brain-parameters",
+                      input_file("systemic.json"), organ="brain")
+    brain_mode = network.selection("Whole-brain execution", 0, 3, "brain", "inputs",
+                                   BRAIN_MODES, BRAIN_MODES[0])
+    network.bind_selection(brain_mode, brain_inputs, "brain_mode")
+    network.nodes[brain_inputs]["run_when"] = {"path": ["parameters", "brain_mode"], "equals": BRAIN_MODES[1]}
 
-    run_selection = network.selection("4C run selection", -3, 5, None, None, PULMONARY_RUNS, "full run")
-    lung_pre = py("Prepare the selected 4C run", 1, 0, "pulmonary-mox", input_file("mox.json"),
-                  input_file("large.json"), "{parameters_file}", organ="fourc", host="pulmonary",
-                  phase="preparation")
-    network.bind_selection(run_selection, lung_pre, "runselection")
-    lung = solver("FourC", "4C · deformable lung", 3, 0, "/opt/virtual-human/solve-fourc.sh",
-                  [input_file("lung.4C.yaml")], organ="fourc", host="pulmonary", ranks=8, display_name="4C")
-    file("lung.4C.yaml", lung_pre, [lung], 2, 0)
-    file("boundary_pressures.csv", lung_pre, [], 2, 1)
+    file("systemic.json", systemic, [liver, brain, whole_brain, brain_inputs], 1, 0,
+         label="Detailed circulation provenance")
+    for row, name in enumerate(("z-anatomy-systemic.pvd", "waveform-validation.json",
+                                "network.vtk", "terminal_connections.csv", "case.prm",
+                                "downstream.csv", "ports-provenance.json"), 1):
+        file(name, systemic, [], 2, row)
+    for row, name in enumerate(("liver-solid.pvd", "liver-flow.pvd", "liver-pressure-jump.pvd",
+                                "liver-results.json"), 1):
+        file(name, liver, [], 2, row)
+    for row, name in enumerate(("exa-brain.pvd", "brain-results.json")):
+        file(name, brain, [], 2, row)
+    for row, name in enumerate(("brain-solid.pvd", "brain-flow.pvd", "brain-pressure-jump.pvd",
+                                "brain-immersx-results.json"), 2):
+        file(name, whole_brain, [], 2, row)
+    for row, name in enumerate(("lungs-tissue.pvd", "lungs-networks.pvd", "lung-results.json",
+                                "root-series.csv", "lobe-volume.csv"), 1):
+        file(name, lungs, [], 2, row)
 
-    pilot = py("Validate the 0.20 s pilot run", 5, 0, "pilot", input_file("lung-structure.pvd"),
-               input_file("large.json"), input_file("lobe.nii.gz"), organ="fourc",
-               host="pulmonary", phase="pilot")
-    history = py("Recover deformation gradients and gas balances", 5, 4, "lung-history",
-                 input_file("mox.json"), input_file("lung-structure.pvd"),
-                 input_file("large.json"), input_file("lobe.nii.gz"), organ="fourc",
-                 host="pulmonary", phase="results")
-    for stage, mode in ((pilot, "pilot"), (history, "full run")):
-        network.bind_selection(run_selection, stage, "runselection")
-        network.nodes[stage]["run_when"] = {"path": ["parameters", "runselection"], "equals": mode}
-    file("lung-structure.pvd", lung, [pilot, history], 4, 0)
-    file("lung-scatra.pvd", lung, [], 4, 1)
-    file("lung-porofluid.pvd", lung, [], 4, 2)
-    file("gas_balance.csv", history, [], 6, 4)
+    solve_brain = solver("BrainCoral", "CORAL · ImmersX MetricFlowX elastodynamics", 0, 0,
+                         "/bin/bash", ["/opt/virtual-human/solve-brain-coral.sh", input_file("brain-coral.prm")],
+                         organ="brain", ranks=8, display_name="CORAL brain")
+    file("brain-coral.prm", brain_inputs, [solve_brain], 2, 0)
+    file("brain-coral-inputs.json", brain_inputs, [], 2, 1)
+    for row, name in enumerate(("solid/solid.pvd", "flow/flow.pvd", "flow/pressure_jump.pvd"), 1):
+        file(name, solve_brain, [], 2, row)
 
-    extract = py("Prepare the selected alveolar replay", 7, 4, "alveolar-transfer",
-                 input_file("alveolar-replay.zip"), "{parameters_file}",
-                 organ="exadg", host="pulmonary", phase="alveolar-inputs")
-    lobe = network.selection("Alveolar lobe", 6, 4, "exadg", "alveolar-inputs", LOBES, DEFAULT_LOBE)
-    network.bind_selection(lobe, extract, "lobe")
-    network.nodes[extract]["configuration"]["parameters"]["element_id_4C"] = 0
-    replay = solver("ExaDG", "ExaDG · selected alveolus", 10, 4,
-                    "/opt/virtual-human/solve-alveolar.sh",
-                    [input_file("input.json"), input_file("cell.msh")],
-                    organ="exadg", host="alveolar", ranks=2, display_name="ExaDG",
-                    phase="alveolar-simulation")
-    network.ship("input.json", extract, "alveolar", 9, 4, replay)
-    network.ship("cell.msh", extract, "alveolar", 9, 5, replay)
-    file("transfer.json", extract, [], 8, 5)
-    file("selection.json", extract, [], 8, 6)
-    file("local_F_all_times.csv", extract, [], 8, 7)
-    file("output/cell_macroscopic_quantities.txt", replay, [], 11, 4)
-    file("alveolar-replay.zip", history, [extract], 6, 5)
-    file("mox.json", lung_transfer, [lung_pre, history], 0, 0, transferred=True, target="pulmonary")
-    file("large.json", lung_grid, [lung_pre, pilot, history], 0, 7)
-    file("lobe.nii.gz", lung_grid, [pilot, history], 0, 8)
-
-    hosts = {"compute": host("coral-ssh-slurm", "compute"),
-             "pulmonary": host("pulmonary-worker", "pulmonary"),
-             "alveolar": host("alveolar-worker", "alveolar")}
-    network.targets["FourC"]["file_target_id"] = "pulmonary"
-    network.targets["ExaDG"]["file_target_id"] = "alveolar"
     for target in network.targets.values():
         target["legacy_file_ports"] = "true"
-    for key, label, plugin_id, plugin in (
-        ("CoralImmersX", "ImmersX CORAL", "immersx",
-         "/opt/immersx/lib/immersx/coral/libcoral_backend_immersx_2.so"),
-        ("CoralDealII", "deal.II CORAL", "dealii",
-         "/opt/dealiix/coral/Release/lib/Release/libcoral_backend_dealii.so"),
-    ):
-        network.targets[key] = dict(
-            binary=CORAL, target="compute", node_id=key, display_name=label,
-            plugin=plugin, plugin_id=plugin_id, dependency_ports="false", environment=ENV,
-        )
-    configuration = {"runs_directory": f"{ROOT}/virtual-human/records",
-                     "Hosts": hosts, "Executables": network.targets,
-                     "Parameters": {"Parameters": {"target": "compute", "dependency_ports": "false"}}}
-    profile = execution_profile(network, output / "backend.config.json", configuration)
-    examples = json.loads(Path(__file__).with_name("coral-examples.json").read_text())
-    # Keep the two plugin registries scoped to their delegated child graphs.
-    registries = examples["registries"]
-    registries["orchestrator"].update(network.registry)
-    graph = {"version": 1, "registry": "orchestrator", "registries": registries,
-             "workflow": network.grouped_workflow(examples["workflow"])}
+    configuration = {
+        "runs_directory": f"{ROOT}/virtual-human/records",
+        "Hosts": {"compute": host("coral-ssh-slurm", "compute")},
+        "Executables": network.targets,
+    }
+    profile = {"backend": {"id": "orchestrator"}, "configuration": record(configuration)}
+    graph = {"version": 1, "registry": "orchestrator", "registries": {"orchestrator": network.registry},
+             "workflow": network.grouped_workflow()}
     write_generated_workflow(output, graph)
     (output / "backend.config.json").write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n")
 
