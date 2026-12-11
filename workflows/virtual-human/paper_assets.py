@@ -153,7 +153,23 @@ def organ_source(root, key, selection):
 
 def organ(root, key, selection, output):
     source, provenance = organ_source(root, key, selection)
-    expected_end = END_TIMES[selection["case"]] if key == "liver" else None
+    case = selection["case"]
+    completion = data(check_file(source / "completion.json"))
+    if (completion.get("case") != case or completion.get("returncode") != 0
+            or completion.get("systemic_native_pvd_sha256") != selection["systemic_native_pvd_sha256"]):
+        raise ValueError(f"{source}: expected a successful native run of the selected detailed case")
+    if key == "brain":
+        audit_path = root / "analysis" / key / "complete.json"
+        audit = data(check_file(audit_path))
+        audited_systemic = audit.get("source", {}).get(case)
+    else:
+        audit_path = root / "analysis" / key / case / "verification.json"
+        audit = data(check_file(audit_path))
+        audited_systemic = audit.get("systemic_native_pvd_sha256")
+    if (audit.get("returncode", 0) != 0 or audited_systemic != selection["systemic_native_pvd_sha256"]
+            or (key != "brain" and audit.get("case") != case)):
+        raise ValueError(f"{source}: the independent audit used another case or failed")
+    expected_end = END_TIMES[case] if key == "liver" else None
     paths = {
         "liver": {"liver-solid.pvd": "solid/solid.pvd", "liver-flow.pvd": "flow/flow.pvd",
                   "liver-pressure-jump.pvd": "flow/pressure_jump.pvd"},
@@ -169,7 +185,9 @@ def organ(root, key, selection, output):
         name: publish_series(source / path, output / name, source, expected_end=expected_end)
         for name, path in paths[key].items()
     }
-    receipt(output, f"{key}-results.json", {"provenance": provenance, "series": coverage})
+    receipt(output, f"{key}-results.json", {
+        "provenance": provenance, "series": coverage, "scientific_audit_sha256": digest(audit_path),
+    })
 
 
 def lungs(root, selection, output):
@@ -218,7 +236,14 @@ def alveoli(root, selection, output):
         raise ValueError(f"{source}: alveolar gradient is from a different pulmonary element")
     protocol = data(check_file(source / "input.json", complete["solver_input_sha256"]))
     check_file(source / "cell.msh", complete["mesh_sha256"])
-    macro = check_file(source / "output" / "cell_macroscopic_quantities.txt")
+    audit_path = root / "analysis" / "alveoli" / case / "verification.json"
+    audit = data(check_file(audit_path))
+    if (audit.get("case") != case or audit.get("returncode") != 0
+            or not math.isclose(audit["native_end_s"], end, abs_tol=1e-8)
+            or audit["cardiopulmonary_source_sha256"] != complete["source_deformation_archives_sha256"]):
+        raise ValueError(f"{source}: expected a successful audit of the selected periodic cell")
+    macro = check_file(source / "output" / "cell_macroscopic_quantities.txt",
+                       audit["macroscopic_output_sha256"])
     shutil.copyfile(macro, output / "alveolar-quantities.txt")
     shutil.copyfile(check_file(source / "deformation.csv"), output / "alveolar-deformation.csv")
 
@@ -238,7 +263,11 @@ def alveoli(root, selection, output):
         ET.SubElement(series, "DataSet", timestep=f"{min(index * interval, end):.12g}",
                       group="", part="0", file=str(grid))
     ET.ElementTree(root_tag).write(output / "alveolar-cell.pvd", encoding="utf-8", xml_declaration=True)
-    receipt(output, "alveolar-results.json", {**complete, "published_frames": steps + 1})
+    if steps + 1 != audit["native_field_frames"]:
+        raise ValueError(f"{source}: field count differs from the independent audit")
+    receipt(output, "alveolar-results.json", {
+        **complete, "published_frames": steps + 1, "scientific_audit_sha256": digest(audit_path),
+    })
 
 
 def brain_parameters(root, selection, output):
@@ -275,8 +304,6 @@ def brain_parameters(root, selection, output):
 
 def prepare_mounts(root, destination, brain_source=None):
     root = root.resolve(strict=True)
-    mount_layout = destination.parent / "paper-layout"
-    mount_layout.mkdir(exist_ok=True)
     mounts = []
 
     def mount(path, relative):
@@ -285,23 +312,21 @@ def prepare_mounts(root, destination, brain_source=None):
             "read_only": True, "bind": {"create_host_path": False},
         })
 
-    # Mount real placeholders first. The archive can have absolute symlinks
-    # that Docker cannot resolve inside a Linux container.
-    mount(mount_layout.resolve(), Path("."))
-    locations = [Path("mox"), Path("mox-pulmonary-subset"), Path("inputs/brain-immersx/network")]
+    # Resolve archive links on the host. Mount each case directly so a
+    # parent bind cannot hide its case and input mounts inside Compose.
+    locations = [Path("mox"), Path("mox-pulmonary-subset"), Path("inputs/brain-immersx/network"),
+                 Path("analysis/brain")]
     locations.extend(Path(group) / case for group in
                      ("systemic", "liver", "brain", "brain-immersx", "lungs", "pulmonary", "alveoli",
-                      "inputs/ports") for case in CASE_IDS)
+                      "inputs/ports", "analysis/liver", "analysis/brain-immersx", "analysis/alveoli")
+                     for case in CASE_IDS)
     for relative in locations:
         candidate = root / relative
-        (mount_layout / relative).mkdir(parents=True, exist_ok=True)
         if candidate.is_dir():
             mount(candidate.resolve(), relative)
     for case in CASE_IDS:
         protocol = root / "lungs" / case / "full" / "input-receipt.json"
         receipt_target = Path("lung-protocol") / f"{case}.json"
-        (mount_layout / receipt_target).parent.mkdir(exist_ok=True)
-        (mount_layout / receipt_target).touch(exist_ok=True)
         if protocol.is_file():
             mount(protocol.resolve(), receipt_target)
     services = {
