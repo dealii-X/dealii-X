@@ -1,5 +1,18 @@
 # Virtual Human workflow nodes
 
+## Executable demo graph
+
+| Node | Output and consumers |
+|---|---|
+| MOX profile, simulation size and time window | A checked request with `normal_pressure` or `severe_hypertension`, one of the five dataset sizes, and the two absolute MOX times. Every solver stage consumes the same request. |
+| Systemic circulation | Native MetricFlowX PVD, selected cardiac waveform, and a fresh signed `downstream.csv`. The liver and brain stages consume the same file. |
+| Liver | ImmersX–MetricFlowX displacement, flow and pressure-jump collections. |
+| Regional brain | The CORAL node executing ImmersX–MetricFlowX writes displacement, flow and pressure-jump collections. |
+| Lungs and alveolar wall | Bilateral 4C tissue fields from the independent MOX pulmonary circuit and ExaDG wall fields driven by the freshly sampled 4C deformation. |
+
+## Paper replay graph
+
+
 | Group | Input | Native result |
 | --- | --- | --- |
 | MOX iHEART | Selected pressure profile, signed cardiac history and circulatory parameters | Recorded CSV and SHA-256 receipt |
