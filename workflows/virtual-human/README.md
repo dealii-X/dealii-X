@@ -12,7 +12,7 @@ The default archive is `~/dealii-X/virtual-human/detailed-campaign`. Set `VH_PAP
 ./workflows/virtual-human/start-electron.sh /path/to/compatible/dealiiX-platform
 ```
 
-Open `virtual-human.network.json` in the generated shared-data directory printed by the launcher. Default host ports are 6081 (desktop), 8009 (visualizer) and 2223 (SSH). Native files are read-only mounts shared by the execution host and visualizer. The workflow publishes small PVD indexes and receipts rather than duplicating the partitioned fields. Follow the [node inventory](NODES.md) to inspect the data. A missing, incomplete or mismatched native case produces a stage error. Each case must carry the detailed parent PVD checksum, and tissue time endpoints are checked before exposing a series.
+In the desktop, choose **Import / Export → Import Graph** and open `virtual-human.network.json` in the generated shared-data directory printed by the launcher. Default host ports are 6081 (desktop), 8009 (visualizer) and 2223 (SSH). Native files are read-only mounts shared by the execution host and visualizer. The workflow publishes small PVD indexes and receipts rather than duplicating the partitioned fields. Follow the [node inventory](NODES.md) to inspect the data. A missing, incomplete or mismatched native case produces a stage error. Each case must carry the detailed parent PVD checksum, and tissue time endpoints are checked before exposing a series.
 
 ## Whole-brain CORAL run
 

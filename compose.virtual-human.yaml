@@ -11,7 +11,7 @@ services:
       - ./workflows/virtual-human:/opt/virtual-human:ro
 
   dealiix-platform:
-    image: dealiix/virtual-human-platform:z-anatomy-paper
+    image: dealiix/virtual-human-platform:z-anatomy-paper-desktop-04c3f78
     environment:
       ELECTRON_USERDATA: /var/lib/dealiix-platform/virtual-human
       DEALIIX_BACKEND_COMMAND: '["/opt/virtual-human/workflow-service.sh"]'
