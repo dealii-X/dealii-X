@@ -24,8 +24,7 @@ if [[ ! -x node_modules/.bin/electron ]]; then
   npm ci --cache "$state/npm-cache"
 fi
 
-"$workflow/start.sh" --prepare-only
-"$workflow/compose.sh" -f "$workflow/compose.electron.yaml" up --no-build --no-recreate -d --wait electron-backend
+"$workflow/start.sh" --electron-backend
 printf '%s\n' '{"version":1,"operation":"describe"}' |
   "$workflow/electron-backend.sh" exchange |
   node "$workflow/check-electron-backend.cjs" "$platform"

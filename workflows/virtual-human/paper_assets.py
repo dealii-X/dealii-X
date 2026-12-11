@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Verify and expose the native Z-Anatomy paper campaign in Platform."""
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import shutil
+import xml.etree.ElementTree as ET
+
+
+ATLAS_REVISION = "69a462699601928c00ae2d7a619c65f6a2290571"
+CASE_IDS = ("normal_pressure", "severe_hypertension")
+END_TIMES = dict(zip(CASE_IDS, (8.0, 11.636)))
+SYSTEMIC = {
+    "normal_pressure": {
+        "pvd": "18345fe3ba939e82b03d3633669df1e03579bfd506fc0519bd0128c25faef450",
+        "network.vtk": "fce14dd761aa7d8d2e3e632ffd1276a276ee70e255b7020aa151ff4d038c88a2",
+        "terminal_connections.csv": "5e5f8df2a62782f7603cf9b7c573ba04d0acb072b4564b4b7c5e02000074c0d9",
+        "case.prm": "6b7016b41d124c7647d680fdb6769fdecc261662aab8285996d342a59bbd1a81",
+        "frames": 801,
+    },
+    "severe_hypertension": {
+        "pvd": "50f10dade59452ef8abc61b906dd800e677b24527f080b230b3f661f29ec8c30",
+        "network.vtk": "c2c100e38fba75753123e6987866f445043a208b79fa88c31fb8d8a677c86679",
+        "terminal_connections.csv": "aa38e1e7374fcd24edd5d7cf846328e28025969bd4b9e08a18d6d85f6e5cfcae",
+        "case.prm": "bc55a3aaf68f06d09eea1f61fb4068c093e351ff19f757028bf0b68938d5dabe",
+        "frames": 1165,
+    },
+}
+MOX_FILES = {
+    "normal_pressure": ("electromechanics.csv", "cc28a7411f1f473d4df6dae06a0cfa094629de4acc85ca1b453f0033ac1cdf1c"),
+    "severe_hypertension": ("electromechanics_SH_severe.csv", "c01b0dd135042db4b195025dd2874912033331babd39198b1df6622027fd5291"),
+}
+MOX_PARAMETERS = "f23ea436a9ec8c907b9899ed9cf1dc235f28f540d98b1cbac793e45eced54b81"
+FOURC_GEOMETRY = "4e43ce6404692bbfc3fb84de0cefeca6ebd714745274419db9ed712521ee2090"
+BRAIN_CCO_MANIFEST = "ec3ad59157d2f61120b1b6ee29ee7d7a9ee6909c222ae611685243b50daa2478"
+DATA_ROOT = Path("/paper-data")
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        value = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            value.update(chunk)
+    return value.hexdigest()
+
+
+def data(path):
+    return json.loads(path.read_text())
+
+
+def receipt(output, name, value):
+    (output / name).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+
+
+def check_file(path, expected=None):
+    if not path.is_file() or path.stat().st_size == 0:
+        raise ValueError(f"Missing or incomplete campaign file: {path}")
+    if expected is not None and digest(path) != expected:
+        raise ValueError(f"Unexpected campaign checksum: {path}")
+    return path
+
+
+def within(parent, value):
+    target = value.resolve(strict=True)
+    if not target.is_relative_to(parent.resolve(strict=True)):
+        raise ValueError(f"Campaign reference leaves its case directory: {value}")
+    return target
+
+
+def publish_series(source, destination, bounds, *, expected_end=None, expected_count=None):
+    """Make a portable PVD index without copying the native grids."""
+    collection = ET.parse(check_file(source))
+    datasets = collection.findall("./Collection/DataSet")
+    times = [float(item.get("timestep")) for item in datasets]
+    if not times or not all(math.isfinite(time) for time in times):
+        raise ValueError(f"{source}: empty or invalid time series")
+    if any(b < a for a, b in zip(times, times[1:])):
+        raise ValueError(f"{source}: native times are out of order")
+    if expected_count is not None and len(times) != expected_count:
+        raise ValueError(f"{source}: expected {expected_count} frames, found {len(times)}")
+    if expected_end is not None and not math.isclose(times[-1], expected_end, abs_tol=1e-8):
+        raise ValueError(f"{source}: expected complete series through {expected_end} s, found {times[-1]} s")
+
+    verified = set()
+    for frame in datasets:
+        native_grid = within(bounds, source.parent / frame.attrib["file"])
+        if native_grid not in verified:
+            check_file(native_grid)
+            if native_grid.suffix in {".pvtu", ".pvtp", ".pvts", ".pvtr", ".pvti"}:
+                children = ET.parse(native_grid).findall(".//Piece[@Source]")
+                if not children:
+                    raise ValueError(f"{native_grid}: missing partition references")
+                for piece in children:
+                    check_file(within(bounds, native_grid.parent / piece.attrib["Source"]))
+            verified.add(native_grid)
+        frame.set("file", str(native_grid))
+    collection.write(destination, encoding="utf-8", xml_declaration=True)
+    return {"frames": len(times), "first_s": times[0], "last_s": times[-1], "source_sha256": digest(source)}
+
+
+def mox(root, case, output):
+    filename, expected = MOX_FILES[case]
+    history = check_file(root / "mox" / filename, expected)
+    parameters = check_file(root / "mox" / "circulatory_parameters.csv", MOX_PARAMETERS)
+    shutil.copyfile(history, output / "mox-history.csv")
+    shutil.copyfile(parameters, output / "mox-circulatory-parameters.csv")
+    receipt(output, "mox.json", {
+        "case": case, "mox_history_sha256": expected,
+        "mox_parameters_sha256": MOX_PARAMETERS, "atlas_revision": ATLAS_REVISION,
+    })
+
+
+def circulation(root, selection, output):
+    case = selection["case"]
+    expected = SYSTEMIC[case]
+    source = root / "systemic" / case
+    status = data(source / "status.json")
+    if status["state"] != "calibrated" or status["returncode"] != 0:
+        raise ValueError(f"{source}: fit is not calibrated and complete")
+    for name in ("network.vtk", "terminal_connections.csv", "case.prm"):
+        shutil.copyfile(check_file(source / name, expected[name]), output / name)
+    series = check_file(source / "output" / "zav.pvd", expected["pvd"])
+    coverage = publish_series(series, output / "z-anatomy-systemic.pvd", source,
+                              expected_end=END_TIMES[case], expected_count=expected["frames"])
+    shutil.copyfile(check_file(source / "waveform-validation.json"), output / "waveform-validation.json")
+    ports = root / "inputs" / "ports" / case
+    forcing = data(check_file(ports / "provenance.json"))
+    if (forcing.get("case") != case or forcing.get("systemic_native_pvd_sha256") != expected["pvd"]
+            or forcing.get("source_mox_history_sha256") != selection["mox_history_sha256"]):
+        raise ValueError(f"{ports}: downstream inputs do not come from the selected detailed fit")
+    shutil.copyfile(check_file(ports / "downstream.csv", forcing["downstream_sha256"]), output / "downstream.csv")
+    receipt(output, "ports-provenance.json", forcing)
+    receipt(output, "systemic.json", {
+        **selection, "systemic_native_pvd_sha256": expected["pvd"],
+        "downstream_sha256": forcing["downstream_sha256"],
+        "model": "Z-Anatomy detailed", "beds": 540, "computational_cells": 9707, **coverage,
+    })
+
+
+def organ_source(root, key, selection):
+    case = selection["case"]
+    source = root / key / case
+    provenance = data(check_file(source / "provenance.json"))
+    if (provenance.get("case") != case or
+            provenance.get("systemic_native_pvd_sha256") != selection["systemic_native_pvd_sha256"]):
+        raise ValueError(f"{source}: expected forcing from the selected detailed Z-Anatomy case")
+    return source, provenance
+
+
+def organ(root, key, selection, output):
+    source, provenance = organ_source(root, key, selection)
+    expected_end = END_TIMES[selection["case"]] if key == "liver" else None
+    paths = {
+        "liver": {"liver-solid.pvd": "solid/solid.pvd", "liver-flow.pvd": "flow/flow.pvd",
+                  "liver-pressure-jump.pvd": "flow/pressure_jump.pvd"},
+        "brain": {"exa-brain.pvd": "output/solution.pvd"},
+        "brain-immersx": {"brain-solid.pvd": "solid/solid.pvd", "brain-flow.pvd": "flow/flow.pvd",
+                          "brain-pressure-jump.pvd": "flow/pressure_jump.pvd"},
+    }
+    if key != "liver":
+        expected_end = float(provenance["native_end_s"])
+        if not math.isfinite(expected_end) or expected_end <= 0:
+            raise ValueError(f"{source}: invalid completed case endpoint")
+    coverage = {
+        name: publish_series(source / path, output / name, source, expected_end=expected_end)
+        for name, path in paths[key].items()
+    }
+    receipt(output, f"{key}-results.json", {"provenance": provenance, "series": coverage})
+
+
+def lungs(root, selection, output):
+    case = selection["case"]
+    source = root / "lungs" / case
+    pulmonary = data(check_file(root / "pulmonary" / case / "pulmonary-check.json"))
+    subset = root / "mox-pulmonary-subset"
+    subset_receipt = data(check_file(subset / "provenance.json"))
+    mox_filename = MOX_FILES[case][0]
+    original = subset_receipt[mox_filename]
+    check_file(subset / mox_filename, original["subset_sha256"])
+    portable_protocol = root / "lung-protocol" / f"{case}.json"
+    protocol = data(check_file(portable_protocol if portable_protocol.is_file()
+                               else source / "full" / "input-receipt.json"))
+    pressure = check_file(root / "pulmonary" / case / "pulmonary.csv", protocol["pressure_csv_sha256"])
+    if (original["source_sha256"] != selection["mox_history_sha256"] or
+            pulmonary["heart_sha256"] != original["subset_sha256"] or
+            protocol["geometry_sha256"] != FOURC_GEOMETRY):
+        raise ValueError(f"{source}: expected the bilateral Z-Anatomy lung and selected MOX waveform")
+    replay = source / ("full" if case == "normal_pressure" else "aligned")
+    results = {}
+    for name in ("tissue", "networks"):
+        results[name] = publish_series(replay / "atlas-fields" / f"{name}.pvd",
+                                       output / f"lungs-{name}.pvd", source, expected_end=END_TIMES[case])
+    for name in ("root-series.csv", "lobe-volume.csv"):
+        shutil.copyfile(check_file(replay / name), output / name)
+    receipt(output, "lung-results.json", {
+        **selection, "model": "4C bilateral Z-Anatomy", "geometry_sha256": FOURC_GEOMETRY,
+        "pulmonary_csv_sha256": digest(pressure), "series": results,
+    })
+
+
+def brain_parameters(root, selection, output):
+    source, provenance = organ_source(root, "brain-immersx", selection)
+    parameters = check_file(source / "parameters.prm").read_text()
+    mount_values = {
+        "Grid generator": "mesh.vtk",
+        "Directory": "network",
+        "Inflow CSV file": "inflow-M1.csv",
+        "Venous pressure CSV file": "outflow-jugular.csv",
+    }
+    inputs = {}
+    for key, name in mount_values.items():
+        pattern = rf"^([ \t]*set {re.escape(key)}[ \t]*=[ \t]*)(\S.*?)[ \t]*$"
+        matches = list(re.finditer(pattern, parameters, flags=re.MULTILINE))
+        if len(matches) != 1:
+            raise ValueError(f"{source}: expected one {key} in the native PRM")
+        # Mesh basenames may retain the upstream descriptive names.
+        original = Path(matches[0][2])
+        target = source / (original.name if key == "Grid generator" and (source / original.name).is_file()
+                           else name)
+        if key == "Directory":
+            target = root / "inputs" / "brain-immersx" / "network"
+            inputs[key] = digest(check_file(target / "manifest", BRAIN_CCO_MANIFEST))
+        else:
+            inputs[key] = digest(check_file(within(source, target)))
+        parameters = re.sub(pattern, lambda match: match[1] + str(target), parameters, flags=re.MULTILINE)
+    (output / "brain-coral.prm").write_text(parameters)
+    receipt(output, "brain-coral-inputs.json", {
+        "provenance": provenance, "native_inputs_sha256": inputs,
+        "parameter_sha256": digest(output / "brain-coral.prm"),
+    })
+
+
+def prepare_mounts(root, destination, brain_source=None):
+    root = root.resolve(strict=True)
+    mounts = []
+
+    def mount(path, relative):
+        mounts.append({
+            "type": "bind", "source": str(path), "target": str(DATA_ROOT / relative),
+            "read_only": True, "bind": {"create_host_path": False},
+        })
+
+    mount(root, Path("."))
+    # A study archive can use links to complete existing case directories. Add
+    # the resolved host paths to the same container layout without copying grids.
+    locations = [Path("mox"), Path("mox-pulmonary-subset"), Path("inputs/brain-immersx/network")]
+    locations.extend(Path(group) / case for group in
+                     ("systemic", "liver", "brain", "brain-immersx", "lungs", "pulmonary",
+                      "inputs/ports") for case in CASE_IDS)
+    for relative in locations:
+        candidate = root / relative
+        if candidate.exists() and candidate.resolve() != candidate:
+            mount(candidate.resolve(), relative)
+    for case in CASE_IDS:
+        protocol = root / "lungs" / case / "full" / "input-receipt.json"
+        if protocol.is_file():
+            mount(protocol.resolve(), Path("lung-protocol") / f"{case}.json")
+    services = {
+        name: {"volumes": mounts} for name in ("coral-ssh-slurm", "coral-visualizer")
+    }
+    if brain_source is not None:
+        brain_source = brain_source.resolve(strict=True)
+        check_file(brain_source / "app.cc",
+                   "08a606a461fa524bf819556f879712e9340da4a513351fc2ffd500b854642280")
+        services["coral-ssh-slurm"].update({
+            "image": "dealiix/virtual-human-execution:z-anatomy-paper-brain-coral",
+            "build": {"target": "brain-coral-execution",
+                      "additional_contexts": {"brain-native-source": str(brain_source)}},
+        })
+    receipt(destination.parent, destination.name, {"services": services})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=DATA_ROOT)
+    actions = parser.add_subparsers(dest="action", required=True)
+    mounts = actions.add_parser("mounts")
+    mounts.add_argument("destination", type=Path)
+    mounts.add_argument("--brain-source", type=Path)
+    for action in ("mox", "circulation", "liver", "brain", "brain-immersx", "lungs", "brain-parameters"):
+        command = actions.add_parser(action)
+        command.add_argument("output", type=Path)
+        command.add_argument("source", type=Path)
+    args = parser.parse_args()
+    if args.action == "mounts":
+        prepare_mounts(args.root, args.destination, args.brain_source)
+        return
+    args.output.mkdir(parents=True, exist_ok=True)
+    selection = data(args.source)
+    if args.action == "mox":
+        mox(args.root, selection["condition"]["value"], args.output)
+    elif args.action in ("liver", "brain", "brain-immersx"):
+        organ(args.root, args.action, selection, args.output)
+    else:
+        {"circulation": circulation, "lungs": lungs, "brain-parameters": brain_parameters}[
+            args.action](args.root, selection, args.output)
+
+
+if __name__ == "__main__":
+    main()
