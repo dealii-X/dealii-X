@@ -25,6 +25,7 @@ ORGANS = (
     ("liver", "Liver · ImmersX", 3, -2),
     ("brain", "Brain · ExaBrain M1 and ImmersX", 3, 0),
     ("fourc", "Lungs · 4C bilateral Z-Anatomy", 1, 2),
+    ("alveoli", "Alveolar cell · ExaDG", 3, 2),
 )
 PHASES = (
     ("data", "Data and provenance"),
@@ -274,6 +275,8 @@ def main(output):
                   input_file("mox.json"), organ="circulation", phase="results")
     lungs = py("Read native 4C lung results", 0, 0, "lungs", input_file("mox.json"),
                organ="fourc", phase="results")
+    alveoli = py("Read native alveolar replay", 0, 0, "alveoli", input_file("lung-results.json"),
+                 organ="alveoli", phase="results")
     file("mox.json", mox, [systemic, lungs], 0, 0, label="Selected MOX campaign")
 
     liver = py("Read native liver results", 0, 0, "liver", input_file("systemic.json"),
@@ -303,9 +306,12 @@ def main(output):
     for row, name in enumerate(("brain-solid.pvd", "brain-flow.pvd", "brain-pressure-jump.pvd",
                                 "brain-immersx-results.json"), 2):
         file(name, whole_brain, [], 2, row)
-    for row, name in enumerate(("lungs-tissue.pvd", "lungs-networks.pvd", "lung-results.json",
-                                "root-series.csv", "lobe-volume.csv"), 1):
+    file("lung-results.json", lungs, [alveoli], 2, 0, label="Bilateral 4C deformation provenance")
+    for row, name in enumerate(("lungs-tissue.pvd", "lungs-networks.pvd", "root-series.csv", "lobe-volume.csv"), 1):
         file(name, lungs, [], 2, row)
+    for row, name in enumerate(("alveolar-cell.pvd", "alveolar-deformation.csv",
+                                "alveolar-quantities.txt", "alveolar-results.json"), 1):
+        file(name, alveoli, [], 2, row)
 
     solve_brain = solver("BrainCoral", "CORAL · ImmersX MetricFlowX elastodynamics", 0, 0,
                          "/bin/bash", ["/opt/virtual-human/solve-brain-coral.sh", input_file("brain-coral.prm")],
