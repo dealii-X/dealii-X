@@ -202,6 +202,45 @@ def lungs(root, selection, output):
     })
 
 
+def alveoli(root, selection, output):
+    case = selection["case"]
+    source = root / "alveoli" / case
+    complete = data(check_file(source / "completion.json"))
+    end = END_TIMES[case]
+    if (complete["case"] != case or complete["returncode"] != 0
+            or not math.isclose(complete["actual_end_s"], end, abs_tol=1e-8)):
+        raise ValueError(f"{source}: the paired alveolar solve did not complete")
+    for path, expected in complete["source_deformation_archives_sha256"].items():
+        if Path(path).parts[0] != case:
+            raise ValueError(f"{source}: alveolar gradient uses another pressure profile")
+        check_file(within(root / "lungs" / case, root / "lungs" / path), expected)
+    if complete["lobe"] != 5 or complete["element_index_zero_based"] != 1482:
+        raise ValueError(f"{source}: alveolar gradient is from a different pulmonary element")
+    protocol = data(check_file(source / "input.json", complete["solver_input_sha256"]))
+    check_file(source / "cell.msh", complete["mesh_sha256"])
+    macro = check_file(source / "output" / "cell_macroscopic_quantities.txt")
+    shutil.copyfile(macro, output / "alveolar-quantities.txt")
+    shutil.copyfile(check_file(source / "deformation.csv"), output / "alveolar-deformation.csv")
+
+    interval = float(protocol["Application"]["OutputInterval"])
+    steps = round(end / interval)
+    if not math.isclose(steps * interval, end, abs_tol=1e-8):
+        raise ValueError(f"{source}: no exact registered alveolar output clock")
+    root_tag = ET.Element("VTKFile", type="Collection", version="0.1", byte_order="LittleEndian")
+    series = ET.SubElement(root_tag, "Collection")
+    for index in range(steps + 1):
+        grid = within(source, source / "output" / "vtu" / f"cell_{index:04d}.pvtu")
+        parts = ET.parse(check_file(grid)).findall(".//Piece[@Source]")
+        if not parts:
+            raise ValueError(f"{grid}: empty parallel alveolar frame")
+        for part in parts:
+            check_file(within(source, grid.parent / part.attrib["Source"]))
+        ET.SubElement(series, "DataSet", timestep=f"{min(index * interval, end):.12g}",
+                      group="", part="0", file=str(grid))
+    ET.ElementTree(root_tag).write(output / "alveolar-cell.pvd", encoding="utf-8", xml_declaration=True)
+    receipt(output, "alveolar-results.json", {**complete, "published_frames": steps + 1})
+
+
 def brain_parameters(root, selection, output):
     source, provenance = organ_source(root, "brain-immersx", selection)
     parameters = check_file(source / "parameters.prm").read_text()
@@ -249,7 +288,7 @@ def prepare_mounts(root, destination, brain_source=None):
     # the resolved host paths to the same container layout without copying grids.
     locations = [Path("mox"), Path("mox-pulmonary-subset"), Path("inputs/brain-immersx/network")]
     locations.extend(Path(group) / case for group in
-                     ("systemic", "liver", "brain", "brain-immersx", "lungs", "pulmonary",
+                     ("systemic", "liver", "brain", "brain-immersx", "lungs", "pulmonary", "alveoli",
                       "inputs/ports") for case in CASE_IDS)
     for relative in locations:
         candidate = root / relative
@@ -281,7 +320,7 @@ def main():
     mounts = actions.add_parser("mounts")
     mounts.add_argument("destination", type=Path)
     mounts.add_argument("--brain-source", type=Path)
-    for action in ("mox", "circulation", "liver", "brain", "brain-immersx", "lungs", "brain-parameters"):
+    for action in ("mox", "circulation", "liver", "brain", "brain-immersx", "lungs", "alveoli", "brain-parameters"):
         command = actions.add_parser(action)
         command.add_argument("output", type=Path)
         command.add_argument("source", type=Path)
@@ -296,7 +335,7 @@ def main():
     elif args.action in ("liver", "brain", "brain-immersx"):
         organ(args.root, args.action, selection, args.output)
     else:
-        {"circulation": circulation, "lungs": lungs, "brain-parameters": brain_parameters}[
+        {"circulation": circulation, "lungs": lungs, "alveoli": alveoli, "brain-parameters": brain_parameters}[
             args.action](args.root, selection, args.output)
 
 
