@@ -27,8 +27,11 @@ fi
 workflow_mode=${VH_WORKFLOW_MODE:-demo}
 case "$workflow_mode" in
   demo)
-    demo_assets=${VH_DEMO_ASSETS:-"$state/demo-assets"}
-    if [[ -z ${VH_DEMO_ASSETS:-} ]]; then
+    if [[ -n ${VH_DEMO_ASSETS:-} ]]; then
+      demo_assets=$VH_DEMO_ASSETS
+    else
+      archive=$(jq -er '.filename | sub("\\.tar\\.gz$"; "")' "$workflow/demo-assets.json")
+      demo_assets="$state/assets/$archive"
       python3 -B "$workflow/fetch-demo-assets.py" "$demo_assets"
     fi
     python3 -B "$workflow/demo_runtime.py" --assets "$demo_assets" mounts "$state/paper-mounts.json" \
