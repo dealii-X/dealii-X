@@ -34,7 +34,7 @@ an execution profile with an empty SSH address and uses the native binaries
 configured in the environment. The backend can validate and run the same
 network on that host under the site's allocation.
 
-On GPU03, Platform completed the full `tiny` workflow for the normal
+The Platform HPC worker completed the full `tiny` workflow for the normal
 window 0.100–0.105 s and the severe window 11.631–11.636 s. Both runs took
 about 36 seconds from worker start to completion. The hepatic and cerebral
 stages matched the systemic `downstream.csv` hash. Every published PVD
@@ -66,7 +66,7 @@ In the desktop, choose **Import / Export → Import Graph** and open `virtual-hu
 
 The default `archived` choice exposes the existing result. Choose `run with CORAL` in **Whole-brain execution** to prepare the same regional ImmersX deck and execute the coupled MetricFlowX elastodynamics application body through a native CORAL graph. The graph constructs `ImmersX::BrainMetricFlowXElastodynamics` from the generated PRM and calls its `run` operation. CORAL initializes MPI once. The result is a separate execution record of the same model with the selected inputs.
 
-Set `VH_BRAIN_APP_DIR` to `$VH_PAPER_ROOT/inputs/brain-coral-source` to request the optional plugin build when starting the stack. The source directory contains the archived coupled application, app headers and source receipts. The execution image must have ABI-compatible ImmersX, MetricFlowX and CORAL SDKs. The build reuses the native app body from the verified `app.cc` and checks registration before installing the worker. On a campus host, build the module with `containers/virtual-human/brain-coral/CMakeLists.txt` against the matching SDK or use the accompanying GPU03 reproduction receipt. The launcher accepts `VH_CORAL_EXECUTABLE` and `VH_BRAIN_CORAL_PLUGIN` for a native worker.
+Set `VH_BRAIN_APP_DIR` to `$VH_PAPER_ROOT/inputs/brain-coral-source` to request the optional plugin build when starting the stack. The source directory contains the archived coupled application, app headers and source receipts. The execution image must have ABI-compatible ImmersX, MetricFlowX and CORAL SDKs. The build reuses the native app body from the verified `app.cc` and checks registration before installing the worker. On a campus host, build the module with `containers/virtual-human/brain-coral/CMakeLists.txt` against the matching SDK or use the accompanying native reproduction receipt. The launcher accepts `VH_CORAL_EXECUTABLE` and `VH_BRAIN_CORAL_PLUGIN` for a native worker.
 
 The coupled brain solve needs an HPC-class worker and the exact CCO archive under `inputs/brain-immersx/network`. Keep the archived mode for a local interactive review.
 

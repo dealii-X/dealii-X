@@ -1,7 +1,7 @@
 {
-  "filename": "z-anatomy-platform-demo-v2.tar.gz",
-  "sha256": "b22d1c67cea3f942ad21eabe2ce93fe92d2dbcd2905fd8923bd9869cca8970c4",
-  "bytes": 41372133,
+  "filename": "z-anatomy-platform-demo-v3.tar.gz",
+  "sha256": "938e4346a9c0034ace8528409d6b1c05922cd6352e4ad6cddc7a0c94e47edc1c",
+  "bytes": 41372137,
   "profiles": [
     "tiny",
     "small",
