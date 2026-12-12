@@ -4,14 +4,30 @@ set -euo pipefail
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 repo=$(cd "$workflow/../.." && pwd -P)
 state="$repo/.dealiix-tutorial"
-platform=${1:-"$repo/tools/dealiiX-platform"}
+submodule=tools/dealiiX-platform
+platform=${1:-"$repo/$submodule"}
 if [[ $# -gt 1 ]]; then
   printf 'Usage: %s [/path/to/dealiiX-platform]\n' "$0" >&2
   exit 2
 fi
-if [[ $# == 0 && ! -f "$platform/package.json" ]]; then
-  git -C "$repo" -c submodule.tools/dealiiX-platform.url=https://github.com/2listic/dealiiX-platform.git \
-    submodule update --init -- tools/dealiiX-platform
+pin=
+if [[ $# == 0 ]] && pin=$(git -C "$repo" rev-parse --verify "HEAD:$submodule" 2>/dev/null); then
+  current=
+  if [[ -f "$platform/package.json" ]]; then
+    current=$(git -C "$platform" rev-parse --verify HEAD)
+  fi
+  if [[ $current != "$pin" ]]; then
+    if [[ -n $current && -n $(git -C "$platform" status --porcelain) ]]; then
+      printf 'The Platform checkout at %s has local changes. Pass its path explicitly to use it.\n' "$platform" >&2
+      exit 2
+    fi
+    if [[ $(git -C "$repo" rev-parse --verify ":$submodule") != "$pin" ]]; then
+      printf 'The index pins a different Platform revision. Pass a frontend checkout explicitly.\n' >&2
+      exit 2
+    fi
+    git -C "$repo" -c "submodule.$submodule.url=https://github.com/2listic/dealiiX-platform.git" \
+      submodule update --init --checkout -- "$submodule"
+  fi
 fi
 if [[ ! -f "$platform/package.json" ]]; then
   printf 'Platform checkout not found at %s\n' "$platform" >&2
@@ -20,8 +36,20 @@ fi
 platform=$(cd "$platform" && pwd -P)
 
 cd "$platform"
-if [[ ! -x node_modules/.bin/electron ]]; then
+dependency_stamp=node_modules/.vh-package-lock.sha256
+required_dependencies=
+installed_dependencies=
+if [[ -n $pin ]]; then
+  required_dependencies=$(node -p 'require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync("package-lock.json")).digest("hex")')
+  if [[ -r $dependency_stamp ]]; then
+    installed_dependencies=$(<"$dependency_stamp")
+  fi
+fi
+if [[ ! -x node_modules/.bin/electron || $required_dependencies != "$installed_dependencies" ]]; then
   npm ci --cache "$state/npm-cache"
+  if [[ -n $required_dependencies ]]; then
+    printf '%s\n' "$required_dependencies" > "$dependency_stamp"
+  fi
 fi
 
 "$workflow/start.sh" --electron-backend
