@@ -115,6 +115,14 @@ class Network:
         ))
         return key
 
+    def number(self, name, x, y, value):
+        key = str(len(self.nodes))
+        self.nodes[key] = dict(kind="registered", type="double", name=name,
+                               position={"x": 350 * x, "y": 120 * y}, value=value)
+        self.locations[key] = ()
+        self.registry.setdefault("double", signature([], [("self", "double", {})]))
+        return key
+
     def bind_selection(self, key, target, field):
         selection = self.nodes[key]
         node = self.nodes[target]
@@ -337,17 +345,22 @@ def executable_demo(output, native_assets=None):
         return network.python(label, 0, 0, action, *arguments, organ=organ,
                               phase="simulation", script="demo_runtime.py")
 
-    condition = network.selection("MOX pressure profile", -3, 0, None, None, CASE_IDS, CASE_IDS[0])
-    size = network.selection("Simulation size", -3, 2, None, None, SIZES, "tiny")
+    condition = network.selection("MOX pressure profile", -3, -2, None, None, CASE_IDS, CASE_IDS[0])
+    size = network.selection("Simulation size", -3, 0, None, None, SIZES, "tiny")
     window = stage("Simulation window in seconds", "request", "{parameters_file}", organ="heart")
     network.bind_selection(condition, window, "condition")
     network.bind_selection(size, window, "size")
     request = network.nodes[window]
-    request["configuration"]["parameters"].update(start_s="0.10", end_s="0.105")
-    for key in ("start_s", "end_s"):
+    for key, label, y, value in (("start_s", "Start time (s)", 2, "0.10"),
+                                  ("end_s", "End time (s)", 4, "0.105")):
+        control = network.number(label, -3, y, value)
+        path = ["parameters", key]
+        request["configuration"]["parameters"][key] = value
         request["configuration_exposures"]["exposures"].append({
-            "path": ["parameters", key], "type": "double", "input": True, "output": False,
+            "path": path, "type": "double", "input": True, "output": False,
         })
+        handle = quote(json.dumps(path, separators=(",", ":")), safe="")
+        network.edge(control, "self", window, f"parameter-input-{handle}")
 
     settings = input_file("demo-request.json")
     ports = input_file("downstream.csv")
