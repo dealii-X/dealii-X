@@ -52,7 +52,7 @@ The same worker completed `small`, `medium`, `large` and `exascale`
 over 0.100–0.101 s under normal pressure. The `exascale` brain dataset
 uses a conforming, pre-refined 217,232-tetrahedron mesh.
 
-The pinned v4 datasets carry ten Z-Anatomy material IDs and the physical
+The pinned v5 datasets carry ten Z-Anatomy material IDs and the physical
 coefficients on each tetrahedron. CORAL/ImmersX uses the same regional
 Kelvin–Voigt material table for every tier and both MOX pressure profiles.
 The shear modulus and viscosity use the archived male MRE134 50 Hz fit.
@@ -70,6 +70,12 @@ completed at `tiny` over 0.100–0.101 s in the normal profile and
 11.631–11.632 s in the severe profile. The nine VTK collections and the heart
 trace matched each requested interval. ExaDG reproduced the deformation
 gradient sampled from the 4C result within 2.4 × 10⁻¹¹ in both cases.
+
+The v5 pulmonary templates assign the blood diffusivities to the vascular
+lines and the air diffusivities to the airways. The five grids and the two
+MOX pressure histories have the same checksums as in v4. Each v5 pulmonary
+run records the selected template and generated deck digests. Both profiles
+passed the native 4C–ExaDG `tiny` workflow over an off-grid 1 ms window.
 
 The paper replay remains available with `VH_WORKFLOW_MODE=paper` and
 `VH_PAPER_ROOT` for the scientific archives. The following sections describe
