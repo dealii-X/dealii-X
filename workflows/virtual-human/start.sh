@@ -51,7 +51,12 @@ if [[ ${1:-} == --prepare-only ]]; then
   exit 0
 fi
 
-config=$("$compose" config --format json)
+services=("$service" coral-ssh-slurm coral-visualizer)
+if [[ $service == dealiix-platform ]]; then
+  services+=(prepare-examples)
+fi
+run_compose=("$compose" ${extra_compose[@]+"${extra_compose[@]}"})
+config=$("${run_compose[@]}" config --format json "${services[@]}")
 build_services=$(jq -r '.services | to_entries[] | select(.value.build) |
   [.key, .value.image, (.value.platform // "")] | @tsv' <<< "$config")
 missing=()
@@ -62,13 +67,13 @@ while IFS=$'\t' read -r build_service image platform; do
   fi
 done <<< "$build_services"
 
-"$compose" pull --ignore-buildable --policy missing
+"${run_compose[@]}" pull --ignore-buildable --policy missing "${services[@]}"
 if (( ${#missing[@]} )); then
-  "$compose" build "${missing[@]}"
+  "${run_compose[@]}" build "${missing[@]}"
 fi
-"$compose" ${extra_compose[@]+"${extra_compose[@]}"} up --no-build -d --wait "$service"
+"${run_compose[@]}" up --no-build -d --wait "$service"
 
 if [[ $service == dealiix-platform ]]; then
   printf '\nVirtual Human desktop: http://%s\n' "$("$compose" port dealiix-platform 6080)"
 fi
-printf 'Network: /app/shared-data/virtual-human/virtual-human.network.json\n'
+printf 'Network: /app/shared-data/virtual-human/%s\n' "${VH_NETWORK_FILE:-virtual-human.network.json}"

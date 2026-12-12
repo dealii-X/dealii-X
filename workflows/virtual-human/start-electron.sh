@@ -37,6 +37,6 @@ export DEALIIX_CONFIGURATION="$shared/backend.config.json"
 export DEALIIX_SETTINGS_PRESET="$state/electron-dev-preset.json"
 visualizer=$("$workflow/compose.sh" port coral-visualizer 8080)
 jq -n --arg url "http://$visualizer" '{settings:{urlVisualizer:$url}}' > "$DEALIIX_SETTINGS_PRESET"
-printf 'Network: %s/virtual-human.network.json\n' "$shared"
+printf 'Network: %s/%s\n' "$shared" "${VH_NETWORK_FILE:-virtual-human.network.json}"
 
 exec npm run dev
