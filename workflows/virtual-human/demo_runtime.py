@@ -21,6 +21,10 @@ REQUIRED = {
     'pulmonary': ('lungs-tissue.pvd', 'alveolar-cell.pvd'),
 }
 ASSETS = Path(os.environ.get('DEALIIX_DEMO_ASSETS', '/app/demo-assets'))
+WORKER_SOLVERS = {
+    'cardiosystemic': ('VH_METRICFLOWX_EXECUTABLE', '/opt/metric-flow-x/bin/blood_flow'),
+    'liver': ('DEALIIX_LIVER_BINARY', '/opt/immersx/bin/metric_flow_x_elastodynamics'),
+}
 
 
 def data(path):
@@ -92,7 +96,18 @@ def run_adapter(stage, output, request, assets, ports=None):
             '--case', request['condition'], '--start', str(request['start_s']), '--end', str(request['end_s'])]
     if ports is not None:
         args.extend(('--ports', str(ports.resolve(strict=True))))
-    subprocess.run(args, cwd=native, check=True)
+    environment = os.environ.copy()
+    if stage in WORKER_SOLVERS:
+        setting, executable = WORKER_SOLVERS[stage]
+        if os.access(executable, os.X_OK):
+            environment.setdefault(setting, executable)
+    pulmonary_hosts = Path('/run/tutorial-pulmonary')
+    if stage == 'pulmonary' and pulmonary_hosts.is_dir():
+        scripts = Path(__file__).resolve().parent
+        environment.update(DEALIIX_MPI=str(scripts / 'pulmonary-mpi.sh'),
+                           FOURC_EXECUTABLE=str(scripts / 'solve-fourc.sh'),
+                           EXADG_ALVEOLAR_EXECUTABLE=str(scripts / 'solve-alveolar.sh'))
+    subprocess.run(args, cwd=native, env=environment, check=True)
     files = data(native / 'outputs.json')
     for name in REQUIRED[stage]:
         source = member(native, files[name])

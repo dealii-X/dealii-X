@@ -28,6 +28,15 @@ The execution worker needs compatible native MetricFlowX, ImmersX–MetricFlowX,
 CORAL brain, 4C and ExaDG executables. The assets provide solver inputs and
 runners. Their READMEs identify the solver selectors and tested tiers.
 
+Set `VH_PULMONARY_DOCKER=1` to run 4C and ExaDG in separate solver containers.
+The worker sends fixed MPI commands to these services over the private Docker
+network. They share the stage directories so the deformation passed to ExaDG
+comes from the newly generated 4C fields. Each solver keeps its own MPI and
+system libraries. Configure the images through `VH_FOURC_RUNTIME_IMAGE` and
+`VH_EXADG_RUNTIME_IMAGE`, and their platforms through `VH_FOURC_RUNTIME_PLATFORM`
+and `VH_EXADG_RUNTIME_PLATFORM`. The two images must contain OpenSSH and the
+pinned solver at `/usr/local/bin/4C` or `/opt/exadg/bin/alveolar_hex` respectively.
+
 For an existing installation on a compute host, pass
 `--native-assets /path/to/demo-assets` to `make_network.py`. This produces
 an execution profile with an empty SSH address and uses the native binaries
@@ -55,6 +64,12 @@ See the [material table](brain-materials.json) and the [MRE study](https://doi.o
 The desktop editor also ran the complete normotensive **tiny** workflow with
 the canvas controls set to 0.101–0.104 s. The heart recording and all nine
 native VTK collections matched the edited window.
+
+With the v4 assets and the separate pulmonary containers, the Docker workflow
+completed at `tiny` over 0.100–0.101 s in the normal profile and
+11.631–11.632 s in the severe profile. The nine VTK collections and the heart
+trace matched each requested interval. ExaDG reproduced the deformation
+gradient sampled from the 4C result within 2.4 × 10⁻¹¹ in both cases.
 
 The paper replay remains available with `VH_WORKFLOW_MODE=paper` and
 `VH_PAPER_ROOT` for the scientific archives. The following sections describe
