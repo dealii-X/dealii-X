@@ -1,0 +1,26 @@
+# Use with the pinned compose.special.json and the generated read-only paper mounts.
+services:
+  coral-ssh-slurm:
+    image: dealiix/virtual-human-execution:z-anatomy-paper
+    build:
+      context: ./containers/virtual-human
+      target: execution
+      args:
+        EXECUTION_IMAGE: ${VH_EXECUTION_IMAGE:-ghcr.io/dealii-x/dealii-x:platform-pr277-8d982c0-compatible}
+    volumes:
+      - ./workflows/virtual-human:/opt/virtual-human:ro
+
+  dealiix-platform:
+    image: dealiix/virtual-human-platform:z-anatomy-paper-desktop-04c3f78
+    environment:
+      ELECTRON_USERDATA: /var/lib/dealiix-platform/virtual-human
+      DEALIIX_BACKEND_COMMAND: '["/opt/virtual-human/workflow-service.sh"]'
+      DEALIIX_CONFIGURATION: /app/shared-data/virtual-human/backend.config.json
+    build:
+      context: ./containers/virtual-human
+      target: platform
+      args:
+        PLATFORM_IMAGE: ${VH_PLATFORM_IMAGE:-ghcr.io/dealii-x/dealii-x/dealiix-platform:platform-pr277-8d982c0-compatible}
+    volumes:
+      - ./workflows/virtual-human:/opt/virtual-human:ro
+      - ./.dealiix-tutorial/shared-data:/app/shared-data

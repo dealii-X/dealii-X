@@ -1,0 +1,2658 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "orchestrator::CoralImmersX": {
+        "inputs": {},
+        "outputs": {},
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        }
+      },
+      "orchestrator::CoralDealII": {
+        "inputs": {},
+        "outputs": {},
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        }
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "name": "Produced by",
+            "type": "orchestrator::file"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "name": "Read by",
+            "type": "orchestrator::file"
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "inputs": {
+          "template": {
+            "name": "Template",
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "name": "Parameter file",
+            "type": "orchestrator::file",
+            "max_connections": 1
+          }
+        },
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        }
+      }
+    },
+    "[\"orchestrator\",\"orchestrator::CoralImmersX\"]": {
+      "std::string": {
+        "inputs": {},
+        "outputs": {
+          "self": {
+            "type": "std::string",
+            "name": "self"
+          }
+        }
+      },
+      "ImmersX::PoissonParameters<2,2>": {
+        "inputs": {
+          "subsection": {
+            "type": "std::string",
+            "name": "subsection"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::PoissonParameters<2,2>",
+            "name": "self"
+          }
+        }
+      },
+      "ImmersX::PoissonParameters<1,2>": {
+        "inputs": {
+          "subsection": {
+            "type": "std::string",
+            "name": "subsection"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::PoissonParameters<1,2>",
+            "name": "self"
+          }
+        }
+      },
+      "ImmersX::FiniteElementSpaceParameters<1,2>": {
+        "inputs": {
+          "subsection": {
+            "type": "std::string",
+            "name": "subsection"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::FiniteElementSpaceParameters<1,2>",
+            "name": "self"
+          }
+        }
+      },
+      "ImmersX::LinearAdapterParameters": {
+        "inputs": {
+          "subsection": {
+            "type": "std::string",
+            "name": "subsection"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::LinearAdapterParameters",
+            "name": "self"
+          }
+        }
+      },
+      "Initialize parameters::std::function<void(dealii::ParameterAcceptor&, dealii::ParameterAcceptor&, dealii::ParameterAcceptor&, dealii::ParameterAcceptor&, dealii::ParameterAcceptor&, const std::__cxx11::basic_string<char>&)>": {
+        "inputs": {
+          "parameter_1": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_1"
+          },
+          "parameter_2": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_2"
+          },
+          "parameter_3": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_3"
+          },
+          "parameter_4": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_4"
+          },
+          "parameter_5": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_5"
+          },
+          "parameter_file": {
+            "type": "std::string",
+            "name": "parameter_file"
+          }
+        },
+        "outputs": {
+          "parameter_1": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_1"
+          },
+          "parameter_2": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_2"
+          },
+          "parameter_3": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_3"
+          },
+          "parameter_4": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_4"
+          },
+          "parameter_5": {
+            "type": "dealii::ParameterAcceptor",
+            "name": "parameter_5"
+          }
+        }
+      },
+      "ImmersX::Poisson<2,2>": {
+        "inputs": {
+          "parameters": {
+            "type": "ImmersX::PoissonParameters<2,2>",
+            "name": "parameters"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "self"
+          }
+        }
+      },
+      "ImmersX::Poisson<2,2>::make_grid": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        }
+      },
+      "ImmersX::Poisson<2,2>::setup_fe": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        }
+      },
+      "ImmersX::Poisson<2,2>::setup_system": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        }
+      },
+      "ImmersX::Poisson<2,2>::assemble_system": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        }
+      },
+      "ImmersX::Poisson<1,2>": {
+        "inputs": {
+          "parameters": {
+            "type": "ImmersX::PoissonParameters<1,2>",
+            "name": "parameters"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "self"
+          }
+        }
+      },
+      "ImmersX::Poisson<1,2>::make_grid": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        }
+      },
+      "ImmersX::Poisson<1,2>::setup_fe": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        }
+      },
+      "ImmersX::Poisson<1,2>::setup_system": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        }
+      },
+      "ImmersX::Poisson<1,2>::assemble_system": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        }
+      },
+      "Finite element space::std::function<ImmersX::FiniteElementSpaceView<2, 2>(const ImmersX::PoissonSolver<2, 2>&)>": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::FiniteElementSpaceView<2,2>",
+            "name": "self"
+          }
+        }
+      },
+      "Finite element space::std::function<ImmersX::FiniteElementSpaceView<1, 2>(const ImmersX::PoissonSolver<1, 2>&)>": {
+        "inputs": {
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::FiniteElementSpaceView<1,2>",
+            "name": "self"
+          }
+        }
+      },
+      "Create finite element space::std::function<std::shared_ptr<ImmersX::FiniteElementSpace<1, 2> >(const ImmersX::FiniteElementSpaceView<1, 2>&, const ImmersX::FiniteElementSpaceParameters<1, 2>&)>": {
+        "inputs": {
+          "source": {
+            "type": "ImmersX::FiniteElementSpaceView<1,2>",
+            "name": "source"
+          },
+          "parameters": {
+            "type": "ImmersX::FiniteElementSpaceParameters<1,2>",
+            "name": "parameters"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::OwnedFiniteElementSpace<1,2>",
+            "name": "self"
+          }
+        }
+      },
+      "Finite element space::std::function<ImmersX::FiniteElementSpaceView<1, 2>(const std::shared_ptr<ImmersX::FiniteElementSpace<1, 2> >&)>": {
+        "inputs": {
+          "space": {
+            "type": "ImmersX::OwnedFiniteElementSpace<1,2>",
+            "name": "space"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::FiniteElementSpaceView<1,2>",
+            "name": "self"
+          }
+        }
+      },
+      "Create linear execution::std::function<std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >(const ImmersX::LinearAdapterParameters&)>": {
+        "inputs": {
+          "parameters": {
+            "type": "ImmersX::LinearAdapterParameters",
+            "name": "parameters"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::LinearExecution",
+            "name": "self"
+          }
+        }
+      },
+      "Add problem to linear execution::std::function<ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::PoissonFields<2, 2> >(std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const ImmersX::PoissonSolver<2, 2>&, const std::__cxx11::basic_string<char>&)>": {
+        "inputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "problem": {
+            "type": "ImmersX::Poisson<2,2>",
+            "name": "problem"
+          },
+          "prefix": {
+            "type": "std::string",
+            "name": "prefix"
+          }
+        },
+        "outputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "self": {
+            "type": "ImmersX::LinearProblemHandle<2,2>",
+            "name": "self"
+          }
+        }
+      },
+      "Add problem to linear execution::std::function<ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::PoissonFields<1, 2> >(std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const ImmersX::PoissonSolver<1, 2>&, const std::__cxx11::basic_string<char>&)>": {
+        "inputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "problem": {
+            "type": "ImmersX::Poisson<1,2>",
+            "name": "problem"
+          },
+          "prefix": {
+            "type": "std::string",
+            "name": "prefix"
+          }
+        },
+        "outputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "self": {
+            "type": "ImmersX::LinearProblemHandle<1,2>",
+            "name": "self"
+          }
+        }
+      },
+      "Problem solution field::std::function<ImmersX::Field<2, 2, dealii::FEValuesExtractors::Scalar>(const ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::PoissonFields<2, 2> >&)>": {
+        "inputs": {
+          "handle": {
+            "type": "ImmersX::LinearProblemHandle<2,2>",
+            "name": "handle"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::Field<2,2,Scalar>",
+            "name": "self"
+          }
+        }
+      },
+      "Problem solution field::std::function<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>(const ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::PoissonFields<1, 2> >&)>": {
+        "inputs": {
+          "handle": {
+            "type": "ImmersX::LinearProblemHandle<1,2>",
+            "name": "handle"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::Field<1,2,Scalar>",
+            "name": "self"
+          }
+        }
+      },
+      "Scalar field::std::function<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>(const ImmersX::FiniteElementSpaceView<1, 2>&, const std::__cxx11::basic_string<char>&)>": {
+        "inputs": {
+          "space": {
+            "type": "ImmersX::FiniteElementSpaceView<1,2>",
+            "name": "space"
+          },
+          "name": {
+            "type": "std::string",
+            "name": "name"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::Field<1,2,Scalar>",
+            "name": "self"
+          }
+        }
+      },
+      "Continuity constraint::std::function<ImmersX::Constraint<ImmersX::ConstraintSum<ImmersX::WeakTerm<ImmersX::Observable<ImmersX::Field<2, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>, ImmersX::TestExpression<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>>, ImmersX::WeakTerm<ImmersX::Observable<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>, ImmersX::TestExpression<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>>>> (const ImmersX::Field<2, 2, dealii::FEValuesExtractors::Scalar> &, const ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar> &, const ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar> &)>": {
+        "inputs": {
+          "left_field": {
+            "type": "ImmersX::Field<2,2,Scalar>",
+            "name": "left_field"
+          },
+          "right_field": {
+            "type": "ImmersX::Field<1,2,Scalar>",
+            "name": "right_field"
+          },
+          "multiplier_field": {
+            "type": "ImmersX::Field<1,2,Scalar>",
+            "name": "multiplier_field"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::ContinuityConstraint<2>",
+            "name": "self"
+          }
+        }
+      },
+      "Add constraint to linear execution::std::function<ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::ConstraintFields<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>>> (std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>> &, const ImmersX::Constraint<ImmersX::ConstraintSum<ImmersX::WeakTerm<ImmersX::Observable<ImmersX::Field<2, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>, ImmersX::TestExpression<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>>, ImmersX::WeakTerm<ImmersX::Observable<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>, ImmersX::TestExpression<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>>>> &, const std::string &)>": {
+        "inputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "constraint": {
+            "type": "ImmersX::ContinuityConstraint<2>",
+            "name": "constraint"
+          },
+          "prefix": {
+            "type": "std::string",
+            "name": "prefix"
+          }
+        },
+        "outputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "self": {
+            "type": "ImmersX::LinearConstraintHandle",
+            "name": "self"
+          }
+        }
+      },
+      "Constraint multiplier field::std::function<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>(const ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::ConstraintFields<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar> > >&)>": {
+        "inputs": {
+          "handle": {
+            "type": "ImmersX::LinearConstraintHandle",
+            "name": "handle"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::Field<1,2,Scalar>",
+            "name": "self"
+          }
+        }
+      },
+      "Create linear state::std::function<dealii::TrilinosWrappers::MPI::BlockVector(const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&)>": {
+        "inputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::LinearState",
+            "name": "self"
+          }
+        }
+      },
+      "Solve linear state::std::function<void(const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, dealii::TrilinosWrappers::MPI::BlockVector&)>": {
+        "inputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "state": {
+            "type": "ImmersX::LinearState",
+            "name": "state"
+          }
+        },
+        "outputs": {
+          "state": {
+            "type": "ImmersX::LinearState",
+            "name": "state"
+          }
+        }
+      },
+      "Evaluate linear residual::std::function<void(const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const dealii::TrilinosWrappers::MPI::BlockVector&, dealii::TrilinosWrappers::MPI::BlockVector&)>": {
+        "inputs": {
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "state": {
+            "type": "ImmersX::LinearState",
+            "name": "state"
+          },
+          "residual": {
+            "type": "ImmersX::LinearState",
+            "name": "residual"
+          }
+        },
+        "outputs": {
+          "residual": {
+            "type": "ImmersX::LinearState",
+            "name": "residual"
+          }
+        }
+      },
+      "Linear state norm::std::function<double(const dealii::TrilinosWrappers::MPI::BlockVector&)>": {
+        "inputs": {
+          "vector": {
+            "type": "ImmersX::LinearState",
+            "name": "vector"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "double",
+            "name": "self"
+          }
+        }
+      },
+      "double": {
+        "inputs": {},
+        "outputs": {
+          "self": {
+            "type": "double",
+            "name": "self"
+          }
+        }
+      },
+      "Assert finite below::std::function<void(const double&, const double&)>": {
+        "inputs": {
+          "value": {
+            "type": "double",
+            "name": "value"
+          },
+          "limit": {
+            "type": "double",
+            "name": "limit"
+          }
+        },
+        "outputs": {}
+      },
+      "ImmersX::OutputHandlerParameters": {
+        "inputs": {
+          "subsection": {
+            "type": "std::string",
+            "name": "subsection"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::OutputHandlerParameters",
+            "name": "self"
+          }
+        }
+      },
+      "Create output handler::std::function<std::shared_ptr<ImmersX::OutputHandler<2, 2, dealii::TrilinosWrappers::MPI::Vector> >(const ImmersX::FiniteElementSpaceView<2, 2>&, const ImmersX::OutputHandlerParameters&, const std::__cxx11::basic_string<char>&)>": {
+        "inputs": {
+          "space": {
+            "type": "ImmersX::FiniteElementSpaceView<2,2>",
+            "name": "space"
+          },
+          "parameters": {
+            "type": "ImmersX::OutputHandlerParameters",
+            "name": "parameters"
+          },
+          "basename": {
+            "type": "std::string",
+            "name": "basename"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::OutputHandlerHandle<2,2>",
+            "name": "self"
+          }
+        }
+      },
+      "Create output handler::std::function<std::shared_ptr<ImmersX::OutputHandler<1, 2, dealii::TrilinosWrappers::MPI::Vector> >(const ImmersX::FiniteElementSpaceView<1, 2>&, const ImmersX::OutputHandlerParameters&, const std::__cxx11::basic_string<char>&)>": {
+        "inputs": {
+          "space": {
+            "type": "ImmersX::FiniteElementSpaceView<1,2>",
+            "name": "space"
+          },
+          "parameters": {
+            "type": "ImmersX::OutputHandlerParameters",
+            "name": "parameters"
+          },
+          "basename": {
+            "type": "std::string",
+            "name": "basename"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "ImmersX::OutputHandlerHandle<1,2>",
+            "name": "self"
+          }
+        }
+      },
+      "ImmersX::OutputHandler<2,2>::add_scalar_field": {
+        "inputs": {
+          "output": {
+            "type": "ImmersX::OutputHandlerHandle<2,2>",
+            "name": "output"
+          },
+          "field": {
+            "type": "ImmersX::Field<2,2,Scalar>",
+            "name": "field"
+          }
+        },
+        "outputs": {
+          "output": {
+            "type": "ImmersX::OutputHandlerHandle<2,2>",
+            "name": "output"
+          }
+        }
+      },
+      "ImmersX::OutputHandler<1,2>::add_scalar_field": {
+        "inputs": {
+          "output": {
+            "type": "ImmersX::OutputHandlerHandle<1,2>",
+            "name": "output"
+          },
+          "field": {
+            "type": "ImmersX::Field<1,2,Scalar>",
+            "name": "field"
+          }
+        },
+        "outputs": {
+          "output": {
+            "type": "ImmersX::OutputHandlerHandle<1,2>",
+            "name": "output"
+          }
+        }
+      },
+      "OutputHandler::write_output::std::function<void(const std::shared_ptr<ImmersX::OutputHandler<2, 2, dealii::TrilinosWrappers::MPI::Vector> >&, const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const dealii::TrilinosWrappers::MPI::BlockVector&, const double&)>": {
+        "inputs": {
+          "output": {
+            "type": "ImmersX::OutputHandlerHandle<2,2>",
+            "name": "output"
+          },
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "state": {
+            "type": "ImmersX::LinearState",
+            "name": "state"
+          },
+          "time": {
+            "type": "double",
+            "name": "time"
+          }
+        },
+        "outputs": {}
+      },
+      "OutputHandler::write_output::std::function<void(const std::shared_ptr<ImmersX::OutputHandler<1, 2, dealii::TrilinosWrappers::MPI::Vector> >&, const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const dealii::TrilinosWrappers::MPI::BlockVector&, const double&)>": {
+        "inputs": {
+          "output": {
+            "type": "ImmersX::OutputHandlerHandle<1,2>",
+            "name": "output"
+          },
+          "adapter": {
+            "type": "ImmersX::LinearExecution",
+            "name": "adapter"
+          },
+          "state": {
+            "type": "ImmersX::LinearState",
+            "name": "state"
+          },
+          "time": {
+            "type": "double",
+            "name": "time"
+          }
+        },
+        "outputs": {}
+      }
+    },
+    "[\"orchestrator\",\"orchestrator::CoralDealII\"]": {
+      "dealii::Triangulation<2, 2>": {
+        "inputs": {},
+        "outputs": {
+          "self": {
+            "type": "dealii::Triangulation<2, 2>",
+            "name": "self"
+          }
+        }
+      },
+      "std::string": {
+        "inputs": {},
+        "outputs": {
+          "self": {
+            "type": "std::string",
+            "name": "self"
+          }
+        }
+      },
+      "GridGenerator::generate_from_name_and_arguments<2>::std::function<void(dealii::Triangulation<2, 2>&, const std::__cxx11::basic_string<char>&, const std::__cxx11::basic_string<char>&)>": {
+        "inputs": {
+          "triangulation": {
+            "type": "dealii::Triangulation<2, 2>",
+            "name": "triangulation"
+          },
+          "grid_generator_function_name": {
+            "type": "std::string",
+            "name": "grid_generator_function_name"
+          },
+          "grid_generator_function_arguments": {
+            "type": "std::string",
+            "name": "grid_generator_function_arguments"
+          }
+        },
+        "outputs": {
+          "triangulation": {
+            "type": "dealii::Triangulation<2, 2>",
+            "name": "triangulation"
+          }
+        }
+      },
+      "Triangulation<2>::refine_global": {
+        "inputs": {
+          "triangulation": {
+            "type": "dealii::Triangulation<2, 2>",
+            "name": "triangulation"
+          },
+          "n_refinements": {
+            "type": "unsigned int",
+            "name": "n_refinements"
+          }
+        },
+        "outputs": {
+          "triangulation": {
+            "type": "dealii::Triangulation<2, 2>",
+            "name": "triangulation"
+          }
+        }
+      },
+      "unsigned int": {
+        "inputs": {},
+        "outputs": {
+          "self": {
+            "type": "unsigned int",
+            "name": "self"
+          }
+        }
+      },
+      "dealii::GridOut": {
+        "inputs": {},
+        "outputs": {
+          "self": {
+            "type": "dealii::GridOut",
+            "name": "self"
+          }
+        }
+      },
+      "std::ofstream": {
+        "inputs": {
+          "file_name": {
+            "type": "std::string",
+            "name": "file_name"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "std::ofstream",
+            "name": "self"
+          }
+        }
+      },
+      "GridOut::write_vtk<2>": {
+        "inputs": {
+          "grid_out": {
+            "type": "dealii::GridOut",
+            "name": "grid_out"
+          },
+          "triangulation": {
+            "type": "dealii::Triangulation<2, 2>",
+            "name": "triangulation"
+          },
+          "output_file": {
+            "type": "std::ostream",
+            "name": "output_file"
+          }
+        },
+        "outputs": {
+          "output_file": {
+            "type": "std::ostream",
+            "name": "output_file"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "delegated",
+        "type": "orchestrator::CoralImmersX",
+        "name": "CORAL · ImmersX coupled Poisson",
+        "configuration": {
+          "mpi_enabled": "true",
+          "mpi_processes": "1",
+          "run_policy": "if_missing"
+        },
+        "registry": "[\"orchestrator\",\"orchestrator::CoralImmersX\"]",
+        "workflow": {
+          "nodes": {
+            "0": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "/Poisson/",
+              "position": {
+                "x": 18,
+                "y": 562.859375
+              }
+            },
+            "1": {
+              "kind": "registered",
+              "type": "ImmersX::PoissonParameters<2,2>",
+              "position": {
+                "x": 395.5,
+                "y": 562.859375
+              }
+            },
+            "2": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "/Embedded Poisson/",
+              "position": {
+                "x": 18,
+                "y": 764.859375
+              }
+            },
+            "3": {
+              "kind": "registered",
+              "type": "ImmersX::PoissonParameters<1,2>",
+              "position": {
+                "x": 395.5,
+                "y": 764.859375
+              }
+            },
+            "4": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "/Multiplier finite element space/",
+              "position": {
+                "x": 18,
+                "y": 1168.859375
+              }
+            },
+            "5": {
+              "kind": "registered",
+              "type": "ImmersX::FiniteElementSpaceParameters<1,2>",
+              "position": {
+                "x": 307,
+                "y": 1168.859375
+              }
+            },
+            "6": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "/Linear adapter/",
+              "position": {
+                "x": 18,
+                "y": 1370.859375
+              }
+            },
+            "7": {
+              "kind": "registered",
+              "type": "ImmersX::LinearAdapterParameters",
+              "position": {
+                "x": 387.5,
+                "y": 1370.859375
+              }
+            },
+            "8": {
+              "kind": "registered",
+              "type": "std::string",
+              "name": "Coupled Poisson parameters",
+              "value": "{input:parameters}",
+              "position": {
+                "x": 491,
+                "y": 1572.859375
+              }
+            },
+            "9": {
+              "kind": "registered",
+              "type": "Initialize parameters::std::function<void(dealii::ParameterAcceptor&, dealii::ParameterAcceptor&, dealii::ParameterAcceptor&, dealii::ParameterAcceptor&, dealii::ParameterAcceptor&, const std::__cxx11::basic_string<char>&)>",
+              "position": {
+                "x": 962,
+                "y": 618.859375
+              }
+            },
+            "10": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<2,2>",
+              "position": {
+                "x": 1637,
+                "y": 380.859375
+              }
+            },
+            "11": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<2,2>::make_grid",
+              "position": {
+                "x": 2111,
+                "y": 436.859375
+              }
+            },
+            "12": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<2,2>::setup_fe",
+              "position": {
+                "x": 2585,
+                "y": 436.859375
+              }
+            },
+            "13": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<2,2>::setup_system",
+              "position": {
+                "x": 3051,
+                "y": 436.859375
+              }
+            },
+            "14": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<2,2>::assemble_system",
+              "position": {
+                "x": 3517,
+                "y": 436.859375
+              }
+            },
+            "15": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<1,2>",
+              "position": {
+                "x": 1637,
+                "y": 1672.859375
+              }
+            },
+            "16": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<1,2>::make_grid",
+              "position": {
+                "x": 2111,
+                "y": 1728.859375
+              }
+            },
+            "17": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<1,2>::setup_fe",
+              "position": {
+                "x": 2585,
+                "y": 1728.859375
+              }
+            },
+            "18": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<1,2>::setup_system",
+              "position": {
+                "x": 3051,
+                "y": 1728.859375
+              }
+            },
+            "19": {
+              "kind": "registered",
+              "type": "ImmersX::Poisson<1,2>::assemble_system",
+              "position": {
+                "x": 3517,
+                "y": 1728.859375
+              }
+            },
+            "20": {
+              "kind": "registered",
+              "type": "Finite element space::std::function<ImmersX::FiniteElementSpaceView<2, 2>(const ImmersX::PoissonSolver<2, 2>&)>",
+              "position": {
+                "x": 4036,
+                "y": 181
+              }
+            },
+            "21": {
+              "kind": "registered",
+              "type": "Finite element space::std::function<ImmersX::FiniteElementSpaceView<1, 2>(const ImmersX::PoissonSolver<1, 2>&)>",
+              "position": {
+                "x": 4036,
+                "y": 1728.859375
+              }
+            },
+            "22": {
+              "kind": "registered",
+              "type": "Create finite element space::std::function<std::shared_ptr<ImmersX::FiniteElementSpace<1, 2> >(const ImmersX::FiniteElementSpaceView<1, 2>&, const ImmersX::FiniteElementSpaceParameters<1, 2>&)>",
+              "position": {
+                "x": 4658,
+                "y": 1212.859375
+              }
+            },
+            "23": {
+              "kind": "registered",
+              "type": "Finite element space::std::function<ImmersX::FiniteElementSpaceView<1, 2>(const std::shared_ptr<ImmersX::FiniteElementSpace<1, 2> >&)>",
+              "position": {
+                "x": 5359,
+                "y": 867.859375
+              }
+            },
+            "24": {
+              "kind": "registered",
+              "type": "Create linear execution::std::function<std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >(const ImmersX::LinearAdapterParameters&)>",
+              "position": {
+                "x": 2103,
+                "y": 786.859375
+              }
+            },
+            "25": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "bulk",
+              "position": {
+                "x": 3688,
+                "y": 954.859375
+              }
+            },
+            "26": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "embedded",
+              "position": {
+                "x": 4346,
+                "y": 1927.859375
+              }
+            },
+            "27": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "continuity",
+              "position": {
+                "x": 6814,
+                "y": 1380.859375
+              }
+            },
+            "28": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "bulk_solution",
+              "position": {
+                "x": 4346,
+                "y": 380.859375
+              }
+            },
+            "29": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "embedded_solution",
+              "position": {
+                "x": 4346,
+                "y": 2097.859375
+              }
+            },
+            "30": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "lambda",
+              "position": {
+                "x": 5674,
+                "y": 1266.71875
+              }
+            },
+            "31": {
+              "kind": "registered",
+              "type": "Add problem to linear execution::std::function<ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::PoissonFields<2, 2> >(std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const ImmersX::PoissonSolver<2, 2>&, const std::__cxx11::basic_string<char>&)>",
+              "position": {
+                "x": 3983,
+                "y": 842.859375
+              }
+            },
+            "32": {
+              "kind": "registered",
+              "type": "Add problem to linear execution::std::function<ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::PoissonFields<1, 2> >(std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const ImmersX::PoissonSolver<1, 2>&, const std::__cxx11::basic_string<char>&)>",
+              "position": {
+                "x": 4653,
+                "y": 1470.859375
+              }
+            },
+            "33": {
+              "kind": "registered",
+              "type": "Problem solution field::std::function<ImmersX::Field<2, 2, dealii::FEValuesExtractors::Scalar>(const ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::PoissonFields<2, 2> >&)>",
+              "position": {
+                "x": 4714.5,
+                "y": 1010.859375
+              }
+            },
+            "34": {
+              "kind": "registered",
+              "type": "Problem solution field::std::function<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>(const ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::PoissonFields<1, 2> >&)>",
+              "position": {
+                "x": 5372.5,
+                "y": 1638.859375
+              }
+            },
+            "37": {
+              "kind": "registered",
+              "type": "Scalar field::std::function<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>(const ImmersX::FiniteElementSpaceView<1, 2>&, const std::__cxx11::basic_string<char>&)>",
+              "position": {
+                "x": 6006.333333333333,
+                "y": 1210.71875
+              }
+            },
+            "38": {
+              "kind": "registered",
+              "type": "Continuity constraint::std::function<ImmersX::Constraint<ImmersX::ConstraintSum<ImmersX::WeakTerm<ImmersX::Observable<ImmersX::Field<2, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>, ImmersX::TestExpression<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>>, ImmersX::WeakTerm<ImmersX::Observable<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>, ImmersX::TestExpression<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>>>> (const ImmersX::Field<2, 2, dealii::FEValuesExtractors::Scalar> &, const ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar> &, const ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar> &)>",
+              "position": {
+                "x": 6627,
+                "y": 1066.859375
+              }
+            },
+            "39": {
+              "kind": "registered",
+              "type": "Add constraint to linear execution::std::function<ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::ConstraintFields<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>>> (std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>> &, const ImmersX::Constraint<ImmersX::ConstraintSum<ImmersX::WeakTerm<ImmersX::Observable<ImmersX::Field<2, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>, ImmersX::TestExpression<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>>, ImmersX::WeakTerm<ImmersX::Observable<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>, ImmersX::TestExpression<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>, ImmersX::detail::ValueOperation>>>> &, const std::string &)>",
+              "position": {
+                "x": 7109,
+                "y": 979
+              }
+            },
+            "40": {
+              "kind": "registered",
+              "type": "Constraint multiplier field::std::function<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar>(const ImmersX::ProblemHandle<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector>, ImmersX::ConstraintFields<ImmersX::Field<1, 2, dealii::FEValuesExtractors::Scalar> > >&)>",
+              "position": {
+                "x": 7751,
+                "y": 806.859375
+              }
+            },
+            "41": {
+              "kind": "registered",
+              "type": "Create linear state::std::function<dealii::TrilinosWrappers::MPI::BlockVector(const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&)>",
+              "position": {
+                "x": 7779.5,
+                "y": 1066.859375
+              }
+            },
+            "42": {
+              "kind": "registered",
+              "type": "Solve linear state::std::function<void(const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, dealii::TrilinosWrappers::MPI::BlockVector&)>",
+              "position": {
+                "x": 8310,
+                "y": 1066.859375
+              }
+            },
+            "51": {
+              "kind": "registered",
+              "type": "Create linear state::std::function<dealii::TrilinosWrappers::MPI::BlockVector(const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&)>",
+              "position": {
+                "x": 7779.5,
+                "y": 1438.859375
+              }
+            },
+            "52": {
+              "kind": "registered",
+              "type": "Evaluate linear residual::std::function<void(const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const dealii::TrilinosWrappers::MPI::BlockVector&, dealii::TrilinosWrappers::MPI::BlockVector&)>",
+              "position": {
+                "x": 8932,
+                "y": 1066.859375
+              }
+            },
+            "53": {
+              "kind": "registered",
+              "type": "Linear state norm::std::function<double(const dealii::TrilinosWrappers::MPI::BlockVector&)>",
+              "position": {
+                "x": 9446,
+                "y": 1178.859375
+              }
+            },
+            "54": {
+              "kind": "registered",
+              "type": "double",
+              "value": "1.0e-7",
+              "position": {
+                "x": 9575,
+                "y": 1380.859375
+              }
+            },
+            "55": {
+              "kind": "registered",
+              "type": "Assert finite below::std::function<void(const double&, const double&)>",
+              "position": {
+                "x": 9857,
+                "y": 1234.859375
+              }
+            },
+            "56": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "{output:multiplier}",
+              "position": {
+                "x": 279,
+                "y": 12
+              }
+            },
+            "57": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "lagrange_multiplier",
+              "position": {
+                "x": 12,
+                "y": 12
+              }
+            },
+            "58": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "/Output/",
+              "position": {
+                "x": 12,
+                "y": 966.859375
+              }
+            },
+            "59": {
+              "kind": "registered",
+              "type": "ImmersX::OutputHandlerParameters",
+              "position": {
+                "x": 387.5,
+                "y": 966.859375
+              }
+            },
+            "60": {
+              "kind": "registered",
+              "type": "Create output handler::std::function<std::shared_ptr<ImmersX::OutputHandler<2, 2, dealii::TrilinosWrappers::MPI::Vector> >(const ImmersX::FiniteElementSpaceView<2, 2>&, const ImmersX::OutputHandlerParameters&, const std::__cxx11::basic_string<char>&)>",
+              "position": {
+                "x": 4681,
+                "y": 237
+              }
+            },
+            "61": {
+              "kind": "registered",
+              "type": "Create output handler::std::function<std::shared_ptr<ImmersX::OutputHandler<1, 2, dealii::TrilinosWrappers::MPI::Vector> >(const ImmersX::FiniteElementSpaceView<1, 2>&, const ImmersX::OutputHandlerParameters&, const std::__cxx11::basic_string<char>&)>",
+              "position": {
+                "x": 4681,
+                "y": 1784.859375
+              }
+            },
+            "62": {
+              "kind": "registered",
+              "type": "Create output handler::std::function<std::shared_ptr<ImmersX::OutputHandler<1, 2, dealii::TrilinosWrappers::MPI::Vector> >(const ImmersX::FiniteElementSpaceView<1, 2>&, const ImmersX::OutputHandlerParameters&, const std::__cxx11::basic_string<char>&)>",
+              "position": {
+                "x": 5997,
+                "y": 551
+              }
+            },
+            "64": {
+              "kind": "registered",
+              "type": "ImmersX::OutputHandler<2,2>::add_scalar_field",
+              "position": {
+                "x": 5311,
+                "y": 405
+              }
+            },
+            "65": {
+              "kind": "registered",
+              "type": "ImmersX::OutputHandler<1,2>::add_scalar_field",
+              "position": {
+                "x": 5969,
+                "y": 1638.859375
+              }
+            },
+            "66": {
+              "kind": "registered",
+              "type": "ImmersX::OutputHandler<1,2>::add_scalar_field",
+              "position": {
+                "x": 8262,
+                "y": 719
+              }
+            },
+            "67": {
+              "kind": "registered",
+              "type": "double",
+              "value": "0.0",
+              "position": {
+                "x": 8638,
+                "y": 1268.859375
+              }
+            },
+            "68": {
+              "kind": "registered",
+              "type": "OutputHandler::write_output::std::function<void(const std::shared_ptr<ImmersX::OutputHandler<2, 2, dealii::TrilinosWrappers::MPI::Vector> >&, const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const dealii::TrilinosWrappers::MPI::BlockVector&, const double&)>",
+              "position": {
+                "x": 8932,
+                "y": 405
+              }
+            },
+            "69": {
+              "kind": "registered",
+              "type": "OutputHandler::write_output::std::function<void(const std::shared_ptr<ImmersX::OutputHandler<1, 2, dealii::TrilinosWrappers::MPI::Vector> >&, const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const dealii::TrilinosWrappers::MPI::BlockVector&, const double&)>",
+              "position": {
+                "x": 8932,
+                "y": 1638.859375
+              }
+            },
+            "70": {
+              "kind": "registered",
+              "type": "OutputHandler::write_output::std::function<void(const std::shared_ptr<ImmersX::OutputHandler<1, 2, dealii::TrilinosWrappers::MPI::Vector> >&, const std::shared_ptr<ImmersX::LinearAdapter<dealii::TrilinosWrappers::MPI::Vector, dealii::TrilinosWrappers::MPI::BlockVector> >&, const dealii::TrilinosWrappers::MPI::BlockVector&, const double&)>",
+              "position": {
+                "x": 8932,
+                "y": 719
+              }
+            },
+            "71": {
+              "kind": "registered",
+              "type": "std::string",
+              "value": "coupled_multiplier",
+              "position": {
+                "x": 5674,
+                "y": 694.859375
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "0",
+                "port": "self"
+              },
+              "target": {
+                "node": "1",
+                "port": "subsection"
+              }
+            },
+            "1": {
+              "source": {
+                "node": "2",
+                "port": "self"
+              },
+              "target": {
+                "node": "3",
+                "port": "subsection"
+              }
+            },
+            "2": {
+              "source": {
+                "node": "4",
+                "port": "self"
+              },
+              "target": {
+                "node": "5",
+                "port": "subsection"
+              }
+            },
+            "3": {
+              "source": {
+                "node": "6",
+                "port": "self"
+              },
+              "target": {
+                "node": "7",
+                "port": "subsection"
+              }
+            },
+            "4": {
+              "source": {
+                "node": "1",
+                "port": "self"
+              },
+              "target": {
+                "node": "9",
+                "port": "parameter_1"
+              }
+            },
+            "5": {
+              "source": {
+                "node": "3",
+                "port": "self"
+              },
+              "target": {
+                "node": "9",
+                "port": "parameter_2"
+              }
+            },
+            "6": {
+              "source": {
+                "node": "5",
+                "port": "self"
+              },
+              "target": {
+                "node": "9",
+                "port": "parameter_3"
+              }
+            },
+            "7": {
+              "source": {
+                "node": "7",
+                "port": "self"
+              },
+              "target": {
+                "node": "9",
+                "port": "parameter_4"
+              }
+            },
+            "8": {
+              "source": {
+                "node": "8",
+                "port": "self"
+              },
+              "target": {
+                "node": "9",
+                "port": "parameter_file"
+              }
+            },
+            "9": {
+              "source": {
+                "node": "9",
+                "port": "parameter_1"
+              },
+              "target": {
+                "node": "10",
+                "port": "parameters"
+              }
+            },
+            "10": {
+              "source": {
+                "node": "10",
+                "port": "self"
+              },
+              "target": {
+                "node": "11",
+                "port": "problem"
+              }
+            },
+            "11": {
+              "source": {
+                "node": "11",
+                "port": "problem"
+              },
+              "target": {
+                "node": "12",
+                "port": "problem"
+              }
+            },
+            "12": {
+              "source": {
+                "node": "12",
+                "port": "problem"
+              },
+              "target": {
+                "node": "13",
+                "port": "problem"
+              }
+            },
+            "13": {
+              "source": {
+                "node": "13",
+                "port": "problem"
+              },
+              "target": {
+                "node": "14",
+                "port": "problem"
+              }
+            },
+            "14": {
+              "source": {
+                "node": "9",
+                "port": "parameter_2"
+              },
+              "target": {
+                "node": "15",
+                "port": "parameters"
+              }
+            },
+            "15": {
+              "source": {
+                "node": "15",
+                "port": "self"
+              },
+              "target": {
+                "node": "16",
+                "port": "problem"
+              }
+            },
+            "16": {
+              "source": {
+                "node": "16",
+                "port": "problem"
+              },
+              "target": {
+                "node": "17",
+                "port": "problem"
+              }
+            },
+            "17": {
+              "source": {
+                "node": "17",
+                "port": "problem"
+              },
+              "target": {
+                "node": "18",
+                "port": "problem"
+              }
+            },
+            "18": {
+              "source": {
+                "node": "18",
+                "port": "problem"
+              },
+              "target": {
+                "node": "19",
+                "port": "problem"
+              }
+            },
+            "19": {
+              "source": {
+                "node": "14",
+                "port": "problem"
+              },
+              "target": {
+                "node": "20",
+                "port": "problem"
+              }
+            },
+            "20": {
+              "source": {
+                "node": "19",
+                "port": "problem"
+              },
+              "target": {
+                "node": "21",
+                "port": "problem"
+              }
+            },
+            "21": {
+              "source": {
+                "node": "21",
+                "port": "self"
+              },
+              "target": {
+                "node": "22",
+                "port": "source"
+              }
+            },
+            "22": {
+              "source": {
+                "node": "9",
+                "port": "parameter_3"
+              },
+              "target": {
+                "node": "22",
+                "port": "parameters"
+              }
+            },
+            "23": {
+              "source": {
+                "node": "22",
+                "port": "self"
+              },
+              "target": {
+                "node": "23",
+                "port": "space"
+              }
+            },
+            "24": {
+              "source": {
+                "node": "9",
+                "port": "parameter_4"
+              },
+              "target": {
+                "node": "24",
+                "port": "parameters"
+              }
+            },
+            "25": {
+              "source": {
+                "node": "24",
+                "port": "self"
+              },
+              "target": {
+                "node": "31",
+                "port": "adapter"
+              }
+            },
+            "26": {
+              "source": {
+                "node": "14",
+                "port": "problem"
+              },
+              "target": {
+                "node": "31",
+                "port": "problem"
+              }
+            },
+            "27": {
+              "source": {
+                "node": "25",
+                "port": "self"
+              },
+              "target": {
+                "node": "31",
+                "port": "prefix"
+              }
+            },
+            "28": {
+              "source": {
+                "node": "31",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "32",
+                "port": "adapter"
+              }
+            },
+            "29": {
+              "source": {
+                "node": "19",
+                "port": "problem"
+              },
+              "target": {
+                "node": "32",
+                "port": "problem"
+              }
+            },
+            "30": {
+              "source": {
+                "node": "26",
+                "port": "self"
+              },
+              "target": {
+                "node": "32",
+                "port": "prefix"
+              }
+            },
+            "31": {
+              "source": {
+                "node": "31",
+                "port": "self"
+              },
+              "target": {
+                "node": "33",
+                "port": "handle"
+              }
+            },
+            "32": {
+              "source": {
+                "node": "32",
+                "port": "self"
+              },
+              "target": {
+                "node": "34",
+                "port": "handle"
+              }
+            },
+            "39": {
+              "source": {
+                "node": "23",
+                "port": "self"
+              },
+              "target": {
+                "node": "37",
+                "port": "space"
+              }
+            },
+            "40": {
+              "source": {
+                "node": "30",
+                "port": "self"
+              },
+              "target": {
+                "node": "37",
+                "port": "name"
+              }
+            },
+            "41": {
+              "source": {
+                "node": "33",
+                "port": "self"
+              },
+              "target": {
+                "node": "38",
+                "port": "left_field"
+              }
+            },
+            "42": {
+              "source": {
+                "node": "34",
+                "port": "self"
+              },
+              "target": {
+                "node": "38",
+                "port": "right_field"
+              }
+            },
+            "43": {
+              "source": {
+                "node": "37",
+                "port": "self"
+              },
+              "target": {
+                "node": "38",
+                "port": "multiplier_field"
+              }
+            },
+            "44": {
+              "source": {
+                "node": "32",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "39",
+                "port": "adapter"
+              }
+            },
+            "45": {
+              "source": {
+                "node": "38",
+                "port": "self"
+              },
+              "target": {
+                "node": "39",
+                "port": "constraint"
+              }
+            },
+            "46": {
+              "source": {
+                "node": "27",
+                "port": "self"
+              },
+              "target": {
+                "node": "39",
+                "port": "prefix"
+              }
+            },
+            "47": {
+              "source": {
+                "node": "39",
+                "port": "self"
+              },
+              "target": {
+                "node": "40",
+                "port": "handle"
+              }
+            },
+            "48": {
+              "source": {
+                "node": "39",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "41",
+                "port": "adapter"
+              }
+            },
+            "49": {
+              "source": {
+                "node": "39",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "42",
+                "port": "adapter"
+              }
+            },
+            "50": {
+              "source": {
+                "node": "41",
+                "port": "self"
+              },
+              "target": {
+                "node": "42",
+                "port": "state"
+              }
+            },
+            "70": {
+              "source": {
+                "node": "39",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "51",
+                "port": "adapter"
+              }
+            },
+            "71": {
+              "source": {
+                "node": "39",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "52",
+                "port": "adapter"
+              }
+            },
+            "72": {
+              "source": {
+                "node": "42",
+                "port": "state"
+              },
+              "target": {
+                "node": "52",
+                "port": "state"
+              }
+            },
+            "73": {
+              "source": {
+                "node": "51",
+                "port": "self"
+              },
+              "target": {
+                "node": "52",
+                "port": "residual"
+              }
+            },
+            "74": {
+              "source": {
+                "node": "52",
+                "port": "residual"
+              },
+              "target": {
+                "node": "53",
+                "port": "vector"
+              }
+            },
+            "75": {
+              "source": {
+                "node": "53",
+                "port": "self"
+              },
+              "target": {
+                "node": "55",
+                "port": "value"
+              }
+            },
+            "76": {
+              "source": {
+                "node": "54",
+                "port": "self"
+              },
+              "target": {
+                "node": "55",
+                "port": "limit"
+              }
+            },
+            "77": {
+              "source": {
+                "node": "58",
+                "port": "self"
+              },
+              "target": {
+                "node": "59",
+                "port": "subsection"
+              }
+            },
+            "78": {
+              "source": {
+                "node": "59",
+                "port": "self"
+              },
+              "target": {
+                "node": "9",
+                "port": "parameter_5"
+              }
+            },
+            "79": {
+              "source": {
+                "node": "20",
+                "port": "self"
+              },
+              "target": {
+                "node": "60",
+                "port": "space"
+              }
+            },
+            "80": {
+              "source": {
+                "node": "59",
+                "port": "self"
+              },
+              "target": {
+                "node": "60",
+                "port": "parameters"
+              }
+            },
+            "81": {
+              "source": {
+                "node": "28",
+                "port": "self"
+              },
+              "target": {
+                "node": "60",
+                "port": "basename"
+              }
+            },
+            "82": {
+              "source": {
+                "node": "21",
+                "port": "self"
+              },
+              "target": {
+                "node": "61",
+                "port": "space"
+              }
+            },
+            "83": {
+              "source": {
+                "node": "59",
+                "port": "self"
+              },
+              "target": {
+                "node": "61",
+                "port": "parameters"
+              }
+            },
+            "84": {
+              "source": {
+                "node": "29",
+                "port": "self"
+              },
+              "target": {
+                "node": "61",
+                "port": "basename"
+              }
+            },
+            "85": {
+              "source": {
+                "node": "23",
+                "port": "self"
+              },
+              "target": {
+                "node": "62",
+                "port": "space"
+              }
+            },
+            "86": {
+              "source": {
+                "node": "59",
+                "port": "self"
+              },
+              "target": {
+                "node": "62",
+                "port": "parameters"
+              }
+            },
+            "87": {
+              "source": {
+                "node": "71",
+                "port": "self"
+              },
+              "target": {
+                "node": "62",
+                "port": "basename"
+              }
+            },
+            "91": {
+              "source": {
+                "node": "60",
+                "port": "self"
+              },
+              "target": {
+                "node": "64",
+                "port": "output"
+              }
+            },
+            "92": {
+              "source": {
+                "node": "33",
+                "port": "self"
+              },
+              "target": {
+                "node": "64",
+                "port": "field"
+              }
+            },
+            "93": {
+              "source": {
+                "node": "61",
+                "port": "self"
+              },
+              "target": {
+                "node": "65",
+                "port": "output"
+              }
+            },
+            "94": {
+              "source": {
+                "node": "34",
+                "port": "self"
+              },
+              "target": {
+                "node": "65",
+                "port": "field"
+              }
+            },
+            "95": {
+              "source": {
+                "node": "62",
+                "port": "self"
+              },
+              "target": {
+                "node": "66",
+                "port": "output"
+              }
+            },
+            "96": {
+              "source": {
+                "node": "40",
+                "port": "self"
+              },
+              "target": {
+                "node": "66",
+                "port": "field"
+              }
+            },
+            "97": {
+              "source": {
+                "node": "64",
+                "port": "output"
+              },
+              "target": {
+                "node": "68",
+                "port": "output"
+              }
+            },
+            "98": {
+              "source": {
+                "node": "39",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "68",
+                "port": "adapter"
+              }
+            },
+            "99": {
+              "source": {
+                "node": "42",
+                "port": "state"
+              },
+              "target": {
+                "node": "68",
+                "port": "state"
+              }
+            },
+            "100": {
+              "source": {
+                "node": "67",
+                "port": "self"
+              },
+              "target": {
+                "node": "68",
+                "port": "time"
+              }
+            },
+            "101": {
+              "source": {
+                "node": "65",
+                "port": "output"
+              },
+              "target": {
+                "node": "69",
+                "port": "output"
+              }
+            },
+            "102": {
+              "source": {
+                "node": "39",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "69",
+                "port": "adapter"
+              }
+            },
+            "103": {
+              "source": {
+                "node": "42",
+                "port": "state"
+              },
+              "target": {
+                "node": "69",
+                "port": "state"
+              }
+            },
+            "104": {
+              "source": {
+                "node": "67",
+                "port": "self"
+              },
+              "target": {
+                "node": "69",
+                "port": "time"
+              }
+            },
+            "105": {
+              "source": {
+                "node": "66",
+                "port": "output"
+              },
+              "target": {
+                "node": "70",
+                "port": "output"
+              }
+            },
+            "106": {
+              "source": {
+                "node": "39",
+                "port": "adapter"
+              },
+              "target": {
+                "node": "70",
+                "port": "adapter"
+              }
+            },
+            "107": {
+              "source": {
+                "node": "42",
+                "port": "state"
+              },
+              "target": {
+                "node": "70",
+                "port": "state"
+              }
+            },
+            "108": {
+              "source": {
+                "node": "67",
+                "port": "self"
+              },
+              "target": {
+                "node": "70",
+                "port": "time"
+              }
+            }
+          }
+        },
+        "metadata": {
+          "backend": {
+            "id": "coral",
+            "plugin": "immersx"
+          }
+        },
+        "position": {
+          "x": 1760,
+          "y": 130
+        },
+        "id": "coral-immersx-example",
+        "file_inputs": [
+          {
+            "id": "mesh",
+            "port_id": "input-file-1"
+          },
+          {
+            "id": "parameters",
+            "port_id": "input-file-2"
+          }
+        ],
+        "file_outputs": [
+          {
+            "id": "multiplier",
+            "port_id": "output-file-1"
+          }
+        ]
+      },
+      "1": {
+        "kind": "delegated",
+        "type": "orchestrator::CoralDealII",
+        "name": "CORAL · deal.II mesh",
+        "configuration": {
+          "mpi_enabled": "false",
+          "mpi_processes": "1",
+          "run_policy": "if_missing"
+        },
+        "registry": "[\"orchestrator\",\"orchestrator::CoralDealII\"]",
+        "workflow": {
+          "nodes": {
+            "0": {
+              "kind": "registered",
+              "type": "dealii::Triangulation<2, 2>",
+              "name": "Triangulation",
+              "position": {
+                "x": 12,
+                "y": 12
+              }
+            },
+            "1": {
+              "kind": "registered",
+              "type": "std::string",
+              "name": "Grid generator",
+              "position": {
+                "x": 239,
+                "y": 158
+              },
+              "value": "hyper_cube"
+            },
+            "2": {
+              "kind": "registered",
+              "type": "std::string",
+              "name": "Grid bounds",
+              "position": {
+                "x": 255,
+                "y": 331
+              },
+              "value": "-1 : 1 : false"
+            },
+            "3": {
+              "kind": "registered",
+              "type": "GridGenerator::generate_from_name_and_arguments<2>::std::function<void(dealii::Triangulation<2, 2>&, const std::__cxx11::basic_string<char>&, const std::__cxx11::basic_string<char>&)>",
+              "name": "Generate grid",
+              "position": {
+                "x": 558,
+                "y": 101.99998474121094
+              }
+            },
+            "5": {
+              "kind": "registered",
+              "type": "Triangulation<2>::refine_global",
+              "name": "Refine grid",
+              "position": {
+                "x": 1382,
+                "y": 304.00001525878906
+              }
+            },
+            "6": {
+              "kind": "registered",
+              "type": "unsigned int",
+              "name": "Refinement levels",
+              "position": {
+                "x": 1038,
+                "y": 359.99998474121094
+              },
+              "value": "1"
+            },
+            "8": {
+              "kind": "registered",
+              "type": "dealii::GridOut",
+              "name": "Grid output",
+              "position": {
+                "x": 1735,
+                "y": 158.00001525878906
+              }
+            },
+            "9": {
+              "kind": "registered",
+              "type": "std::string",
+              "name": "Output file name",
+              "position": {
+                "x": 1034,
+                "y": 532.9999847412109
+              },
+              "value": "{output:mesh}"
+            },
+            "10": {
+              "kind": "registered",
+              "type": "std::ofstream",
+              "name": "Open output file",
+              "position": {
+                "x": 1567.5,
+                "y": 532.9999847412109
+              },
+              "bases": [
+                "std::ostream"
+              ]
+            },
+            "11": {
+              "kind": "registered",
+              "type": "GridOut::write_vtk<2>",
+              "name": "Write grid as VTK",
+              "position": {
+                "x": 2089,
+                "y": 248.00001525878906
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "0",
+                "port": "self"
+              },
+              "target": {
+                "node": "3",
+                "port": "triangulation"
+              }
+            },
+            "1": {
+              "source": {
+                "node": "1",
+                "port": "self"
+              },
+              "target": {
+                "node": "3",
+                "port": "grid_generator_function_name"
+              }
+            },
+            "2": {
+              "source": {
+                "node": "2",
+                "port": "self"
+              },
+              "target": {
+                "node": "3",
+                "port": "grid_generator_function_arguments"
+              }
+            },
+            "3": {
+              "source": {
+                "node": "3",
+                "port": "triangulation"
+              },
+              "target": {
+                "node": "5",
+                "port": "triangulation"
+              }
+            },
+            "4": {
+              "source": {
+                "node": "6",
+                "port": "self"
+              },
+              "target": {
+                "node": "5",
+                "port": "n_refinements"
+              }
+            },
+            "5": {
+              "source": {
+                "node": "9",
+                "port": "self"
+              },
+              "target": {
+                "node": "10",
+                "port": "file_name"
+              }
+            },
+            "6": {
+              "source": {
+                "node": "8",
+                "port": "self"
+              },
+              "target": {
+                "node": "11",
+                "port": "grid_out"
+              }
+            },
+            "7": {
+              "source": {
+                "node": "5",
+                "port": "triangulation"
+              },
+              "target": {
+                "node": "11",
+                "port": "triangulation"
+              }
+            },
+            "8": {
+              "source": {
+                "node": "10",
+                "port": "self"
+              },
+              "target": {
+                "node": "11",
+                "port": "output_file"
+              }
+            }
+          }
+        },
+        "metadata": {
+          "backend": {
+            "id": "coral",
+            "plugin": "dealii"
+          }
+        },
+        "position": {
+          "x": 12,
+          "y": 12
+        },
+        "id": "coral-dealii-example",
+        "file_outputs": [
+          {
+            "id": "mesh",
+            "port_id": "output-file-1"
+          }
+        ]
+      },
+      "2": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "id": "coral-example-bulk-grid",
+        "name": "Bulk mesh",
+        "position": {
+          "x": 416,
+          "y": 68
+        },
+        "configuration": {
+          "path": "bulk-grid.vtk",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "virtual-human-cache/coral-mesh"
+        }
+      },
+      "3": {
+        "kind": "registered",
+        "id": "poisson-template",
+        "type": "orchestrator::RemoteFile",
+        "name": "Coupled Poisson template",
+        "configuration": {
+          "path": "coupled_poisson_linked.prm",
+          "input_file": true,
+          "output_file": false,
+          "target": "auto",
+          "location": "workdir"
+        },
+        "position": {
+          "x": 400,
+          "y": 350
+        }
+      },
+      "4": {
+        "kind": "registered",
+        "id": "poisson-parameters",
+        "type": "orchestrator::Parameters",
+        "name": "Prepare coupled Poisson parameters",
+        "configuration": {
+          "run_policy": "if_missing",
+          "parameters": {}
+        },
+        "file_inputs": [
+          {
+            "id": "mesh",
+            "port_id": "input-file-1"
+          }
+        ],
+        "position": {
+          "x": 890,
+          "y": 350
+        }
+      },
+      "5": {
+        "kind": "registered",
+        "id": "poisson-parameter-file",
+        "type": "orchestrator::RemoteFile",
+        "name": "Coupled Poisson parameter file",
+        "configuration": {
+          "path": "solver.prm",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "overwrite": false,
+          "workdir_collection": "virtual-human-cache/coral-parameters"
+        },
+        "position": {
+          "x": 1310,
+          "y": 350
+        }
+      },
+      "6": {
+        "kind": "registered",
+        "id": "coral-multiplier-output",
+        "type": "orchestrator::RemoteFile",
+        "name": "Coupled Poisson results",
+        "configuration": {
+          "path": "output/coupled_multiplier.pvd",
+          "input_file": false,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "virtual-human-cache/coral-immersx"
+        },
+        "position": {
+          "x": 2450,
+          "y": 130
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "coral-dealii-example",
+          "port": "output-file-1"
+        },
+        "target": {
+          "node": "coral-example-bulk-grid",
+          "port": "Produced by"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "coral-example-bulk-grid",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "coral-immersx-example",
+          "port": "input-file-1"
+        }
+      },
+      "2": {
+        "source": {
+          "node": "poisson-template",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "poisson-parameters",
+          "port": "template"
+        }
+      },
+      "3": {
+        "source": {
+          "node": "coral-example-bulk-grid",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "poisson-parameters",
+          "port": "input-file-1"
+        }
+      },
+      "4": {
+        "source": {
+          "node": "poisson-parameters",
+          "port": "Output files"
+        },
+        "target": {
+          "node": "poisson-parameter-file",
+          "port": "Produced by"
+        }
+      },
+      "5": {
+        "source": {
+          "node": "poisson-parameter-file",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "coral-immersx-example",
+          "port": "input-file-2"
+        }
+      },
+      "6": {
+        "source": {
+          "node": "coral-immersx-example",
+          "port": "output-file-1"
+        },
+        "target": {
+          "node": "coral-multiplier-output",
+          "port": "Produced by"
+        }
+      }
+    }
+  }
+}

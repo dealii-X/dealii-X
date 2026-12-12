@@ -1,0 +1,38 @@
+--- a/include/exadg/structure/spatial_discretization/operators/continuum_mechanics.h
++++ b/include/exadg/structure/spatial_discretization/operators/continuum_mechanics.h
+@@ -220,6 +220,17 @@
+ }
+ #endif
+
++// Keep the approximation available on widths without a native floor intrinsic.
++template<typename Number, std::size_t width>
++inline DEAL_II_ALWAYS_INLINE dealii::VectorizedArray<Number, width>
++floor(dealii::VectorizedArray<Number, width> const &in)
++{
++  dealii::VectorizedArray<Number, width> out;
++  for (std::size_t lane = 0; lane < width; ++lane)
++    out[lane] = std::floor(in[lane]);
++  return out;
++}
++
+ template<typename VectorizedArrayType, typename Number>
+ inline DEAL_II_ALWAYS_INLINE //
+   VectorizedArrayType
+@@ -301,8 +312,6 @@
+   dealii::VectorizedArray<double, 2>
+   type_cast(dealii::VectorizedArray<double, 2> const & in)
+ {
+-  std::cout << "This has not been tested. (5)\n";
+-
+   dealii::VectorizedArray<double, 2> out;
+
+   double double_values[2];
+@@ -321,8 +330,6 @@
+   dealii::VectorizedArray<float, 4>
+   type_cast(dealii::VectorizedArray<float, 4> const & in)
+ {
+-  std::cout << "This has not been tested. (6)\n";
+-
+   dealii::VectorizedArray<float, 4> out;
+
+   float float_values[4];

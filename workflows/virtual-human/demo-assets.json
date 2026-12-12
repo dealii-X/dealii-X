@@ -1,0 +1,19 @@
+{
+  "filename": "z-anatomy-platform-demo-v4.tar.gz",
+  "sha256": "d7557fbb41a8769f4e300e08f2da5cd587f6c7c214964654f6f17df657ac81b0",
+  "bytes": 41442417,
+  "profiles": [
+    "tiny",
+    "small",
+    "medium",
+    "large",
+    "exascale"
+  ],
+  "organs": [
+    "brain",
+    "cardiosystemic",
+    "liver",
+    "pulmonary"
+  ],
+  "file_count": 369
+}

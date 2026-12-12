@@ -1,0 +1,123 @@
+{
+  "services": {
+    "coral-ssh-slurm": {
+      "healthcheck": {
+        "interval": "5s",
+        "retries": 12,
+        "test": [
+          "CMD-SHELL",
+          "test -s /root/.ssh/authorized_keys && scontrol ping | grep -q UP"
+        ],
+        "timeout": "5s"
+      },
+      "hostname": "slurm",
+      "image": "ghcr.io/dealii-x/dealii-x:platform-pr277-8d982c0-compatible@sha256:cfffa2ac45201bfe56ddf04850c56f3bbfa7dc316560ce6584c4056ae8fb4ee8",
+      "ports": [
+        "127.0.0.1:${CORAL_SSH_PORT:-2222}:22"
+      ],
+      "volumes": [
+        {
+          "bind": {
+            "create_host_path": true
+          },
+          "source": "./.dealiix-tutorial/shared-data",
+          "target": "/app/shared-data",
+          "type": "bind"
+        },
+        {
+          "bind": {
+            "create_host_path": true
+          },
+          "source": "./.dealiix-tutorial/ssh",
+          "target": "/tutorial-ssh",
+          "type": "bind"
+        }
+      ]
+    },
+    "coral-visualizer": {
+      "image": "ghcr.io/dealii-x/dealii-x/coral-visualizer:platform-pr277-8d982c0-compatible@sha256:bd65531f53657c0e918f27ed7977f7f65b4c185ae38d245d40f727fd7316dc76",
+      "ports": [
+        "127.0.0.1:${VISUALIZER_PORT:-8008}:8080"
+      ],
+      "volumes": [
+        {
+          "bind": {
+            "create_host_path": true
+          },
+          "source": "./.dealiix-tutorial/shared-data",
+          "target": "/deploy/data",
+          "type": "bind"
+        }
+      ]
+    },
+    "dealiix-platform": {
+      "depends_on": {
+        "coral-ssh-slurm": {
+          "condition": "service_healthy",
+          "required": true
+        },
+        "coral-visualizer": {
+          "condition": "service_started",
+          "required": true
+        },
+        "prepare-examples": {
+          "condition": "service_completed_successfully",
+          "required": true
+        }
+      },
+      "image": "ghcr.io/dealii-x/dealii-x/dealiix-platform:platform-pr277-8d982c0-compatible@sha256:a84e37554a02b3901beeecb791b6359d8f8a355b988c037956c095e7c4293637",
+      "ports": [
+        "127.0.0.1:${PLATFORM_PORT:-6080}:6080"
+      ],
+      "volumes": [
+        {
+          "bind": {
+            "create_host_path": true
+          },
+          "read_only": true,
+          "source": "./.dealiix-tutorial/ssh",
+          "target": "/run/tutorial-ssh",
+          "type": "bind"
+        },
+        {
+          "bind": {
+            "create_host_path": true
+          },
+          "source": "./.dealiix-tutorial/platform-userdata",
+          "target": "/var/lib/dealiix-platform",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "tutorial-examples",
+          "target": "/opt/dealiix/immersx/coral/examples",
+          "type": "volume",
+          "volume": {}
+        }
+      ]
+    },
+    "prepare-examples": {
+      "command": [
+        "find /examples -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +\ncp -a /opt/immersx/share/immersx/coral/examples/. /examples/\n"
+      ],
+      "entrypoint": [
+        "/bin/sh",
+        "-eu",
+        "-c"
+      ],
+      "image": "ghcr.io/dealii-x/dealii-x/immersx:platform-pr277-8d982c0-compatible@sha256:9b6faf0353042b4dabe3dd01bee5fb2f4800e844c5e5eefa1dd47937b291e2e3",
+      "user": "root",
+      "volumes": [
+        {
+          "source": "tutorial-examples",
+          "target": "/examples",
+          "type": "volume",
+          "volume": {}
+        }
+      ]
+    }
+  },
+  "volumes": {
+    "tutorial-examples": null
+  }
+}
