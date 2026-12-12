@@ -120,6 +120,13 @@ The worker and visualizer share read-only native fields. The workflow
 publishes small PVD indices and receipts after validating the parent
 circulation checksum and tissue endpoints. See the [node inventory](NODES.md).
 
+The paper replay uses the corrected pulmonary scalar assignment when the
+selected case has a verified `platform-replay` under
+`analysis/lungs-corrected-scalar-map/<case>/`. The output receipts record
+which clone map supplies the atlas fields. The ExaDG result is paired with
+those fields after the audited lobe 5 driver agrees at the native and solver
+times to floating-point precision.
+
 ## Whole-brain CORAL run
 
 The default `archived` choice exposes the existing result. Choose `run with CORAL` in **Whole-brain execution** to prepare the same regional ImmersX deck and execute the coupled MetricFlowX elastodynamics application body through a native CORAL graph. The graph constructs `ImmersX::BrainMetricFlowXElastodynamics` from the generated PRM and calls its `run` operation. CORAL initializes MPI once. The result is a separate execution record of the same model with the selected inputs.
