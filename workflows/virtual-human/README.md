@@ -87,7 +87,10 @@ The Platform workflow uses the same detailed Z-Anatomy systemic fit, signed MOX 
 ## Launch
 
 For the Docker desktop, use `start-remote.sh` on the machine running Docker
-Engine and Compose. The launcher prepares the graph and SSH keys in a
+Engine and Compose. The Docker desktop builds the Platform revision pinned by
+the repository. The native Electron launcher uses the local Platform checkout
+and initializes it from that pin on a fresh checkout.
+The Docker launcher prepares the graph and SSH keys in a
 bootstrap container. In demo mode it enables the separate 4C and ExaDG
 containers. Load their runtime images or set the image variables above to
 accessible tags. The launcher can reuse a loaded
