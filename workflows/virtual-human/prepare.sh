@@ -14,6 +14,9 @@ fi
 workflow_mode=${VH_WORKFLOW_MODE:-demo}
 case "$workflow_mode" in
   demo)
+    if [[ -n ${VH_BRAIN_RUNTIME_IMAGE:-} ]]; then
+      brain_context=(--brain-image "$VH_BRAIN_RUNTIME_IMAGE")
+    fi
     if [[ -n ${VH_DEMO_ASSETS:-} ]]; then
       demo_assets=$VH_DEMO_ASSETS
     else

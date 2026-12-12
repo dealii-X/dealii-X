@@ -127,13 +127,15 @@ def run_adapter(stage, output, request, assets, ports=None):
                                               'produced_files': files})
 
 
-def mounts(assets, output, brain_source=None):
+def mounts(assets, output, brain_source=None, brain_image=None):
     if not all((assets / stage).is_dir() for stage in REQUIRED):
         raise FileNotFoundError(f'Expected the four extracted demo datasets in {assets}')
     services = {'coral-ssh-slurm': {'volumes': [{'type': 'bind', 'source': str(assets),
                                                'target': str(ASSETS), 'read_only': True,
                                                'bind': {'create_host_path': False}}]}}
-    if brain_source is not None:
+    if brain_image is not None:
+        services['coral-ssh-slurm']['image'] = brain_image
+    elif brain_source is not None:
         source = brain_source.resolve(strict=True)
         for name in ('app.cc', 'metric_flow_x_kinsol.h', 'steady_checkpoint.h'):
             member(source, name)
@@ -153,7 +155,9 @@ def main():
     choice.add_argument('parameters', type=Path)
     mount = cmds.add_parser('mounts')
     mount.add_argument('output', type=Path)
-    mount.add_argument('--brain-source', type=Path)
+    brain = mount.add_mutually_exclusive_group()
+    brain.add_argument('--brain-source', type=Path)
+    brain.add_argument('--brain-image')
     for key in REQUIRED:
         stage = cmds.add_parser(key)
         stage.add_argument('output', type=Path)
@@ -162,7 +166,7 @@ def main():
             stage.add_argument('ports', type=Path)
     args = parser.parse_args()
     if args.action == 'mounts':
-        mounts(args.assets.resolve(strict=True), args.output, args.brain_source)
+        mounts(args.assets.resolve(strict=True), args.output, args.brain_source, args.brain_image)
     elif args.action == 'request':
         save(args.output / 'demo-request.json', configuration(args.parameters))
     else:

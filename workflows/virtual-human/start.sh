@@ -28,7 +28,9 @@ if [[ -n ${VH_BOOTSTRAP_IMAGE:-} ]]; then
   else
     input_variables=(VH_DEMO_ASSETS)
   fi
-  input_variables+=(VH_BRAIN_APP_DIR)
+  if [[ ${VH_WORKFLOW_MODE:-demo} == paper || -z ${VH_BRAIN_RUNTIME_IMAGE:-} ]]; then
+    input_variables+=(VH_BRAIN_APP_DIR)
+  fi
   for variable in "${input_variables[@]}"; do
     if [[ -n ${!variable:-} ]]; then
       source_dir=$(cd "${!variable}" && pwd -P)
@@ -40,7 +42,8 @@ if [[ -n ${VH_BOOTSTRAP_IMAGE:-} ]]; then
   done
   # ssh-keygen needs a passwd entry, and the generated files belong to the caller.
   docker run --rm \
-    -e VH_WORKFLOW_MODE -e VH_NETWORK_FILE -e VH_DEMO_ASSETS -e VH_PAPER_ROOT -e VH_BRAIN_APP_DIR \
+    -e VH_WORKFLOW_MODE -e VH_NETWORK_FILE -e VH_DEMO_ASSETS -e VH_PAPER_ROOT \
+    -e VH_BRAIN_APP_DIR -e VH_BRAIN_RUNTIME_IMAGE \
     "${bootstrap_mounts[@]}" "$VH_BOOTSTRAP_IMAGE" bash -ec '
       if ! getent passwd "$1" >/dev/null; then
         printf "vh-bootstrap:x:%s:%s:Virtual Human:/tmp:/bin/bash\n" "$1" "$2" >> /etc/passwd
@@ -52,6 +55,23 @@ else
 fi
 if [[ ${1:-} == --prepare-only ]]; then
   exit 0
+fi
+
+if [[ ${VH_WORKFLOW_MODE:-demo} == demo && -n ${VH_BRAIN_RUNTIME_IMAGE:-} ]]; then
+  if ! docker image inspect -- "$VH_BRAIN_RUNTIME_IMAGE" >/dev/null 2>&1; then
+    docker pull -- "$VH_BRAIN_RUNTIME_IMAGE"
+  fi
+  if ! docker run --rm --network none --entrypoint /bin/bash "$VH_BRAIN_RUNTIME_IMAGE" -ec '
+    coral=/usr/local/bin/coral-release
+    plugin=/opt/virtual-human-brain/lib/libvirtual_human_brain_coral.so
+    test -x "$coral"
+    test -r "$plugin"
+    "$coral" -p "$plugin" register --registry-path /tmp/brain-coral-registry.json
+    python3 -c "import json; d=json.load(open(\"/tmp/brain-coral-registry.json\")); assert \"ImmersX::BrainMetricFlowXElastodynamics::run\" in d"
+  '; then
+    printf 'Image %s could not register the coupled CORAL brain operation.\n' "$VH_BRAIN_RUNTIME_IMAGE" >&2
+    exit 1
+  fi
 fi
 
 services=("$service" coral-ssh-slurm coral-visualizer)
