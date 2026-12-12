@@ -6,7 +6,8 @@ ARG PLATFORM_UI_REV=04c3f78f5a4be2eb70619830962d0a1eff5065b8
 
 FROM ${EXECUTION_IMAGE} AS execution
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends python3 \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-meshio python3-numpy python3-yaml \
     && rm -rf /var/lib/apt/lists/*
 COPY --chmod=755 register-host-key.sh /usr/local/bin/register-host-key
 COPY --chmod=755 execution.sh /usr/local/bin/vh-execution
