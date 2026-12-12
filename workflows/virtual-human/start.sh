@@ -52,6 +52,9 @@ if [[ ${1:-} == --prepare-only ]]; then
 fi
 
 services=("$service" coral-ssh-slurm coral-visualizer)
+if [[ ${VH_PULMONARY_DOCKER:-0} == 1 ]]; then
+  services+=(pulmonary-fourc pulmonary-exadg)
+fi
 if [[ $service == dealiix-platform ]]; then
   services+=(prepare-examples)
 fi
