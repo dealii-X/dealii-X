@@ -36,9 +36,13 @@ async function main() {
   // Reuse host names from the active profile without touching the user's graph.
   fs.copyFileSync(configuration, path.join(trial, 'backend.config.json'))
   execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname, 'make_network.py'), trial], {
-    env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', VH_NETWORK_FILE: 'virtual-human.network.json' },
   })
   const reference = JSON.parse(fs.readFileSync(path.join(trial, 'virtual-human.network.json')))
+  for (const name of ['Start time (s)', 'End time (s)']) {
+    assert.ok(Object.values(reference.workflow.nodes).some(node => node.name === name && node.type === 'double'),
+      `Missing time control on the demo canvas: ${name}`)
+  }
   const app = await _electron.launch({
     cwd: desktop,
     args: [desktop, '--no-sandbox', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'],
