@@ -102,7 +102,8 @@ The backend, worker and visualizer run in Docker.
 
 Choose **Import / Export → Import Graph** and open the graph printed by the
 launcher. Default ports are 6081 for the Docker desktop, 8009 for the
-visualizer and 2223 for SSH.
+visualizer and 2223 for SSH. To prepare a fresh graph alongside an edited
+workflow, set `VH_NETWORK_FILE` to a new `.network.json` filename.
 
 For the paper replay, point `VH_PAPER_ROOT` at the verified scientific
 archive. The default is `~/dealii-X/virtual-human/detailed-campaign`.
