@@ -115,14 +115,6 @@ class Network:
         ))
         return key
 
-    def number(self, name, x, y, value):
-        key = str(len(self.nodes))
-        self.nodes[key] = dict(kind="registered", type="double", name=name,
-                               position={"x": 350 * x, "y": 120 * y}, value=value)
-        self.locations[key] = ()
-        self.registry.setdefault("double", signature([], [("self", "double", {})]))
-        return key
-
     def bind_selection(self, key, target, field):
         selection = self.nodes[key]
         node = self.nodes[target]
@@ -260,8 +252,12 @@ def host(address, directory):
 
 
 def write_generated_workflow(output, graph):
-    destination = output / "virtual-human.network.json"
-    stamp = output / ".generated-network-sha256"
+    filename = os.environ.get("VH_NETWORK_FILE", "virtual-human.network.json")
+    if not filename or Path(filename).name != filename or not filename.endswith(".network.json"):
+        raise ValueError("VH_NETWORK_FILE must be a .network.json filename")
+    destination = output / filename
+    stamp = output / (".generated-network-sha256" if filename == "virtual-human.network.json"
+                      else f".{filename}.sha256")
     generated = (json.dumps(graph, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     if destination.exists():
         existing = destination.read_bytes()
@@ -345,22 +341,17 @@ def executable_demo(output, native_assets=None):
         return network.python(label, 0, 0, action, *arguments, organ=organ,
                               phase="simulation", script="demo_runtime.py")
 
-    condition = network.selection("MOX pressure profile", -3, -2, None, None, CASE_IDS, CASE_IDS[0])
-    size = network.selection("Simulation size", -3, 0, None, None, SIZES, "tiny")
+    condition = network.selection("MOX pressure profile", -3, 0, None, None, CASE_IDS, CASE_IDS[0])
+    size = network.selection("Simulation size", -3, 2, None, None, SIZES, "tiny")
     window = stage("Simulation window in seconds", "request", "{parameters_file}", organ="heart")
     network.bind_selection(condition, window, "condition")
     network.bind_selection(size, window, "size")
     request = network.nodes[window]
-    for key, label, y, value in (("start_s", "Start time (s)", 2, "0.10"),
-                                  ("end_s", "End time (s)", 4, "0.105")):
-        control = network.number(label, -3, y, value)
-        path = ["parameters", key]
-        request["configuration"]["parameters"][key] = value
+    request["configuration"]["parameters"].update(start_s="0.10", end_s="0.105")
+    for key in ("start_s", "end_s"):
         request["configuration_exposures"]["exposures"].append({
-            "path": path, "type": "double", "input": True, "output": False,
+            "path": ["parameters", key], "type": "double", "input": True, "output": False,
         })
-        handle = quote(json.dumps(path, separators=(",", ":")), safe="")
-        network.edge(control, "self", window, f"parameter-input-{handle}")
 
     settings = input_file("demo-request.json")
     ports = input_file("downstream.csv")

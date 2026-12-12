@@ -42,6 +42,16 @@ collection started and ended at the selected MOX times.
 The same worker completed `small`, `medium`, `large` and `exascale`
 over 0.100–0.101 s under normal pressure. The `exascale` brain dataset
 uses a conforming, pre-refined 217,232-tetrahedron mesh.
+
+The pinned v4 datasets carry ten Z-Anatomy material IDs and the physical
+coefficients on each tetrahedron. CORAL/ImmersX uses the same regional
+Kelvin–Voigt material table for every tier and both MOX pressure profiles.
+The shear modulus and viscosity use the archived male MRE134 50 Hz fit.
+The cerebellum and brainstem share their reference coefficients, the ventricular
+CSF retains its reference values, and the corpus callosum has its own material.
+The grid also stores density (1,000 kg/m³) and first Lamé parameter (1 MPa).
+See the [material table](brain-materials.json) and the [MRE study](https://doi.org/10.1002/hbm.25192).
+
 The desktop editor also ran the complete normotensive **tiny** workflow with
 the canvas controls set to 0.101–0.104 s. The heart recording and all nine
 native VTK collections matched the edited window.

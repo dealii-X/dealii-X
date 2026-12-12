@@ -28,9 +28,8 @@ RUN --mount=type=bind,from=brain-native-source,target=/native-immersx,ro \
     && python3 -c 'import json; d=json.load(open("/tmp/brain-coral-registry.json")); assert "ImmersX::BrainMetricFlowXElastodynamics::run" in d' \
     && rm -rf /build/brain-coral /tmp/brain-coral-registry.json
 
-FROM ${PLATFORM_IMAGE} AS platform
+FROM ${PLATFORM_IMAGE} AS backend
 ARG PLATFORM_REV
-ARG PLATFORM_UI_REV
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl openssh-client python3-venv \
@@ -44,6 +43,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && /opt/workflow-service/venv/bin/pip install --no-cache-dir -r /opt/workflow-service/tools/orchestrator/requirements.txt
 ENV PATH="/opt/workflow-service/venv/bin:${PATH}"
 
+FROM backend AS platform
+ARG PLATFORM_UI_REV
 # The base provides Electron/noVNC. Build the editor that supports the saved
 # workflow's instance file ports and shared output groups.
 RUN curl -fsSL --retry 3 "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/${PLATFORM_UI_REV}" -o /tmp/platform-ui.tar.gz \

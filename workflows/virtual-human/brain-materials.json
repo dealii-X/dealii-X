@@ -1,0 +1,20 @@
+{
+  "profile": "z-anatomy-regional-brain-mre134-50hz",
+  "reference": "Hiscox et al. (2020), male MRE134 cohort at 50 Hz, converted to Kelvin–Voigt coefficients in the archived intact regional model",
+  "reference_doi": "10.1002/hbm.25192",
+  "reference_deck_sha256": "0a8c2a62bcd54a8e655793945a41626904ce9197e8059c6c5e2639ef943247ac",
+  "density_kg_m3": 1000,
+  "first_lame_pa": 1000000,
+  "regions": [
+    {"id": 1, "region": "Cortical mantle", "tag": "GM", "shear_pa": 2133, "viscosity_pa_s": 5.51},
+    {"id": 2, "region": "Telencephalic white matter", "tag": "WM", "shear_pa": 2621, "viscosity_pa_s": 7.24},
+    {"id": 3, "region": "Cerebellum", "tag": "WMOriginal", "shear_pa": 2700, "viscosity_pa_s": 9.55},
+    {"id": 4, "region": "Brainstem", "tag": "WMOriginal", "shear_pa": 2700, "viscosity_pa_s": 9.55},
+    {"id": 5, "region": "Thalamus", "tag": "Thal", "shear_pa": 3133, "viscosity_pa_s": 7.98},
+    {"id": 6, "region": "Hippocampus", "tag": "Hippo", "shear_pa": 2514, "viscosity_pa_s": 5.60},
+    {"id": 7, "region": "Basal ganglia", "tag": "BG", "shear_pa": 3356.33, "viscosity_pa_s": 8.56667},
+    {"id": 8, "region": "Other deep gray matter", "tag": "DGM", "shear_pa": 2955, "viscosity_pa_s": 5.91},
+    {"id": 9, "region": "Corpus callosum", "tag": "CorpusCallosum", "shear_pa": 2673, "viscosity_pa_s": 7.08},
+    {"id": 10, "region": "Ventricular cerebrospinal fluid", "tag": "CSF", "shear_pa": 1000, "viscosity_pa_s": 0.1}
+  ]
+}
