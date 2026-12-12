@@ -4,8 +4,8 @@
 
 Select the MOX condition and the simulation size on the canvas. The five
 sizes are **tiny**, **small**, **medium**, **large** and **exascale**.
-Edit `start_s` and `end_s` in **Simulation window in seconds**. The
-default is a five-millisecond normotensive **tiny** run. The window is
+Set **Start time (s)** and **End time (s)** in the numeric controls on the
+canvas. The default is a five-millisecond normotensive **tiny** run. The window is
 on the absolute MOX clock. Each organ prepares its own initial condition
 and records whether its native output clock begins at zero. Starting a
 late demo window initializes a new short solve at that window.
@@ -42,6 +42,9 @@ collection started and ended at the selected MOX times.
 The same worker completed `small`, `medium`, `large` and `exascale`
 over 0.100–0.101 s under normal pressure. The `exascale` brain dataset
 uses a conforming, pre-refined 217,232-tetrahedron mesh.
+The desktop editor also ran the complete normotensive **tiny** workflow with
+the canvas controls set to 0.101–0.104 s. The heart recording and all nine
+native VTK collections matched the edited window.
 
 The paper replay remains available with `VH_WORKFLOW_MODE=paper` and
 `VH_PAPER_ROOT` for the scientific archives. The following sections describe
