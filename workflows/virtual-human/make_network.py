@@ -320,7 +320,8 @@ def paper_replay(output):
     for row, name in enumerate(("exa-brain.pvd", "brain-results.json")):
         file(name, brain, [], 2, row)
     for row, name in enumerate(("brain-solid.pvd", "brain-flow.pvd", "brain-pressure-jump.pvd",
-                                "brain-immersx-results.json"), 2):
+                                "brain-immersx-results.json", "brain-material-mesh.vtk",
+                                "brain-materials.json"), 2):
         file(name, whole_brain, [], 2, row)
     file("lung-results.json", lungs, [alveoli], 2, 0, label="Bilateral 4C deformation provenance")
     for row, name in enumerate(("lungs-tissue.pvd", "lungs-networks.pvd", "root-series.csv", "lobe-volume.csv"), 1):

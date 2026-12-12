@@ -2,6 +2,7 @@
 """Verify and expose the native Z-Anatomy paper campaign in Platform."""
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -71,7 +72,8 @@ def within(parent, value):
     return target
 
 
-def publish_series(source, destination, bounds, *, expected_end=None, expected_count=None, hashes=None):
+def publish_series(source, destination, bounds, *, expected_end=None, expected_count=None, hashes=None,
+                   expected_times=None, native_index=None):
     """Make a portable PVD index without copying the native grids."""
     bounds = bounds.resolve(strict=True)
 
@@ -88,12 +90,22 @@ def publish_series(source, destination, bounds, *, expected_end=None, expected_c
         raise ValueError(f"{source}: native times are out of order")
     if expected_count is not None and len(times) != expected_count:
         raise ValueError(f"{source}: expected {expected_count} frames, found {len(times)}")
+    if expected_times is not None and times != expected_times:
+        raise ValueError(f"{source}: output times differ from the audited native clock")
     if expected_end is not None and not math.isclose(times[-1], expected_end, abs_tol=1e-8):
         raise ValueError(f"{source}: expected complete series through {expected_end} s, found {times[-1]} s")
 
+    native_members = None
+    if native_index is not None:
+        original = ET.parse(native_index).findall("./Collection/DataSet")
+        native_members = [within(bounds, native_index.parent / row.attrib["file"]) for row in original]
+        if len(datasets) != len(native_members):
+            raise ValueError(f"{source}: replay and native indices differ in frame count")
     verified = set()
-    for frame in datasets:
+    for i, frame in enumerate(datasets):
         native_grid = within(bounds, source.parent / frame.attrib["file"])
+        if native_members is not None and native_grid != native_members[i]:
+            raise ValueError(f"{source}: replay frame {i} does not match the native index")
         if native_grid not in verified:
             checked_member(native_grid)
             if native_grid.suffix in {".pvtu", ".pvtp", ".pvts", ".pvtr", ".pvti"}:
@@ -171,24 +183,32 @@ def regional_mre(root, selection):
     check_file(source / "provenance.json", verified["provenance.json"])
     completion = data(check_file(source / "completion.json", verified["completion.json"]))
     profile = digest(check_file(root / "brain-materials.json"))
-    audit = archive / "analysis/brain-immersx" / case / "verification.json"
+    audit_receipt = archive / "receipts/analysis/brain-immersx" / f"{case}.json"
+    audit_checksum = data(check_file(audit_receipt))["sha256"]["verification.json"]
+    audit = data(check_file(archive / "analysis/brain-immersx" / case / "verification.json", audit_checksum))
     if (completion["case"] != case or completion["frontend"] != "CORAL" or completion["returncode"] != 0
             or any(item["material_profile_sha256"] != profile for item in (record, completion, provenance))
             or any(item["systemic_native_pvd_sha256"] != selection["systemic_native_pvd_sha256"]
-                   for item in (record, completion))
+                   for item in (record, completion, audit))
             or record["case"] != case
-            or record["native_window_s"] != [0.0, provenance["native_end_s"]]):
+            or record["native_window_s"] != [0.0, provenance["native_end_s"]]
+            or record["exact_native_indices"] != audit["exact_native_indices"]
+            or record["audit_sha256"] != audit_checksum):
         raise ValueError(f"{source}: the MRE replay does not match the selected material profile and forcing")
     check_file(source / "brain-materials.json", profile)
     check_file(source / "parameters.prm", provenance["solver_deck_sha256"])
-    check_file(audit, record["audit_sha256"])
-    return archive, replay, record, verified
+    meshes = [name for name, checksum in verified.items()
+              if Path(name).suffix == ".vtk" and checksum == provenance["regional_geometry_sha256"]]
+    if len(meshes) != 1:
+        raise ValueError(f"{source}: expected one verified MRE reference mesh")
+    mesh = check_file(within(source, source / meshes[0]), provenance["regional_geometry_sha256"])
+    return archive, replay, record, verified, mesh
 
 
 def organ(root, key, selection, output):
     regional = regional_mre(root, selection) if key == "brain-immersx" else None
     if regional:
-        root, replay, replay_receipt, _ = regional
+        root, replay, replay_receipt, hashes, material_mesh = regional
     source, provenance = organ_source(root, key, selection)
     case = selection["case"]
     completion_file = check_file(source / "completion.json")
@@ -228,13 +248,36 @@ def organ(root, key, selection, output):
             raise ValueError(f"{source}: invalid completed case endpoint")
     index = replay if regional else source
     expected_count = replay_receipt["native_fields"]["native_frames"] if regional else None
-    coverage = {
-        name: publish_series(index / path, output / name, source, expected_end=expected_end,
-                             expected_count=expected_count)
-        for name, path in paths[key].items()
-    }
+    coverage = {}
+    materials = {}
+    if regional:
+        clocks = []
+        for ledger in ("solid/energies.csv", "flow/mass_conservation.csv"):
+            with check_file(source / ledger, hashes[ledger]).open(newline="") as stream:
+                rows = csv.reader(stream)
+                next(rows)
+                clocks.append([float(row[0]) for row in rows if row])
+        if clocks[0] != clocks[1] or len(clocks[0]) != expected_count:
+            raise ValueError(f"{source}: inconsistent regional brain solver clocks")
+        materials = {
+            "reference_mesh": "brain-material-mesh.vtk",
+            "reference_mesh_sha256": digest(material_mesh),
+            "coefficient_table": "brain-materials.json",
+            "coefficient_table_sha256": provenance["material_profile_sha256"],
+            "cell_counts_by_material_id": provenance["material_cell_counts"],
+        }
+    for name, path in paths[key].items():
+        native_index = check_file(source / path, hashes[path]) if regional else None
+        coverage[name] = publish_series(
+            index / path, output / name, source, expected_end=expected_end, expected_count=expected_count,
+            hashes=hashes if regional else None, expected_times=clocks[0] if regional else None, native_index=native_index,
+        )
+    if regional:
+        shutil.copyfile(material_mesh, output / materials["reference_mesh"])
+        shutil.copyfile(source / "brain-materials.json", output / materials["coefficient_table"])
     receipt(output, f"{key}-results.json", {
         "provenance": provenance, "series": coverage, "scientific_audit_sha256": digest(audit_path),
+        **({"regional_materials": materials} if materials else {}),
     })
 
 
@@ -378,7 +421,7 @@ def brain_parameters(root, selection, output):
     archive = root
     native_checksums = {}
     if regional:
-        archive, _, _, native_checksums = regional
+        archive, _, _, native_checksums, regional_mesh = regional
     source, provenance = organ_source(archive, "brain-immersx", selection)
     parameters = check_file(source / "parameters.prm").read_text()
     mount_values = {
@@ -403,6 +446,8 @@ def brain_parameters(root, selection, output):
         else:
             expected = native_checksums[target.name] if regional else None
             inputs[key] = digest(check_file(within(source, target), expected))
+            if regional and key == "Grid generator" and target.resolve() != regional_mesh:
+                raise ValueError(f"{source}: CORAL input selects a different material mesh")
         parameters = re.sub(pattern, lambda match: match[1] + str(target), parameters, flags=re.MULTILINE)
     (output / "brain-coral.prm").write_text(parameters)
     receipt(output, "brain-coral-inputs.json", {
@@ -435,6 +480,8 @@ def prepare_mounts(root, destination, brain_source=None):
             locations.extend(mre / group / case for group in ("brain-immersx", "analysis/brain-immersx", "replay"))
             receipt_path = mre / "receipts/brain-immersx" / f"{case}.json"
             mount(check_file(root / receipt_path).resolve(), receipt_path)
+            audit_receipt = mre / "receipts/analysis/brain-immersx" / f"{case}.json"
+            mount(check_file(root / audit_receipt).resolve(), audit_receipt)
     if (root / "brain-materials.json").is_file():
         mount((root / "brain-materials.json").resolve(), Path("brain-materials.json"))
     for relative in locations:

@@ -129,6 +129,12 @@ times to floating-point precision.
 
 ## Whole-brain CORAL run
 
+The regional paper replay exposes the verified reference mesh as
+`brain-material-mesh.vtk` and the coefficient table as `brain-materials.json`.
+The mesh retains the ten anatomical material IDs and the cellwise shear
+modulus, viscosity, density and first Lamé parameter. The replay verifies the
+native solver clock and checksums for the selected solid and vascular fields.
+
 The default `archived` choice exposes the existing result. Choose `run with CORAL` in **Whole-brain execution** to prepare the same regional ImmersX deck and execute the coupled MetricFlowX elastodynamics application body through a native CORAL graph. The graph constructs `ImmersX::BrainMetricFlowXElastodynamics` from the generated PRM and calls its `run` operation. CORAL initializes MPI once. The result is a separate execution record of the same model with the selected inputs.
 
 Set `VH_BRAIN_APP_DIR` to `$VH_PAPER_ROOT/inputs/brain-coral-source` to request the optional plugin build when starting the stack. The source directory contains the archived coupled application, app headers and source receipts. The execution image must have ABI-compatible ImmersX, MetricFlowX and CORAL SDKs. The build reuses the native app body from the verified `app.cc` and checks registration before installing the worker. On a campus host, build the module with `containers/virtual-human/brain-coral/CMakeLists.txt` against the matching SDK or use the accompanying native reproduction receipt. The launcher accepts `VH_CORAL_EXECUTABLE` and `VH_BRAIN_CORAL_PLUGIN` for a native worker.
