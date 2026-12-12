@@ -6,8 +6,15 @@ artifact="$root/workflows/virtual-human/compose.special.json"
 tag=platform-pr277-8d982c0-compatible
 cd "$root"
 
-VH_EXECUTION_IMAGE=$(jq -er --arg tag "$tag" '.services["coral-ssh-slurm"].image | select(contains(":" + $tag + "@sha256:"))' "$artifact")
-VH_PLATFORM_IMAGE=$(jq -er --arg tag "$tag" '.services["dealiix-platform"].image | select(contains(":" + $tag + "@sha256:"))' "$artifact")
+json_command=(jq)
+if [[ -n ${VH_BOOTSTRAP_IMAGE:-} ]]; then
+  json_command=(docker run --rm -i "$VH_BOOTSTRAP_IMAGE" jq)
+fi
+images=$("${json_command[@]}" -er --arg tag "$tag" '
+  [.services["coral-ssh-slurm"].image, .services["dealiix-platform"].image]
+  | select(all(contains(":" + $tag + "@sha256:")))
+  | @tsv' < "$artifact")
+IFS=$'\t' read -r VH_EXECUTION_IMAGE VH_PLATFORM_IMAGE <<< "$images"
 
 export VH_EXECUTION_IMAGE VH_PLATFORM_IMAGE
 export CORAL_SSH_PORT=${CORAL_SSH_PORT:-2223}

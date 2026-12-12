@@ -4,9 +4,7 @@ set -euo pipefail
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 cd "$workflow/../.."
 
-state="$PWD/.dealiix-tutorial"
 compose="$workflow/compose.sh"
-paper_root=${VH_PAPER_ROOT:-"$HOME/dealii-X/virtual-human/detailed-campaign"}
 service=dealiix-platform
 extra_compose=()
 case ${1:-} in
@@ -19,34 +17,39 @@ case ${1:-} in
   *) printf 'Usage: %s [--prepare-only | --electron-backend]\n' "$0" >&2; exit 2 ;;
 esac
 
-./scripts/tutorial-init.sh
-brain_context=()
-if [[ -n ${VH_BRAIN_APP_DIR:-} ]]; then
-  brain_context=(--brain-source "$VH_BRAIN_APP_DIR")
-fi
-workflow_mode=${VH_WORKFLOW_MODE:-demo}
-case "$workflow_mode" in
-  demo)
-    if [[ -n ${VH_DEMO_ASSETS:-} ]]; then
-      demo_assets=$VH_DEMO_ASSETS
-    else
-      archive=$(jq -er '.filename | sub("\\.tar\\.gz$"; "")' "$workflow/demo-assets.json")
-      demo_assets="$state/assets/$archive"
-      python3 -B "$workflow/fetch-demo-assets.py" "$demo_assets"
+json_command=(jq)
+if [[ -n ${VH_BOOTSTRAP_IMAGE:-} ]]; then
+  json_command=(docker run --rm -i "$VH_BOOTSTRAP_IMAGE" jq)
+  # The generated Compose file uses absolute paths on the Docker host.
+  bootstrap_mounts=(--volume "$PWD:$PWD")
+  if [[ ${VH_WORKFLOW_MODE:-demo} == paper ]]; then
+    export VH_PAPER_ROOT=${VH_PAPER_ROOT:-"$HOME/dealii-X/virtual-human/detailed-campaign"}
+    input_variables=(VH_PAPER_ROOT)
+  else
+    input_variables=(VH_DEMO_ASSETS)
+  fi
+  input_variables+=(VH_BRAIN_APP_DIR)
+  for variable in "${input_variables[@]}"; do
+    if [[ -n ${!variable:-} ]]; then
+      source_dir=$(cd "${!variable}" && pwd -P)
+      export "$variable=$source_dir"
+      if [[ $source_dir != "$PWD" ]]; then
+        bootstrap_mounts+=(--volume "$source_dir:$source_dir:ro")
+      fi
     fi
-    python3 -B "$workflow/demo_runtime.py" --assets "$demo_assets" mounts "$state/paper-mounts.json" \
-      ${brain_context[@]+"${brain_context[@]}"}
-    graph_mode=()
-    ;;
-  paper)
-    python3 -B "$workflow/paper_assets.py" --root "$paper_root" mounts "$state/paper-mounts.json" \
-      ${brain_context[@]+"${brain_context[@]}"}
-    graph_mode=(--paper-replay)
-    ;;
-  *) printf 'VH_WORKFLOW_MODE must be demo or paper\n' >&2; exit 2 ;;
-esac
-"$workflow/workflow-service.sh" --prepare
-python3 -B "$workflow/make_network.py" "$state/shared-data/virtual-human" ${graph_mode[@]+"${graph_mode[@]}"}
+  done
+  # ssh-keygen needs a passwd entry, and the generated files belong to the caller.
+  docker run --rm \
+    -e VH_WORKFLOW_MODE -e VH_NETWORK_FILE -e VH_DEMO_ASSETS -e VH_PAPER_ROOT -e VH_BRAIN_APP_DIR \
+    "${bootstrap_mounts[@]}" "$VH_BOOTSTRAP_IMAGE" bash -ec '
+      if ! getent passwd "$1" >/dev/null; then
+        printf "vh-bootstrap:x:%s:%s:Virtual Human:/tmp:/bin/bash\n" "$1" "$2" >> /etc/passwd
+      fi
+      exec setpriv --reuid "$1" --regid "$2" --clear-groups bash "$3"
+    ' bash "$(id -u)" "$(id -g)" "$workflow/prepare.sh"
+else
+  bash "$workflow/prepare.sh"
+fi
 if [[ ${1:-} == --prepare-only ]]; then
   exit 0
 fi
@@ -60,7 +63,7 @@ if [[ $service == dealiix-platform ]]; then
 fi
 run_compose=("$compose" ${extra_compose[@]+"${extra_compose[@]}"})
 config=$("${run_compose[@]}" config --format json "${services[@]}")
-build_services=$(jq -r '.services | to_entries[] | select(.value.build) |
+build_services=$("${json_command[@]}" -r '.services | to_entries[] | select(.value.build) |
   [.key, .value.image, (.value.platform // "")] | @tsv' <<< "$config")
 missing=()
 while IFS=$'\t' read -r build_service image platform; do
@@ -70,7 +73,12 @@ while IFS=$'\t' read -r build_service image platform; do
   fi
 done <<< "$build_services"
 
-"${run_compose[@]}" pull --ignore-buildable --policy missing "${services[@]}"
+if ! "${run_compose[@]}" pull --ignore-buildable --policy missing "${services[@]}"; then
+  if [[ ${VH_PULMONARY_DOCKER:-0} == 1 ]]; then
+    printf 'For unavailable pulmonary images, use docker load or set VH_FOURC_RUNTIME_IMAGE and VH_EXADG_RUNTIME_IMAGE to accessible tags.\n' >&2
+  fi
+  exit 1
+fi
 if (( ${#missing[@]} )); then
   "${run_compose[@]}" build "${missing[@]}"
 fi
