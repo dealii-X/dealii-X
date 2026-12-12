@@ -151,10 +151,42 @@ def organ_source(root, key, selection):
     return source, provenance
 
 
+def regional_mre(root, selection):
+    case = selection["case"]
+    archive = root / "brain-mre-coral"
+    replay = archive / "replay" / case
+    ready = replay / "source.json"
+    if not ready.is_file():
+        return None
+
+    record = data(check_file(ready))
+    source, provenance = organ_source(archive, "brain-immersx", selection)
+    verified = data(check_file(archive / "receipts/brain-immersx" / f"{case}.json"))["sha256"]
+    check_file(source / "provenance.json", verified["provenance.json"])
+    completion = data(check_file(source / "completion.json", verified["completion.json"]))
+    profile = digest(check_file(root / "brain-materials.json"))
+    audit = archive / "analysis/brain-immersx" / case / "verification.json"
+    if (completion["case"] != case or completion["frontend"] != "CORAL" or completion["returncode"] != 0
+            or any(item["material_profile_sha256"] != profile for item in (record, completion, provenance))
+            or any(item["systemic_native_pvd_sha256"] != selection["systemic_native_pvd_sha256"]
+                   for item in (record, completion))
+            or record["case"] != case
+            or record["native_window_s"] != [0.0, provenance["native_end_s"]]):
+        raise ValueError(f"{source}: the MRE replay does not match the selected material profile and forcing")
+    check_file(source / "brain-materials.json", profile)
+    check_file(source / "parameters.prm", provenance["solver_deck_sha256"])
+    check_file(audit, record["audit_sha256"])
+    return archive, replay, record, verified
+
+
 def organ(root, key, selection, output):
+    regional = regional_mre(root, selection) if key == "brain-immersx" else None
+    if regional:
+        root, replay, replay_receipt, _ = regional
     source, provenance = organ_source(root, key, selection)
     case = selection["case"]
-    completion = data(check_file(source / "completion.json"))
+    completion_file = check_file(source / "completion.json")
+    completion = data(completion_file)
     if (completion.get("case") != case or completion.get("returncode") != 0
             or completion.get("systemic_native_pvd_sha256") != selection["systemic_native_pvd_sha256"]):
         raise ValueError(f"{source}: expected a successful native run of the selected detailed case")
@@ -169,6 +201,13 @@ def organ(root, key, selection, output):
     if (audit.get("returncode", 0) != 0 or audited_systemic != selection["systemic_native_pvd_sha256"]
             or (key != "brain" and audit.get("case") != case)):
         raise ValueError(f"{source}: the independent audit used another case or failed")
+    if key == "liver" and completion.get("trajectory", {}).get("kind") == (
+            "uninterrupted conservative numerical area flux at junctions"):
+        audit_receipt = data(check_file(root / "receipts/analysis/liver" / f"{case}.json"))
+        native_selection = audit_receipt.get("native_selection", {})
+        if (native_selection.get("native_completion_sha256") != digest(completion_file)
+                or native_selection.get("verification_sha256") != digest(audit_path)):
+            raise ValueError(f"{source}: the hepatic audit belongs to a different native run")
     expected_end = END_TIMES[case] if key == "liver" else None
     paths = {
         "liver": {"liver-solid.pvd": "solid/solid.pvd", "liver-flow.pvd": "flow/flow.pvd",
@@ -181,8 +220,11 @@ def organ(root, key, selection, output):
         expected_end = float(provenance["native_end_s"])
         if not math.isfinite(expected_end) or expected_end <= 0:
             raise ValueError(f"{source}: invalid completed case endpoint")
+    index = replay if regional else source
+    expected_count = replay_receipt["native_fields"]["native_frames"] if regional else None
     coverage = {
-        name: publish_series(source / path, output / name, source, expected_end=expected_end)
+        name: publish_series(index / path, output / name, source, expected_end=expected_end,
+                             expected_count=expected_count)
         for name, path in paths[key].items()
     }
     receipt(output, f"{key}-results.json", {
@@ -271,7 +313,12 @@ def alveoli(root, selection, output):
 
 
 def brain_parameters(root, selection, output):
-    source, provenance = organ_source(root, "brain-immersx", selection)
+    regional = regional_mre(root, selection)
+    archive = root
+    native_checksums = {}
+    if regional:
+        archive, _, _, native_checksums = regional
+    source, provenance = organ_source(archive, "brain-immersx", selection)
     parameters = check_file(source / "parameters.prm").read_text()
     mount_values = {
         "Grid generator": "mesh.vtk",
@@ -293,7 +340,8 @@ def brain_parameters(root, selection, output):
             target = root / "inputs" / "brain-immersx" / "network"
             inputs[key] = digest(check_file(target / "manifest", BRAIN_CCO_MANIFEST))
         else:
-            inputs[key] = digest(check_file(within(source, target)))
+            expected = native_checksums[target.name] if regional else None
+            inputs[key] = digest(check_file(within(source, target), expected))
         parameters = re.sub(pattern, lambda match: match[1] + str(target), parameters, flags=re.MULTILINE)
     (output / "brain-coral.prm").write_text(parameters)
     receipt(output, "brain-coral-inputs.json", {
@@ -320,11 +368,22 @@ def prepare_mounts(root, destination, brain_source=None):
                      ("systemic", "liver", "brain", "brain-immersx", "lungs", "pulmonary", "alveoli",
                       "inputs/ports", "analysis/liver", "analysis/brain-immersx", "analysis/alveoli")
                      for case in CASE_IDS)
+    mre = Path("brain-mre-coral")
+    for case in CASE_IDS:
+        if (root / mre / "replay" / case / "source.json").is_file():
+            locations.extend(mre / group / case for group in ("brain-immersx", "analysis/brain-immersx", "replay"))
+            receipt_path = mre / "receipts/brain-immersx" / f"{case}.json"
+            mount(check_file(root / receipt_path).resolve(), receipt_path)
+    if (root / "brain-materials.json").is_file():
+        mount((root / "brain-materials.json").resolve(), Path("brain-materials.json"))
     for relative in locations:
         candidate = root / relative
         if candidate.is_dir():
             mount(candidate.resolve(), relative)
     for case in CASE_IDS:
+        liver_receipt = Path("receipts/analysis/liver") / f"{case}.json"
+        if (root / liver_receipt).is_file():
+            mount((root / liver_receipt).resolve(), liver_receipt)
         protocol = root / "lungs" / case / "full" / "input-receipt.json"
         receipt_target = Path("lung-protocol") / f"{case}.json"
         if protocol.is_file():
