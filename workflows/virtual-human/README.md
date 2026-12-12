@@ -84,9 +84,12 @@ For the Docker desktop, use `start-remote.sh` on the machine running Docker
 Engine and Compose. The launcher prepares the graph and SSH keys in a
 bootstrap container. In demo mode it enables the separate 4C and ExaDG
 containers. Load their runtime images or set the image variables above to
-accessible tags. Set `VH_BRAIN_APP_DIR` to the verified CORAL brain source
-directory to build the execution worker. `--prepare-only` writes the graph
-and mounts without starting the services.
+accessible tags. The launcher can reuse a loaded
+`dealiix/virtual-human-execution:z-anatomy-paper-brain-coral` image. Set
+`VH_BRAIN_RUNTIME_IMAGE` to select another compatible prebuilt image. It
+checks that the image registers the coupled brain operation before starting
+Compose. Set `VH_BRAIN_APP_DIR` to build the worker from verified source.
+`--prepare-only` writes the graph and mounts without starting the services.
 
 ```sh
 ./workflows/virtual-human/start-remote.sh --prepare-only
