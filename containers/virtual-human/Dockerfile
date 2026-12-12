@@ -2,7 +2,7 @@
 ARG EXECUTION_IMAGE=ghcr.io/dealii-x/dealii-x:main
 ARG PLATFORM_IMAGE=ghcr.io/dealii-x/dealii-x/dealiix-platform:platform-pr277-8d982c0-compatible
 ARG PLATFORM_REV=992fb8fc386d959316fe5efb9f4441a475b80b5b
-ARG PLATFORM_UI_REV=04c3f78f5a4be2eb70619830962d0a1eff5065b8
+ARG PLATFORM_UI_REV=380e5545c0989a98697912d7d49f31b04dfc8812
 
 FROM ${EXECUTION_IMAGE} AS execution
 USER root

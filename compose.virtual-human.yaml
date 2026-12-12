@@ -11,7 +11,7 @@ services:
       - ./workflows/virtual-human:/opt/virtual-human:ro
 
   dealiix-platform:
-    image: dealiix/virtual-human-platform:z-anatomy-paper-desktop-04c3f78
+    image: dealiix/virtual-human-platform:z-anatomy-paper-desktop-${VH_PLATFORM_UI_REV:-380e5545c0989a98697912d7d49f31b04dfc8812}
     environment:
       ELECTRON_USERDATA: /var/lib/dealiix-platform/virtual-human
       DEALIIX_BACKEND_COMMAND: '["/opt/virtual-human/workflow-service.sh"]'
@@ -21,6 +21,7 @@ services:
       target: platform
       args:
         PLATFORM_IMAGE: ${VH_PLATFORM_IMAGE:-ghcr.io/dealii-x/dealii-x/dealiix-platform:platform-pr277-8d982c0-compatible}
+        PLATFORM_UI_REV: ${VH_PLATFORM_UI_REV:-380e5545c0989a98697912d7d49f31b04dfc8812}
     volumes:
       - ./workflows/virtual-human:/opt/virtual-human:ro
       - ./.dealiix-tutorial/shared-data:/app/shared-data
