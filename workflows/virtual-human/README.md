@@ -87,9 +87,8 @@ The Platform workflow uses the same detailed Z-Anatomy systemic fit, signed MOX 
 ## Launch
 
 For the Docker desktop, use `start-remote.sh` on the machine running Docker
-Engine and Compose. The Docker desktop builds the Platform revision pinned by
-the repository. The native Electron launcher uses the local Platform checkout
-and initializes it from that pin on a fresh checkout.
+Engine and Compose. Both launchers use the Platform revision pinned by the
+repository by default.
 The Docker launcher prepares the graph and SSH keys in a
 bootstrap container. In demo mode it enables the separate 4C and ExaDG
 containers. Load their runtime images or set the image variables above to
@@ -105,12 +104,14 @@ Compose. Set `VH_BRAIN_APP_DIR` to build the worker from verified source.
 ./workflows/virtual-human/start-remote.sh
 ```
 
-For a native Electron frontend, use the compatible Platform checkout.
-The backend, worker and visualizer run in Docker.
+For native Electron, the launcher updates the Platform submodule and installs
+dependencies for its lockfile. The backend, worker and visualizer run in Docker.
 
 ```sh
-./workflows/virtual-human/start-electron.sh /path/to/compatible/dealiiX-platform
+./workflows/virtual-human/start-electron.sh
 ```
+
+Pass the path to a compatible Platform checkout to launch it with your local edits.
 
 Choose **Import / Export → Import Graph** and open the graph printed by the
 launcher. Default ports are 6081 for the Docker desktop, 8009 for the
