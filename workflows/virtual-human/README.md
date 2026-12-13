@@ -29,7 +29,8 @@ The execution worker needs compatible native MetricFlowX, ImmersX–MetricFlowX,
 CORAL brain, 4C and ExaDG executables. The assets provide solver inputs and
 runners. Their READMEs identify the solver selectors and tested tiers.
 
-Set `VH_PULMONARY_DOCKER=1` to run 4C and ExaDG in separate solver containers.
+The demo launchers run 4C and ExaDG in separate solver containers by default.
+Set `VH_PULMONARY_DOCKER=0` for a worker image that contains both solvers.
 The worker sends fixed MPI commands to these services over the private Docker
 network. They share the stage directories so the deformation passed to ExaDG
 comes from the newly generated 4C fields. Each solver keeps its own MPI and
@@ -92,13 +93,14 @@ Engine and Compose. Both launchers use the Platform revision pinned by the
 repository by default. The Docker bootstrap resolves this revision in both
 ordinary Git checkouts and linked worktrees.
 The Docker launcher prepares the graph and SSH keys in a
-bootstrap container. In demo mode it enables the separate 4C and ExaDG
-containers. Load their runtime images or set the image variables above to
-accessible tags. The launcher can reuse a loaded
-`dealiix/virtual-human-execution:z-anatomy-paper-brain-coral` image. Set
-`VH_BRAIN_RUNTIME_IMAGE` to select another compatible prebuilt image. It
-checks that the image registers the coupled brain operation before starting
-Compose. Set `VH_BRAIN_APP_DIR` to build the worker from verified source.
+bootstrap container. Load the 4C and ExaDG runtime images or set the image
+variables above to accessible tags. Both launchers use the loaded
+`dealiix/virtual-human-execution:z-anatomy-paper-brain-coral` image when
+available. They can build the worker from `$VH_PAPER_ROOT/inputs/brain-coral-source`
+when that directory is available. Set `VH_BRAIN_RUNTIME_IMAGE` to select a
+compatible prebuilt image or `VH_BRAIN_APP_DIR` to select the source directory.
+The launchers verify the coupled brain operation for prebuilt images before
+starting Compose.
 `--prepare-only` writes the graph and mounts without starting the services.
 
 ```sh
