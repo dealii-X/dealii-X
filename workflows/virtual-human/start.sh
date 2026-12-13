@@ -19,6 +19,12 @@ esac
 
 if [[ ${VH_WORKFLOW_MODE:-demo} == demo ]]; then
   export VH_PULMONARY_DOCKER=${VH_PULMONARY_DOCKER:-1}
+  if [[ $VH_PULMONARY_DOCKER == 1 && -z ${VH_FOURC_RUNTIME_IMAGE:-} &&
+        ${VH_FOURC_RUNTIME_PLATFORM:-linux/amd64} == linux/amd64 ]] &&
+     ! docker image inspect dealiix/virtual-human-pulmonary:runtime-d233316 >/dev/null 2>&1 &&
+     docker image inspect dealiix/virtual-human-pulmonary:runtime-85375f4-amd64 >/dev/null 2>&1; then
+    export VH_FOURC_RUNTIME_IMAGE=dealiix/virtual-human-pulmonary:runtime-85375f4-amd64
+  fi
   if [[ -z ${VH_BRAIN_RUNTIME_IMAGE:-} && -z ${VH_BRAIN_APP_DIR:-} ]]; then
     brain_image=dealiix/virtual-human-execution:z-anatomy-paper-brain-coral
     brain_source=${VH_PAPER_ROOT:-"$workflow/../../../virtual-human/detailed-campaign"}/inputs/brain-coral-source
