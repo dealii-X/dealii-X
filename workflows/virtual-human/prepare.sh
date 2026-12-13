@@ -6,6 +6,14 @@ cd "$workflow/../.."
 state="$PWD/.dealiix-tutorial"
 paper_root=${VH_PAPER_ROOT:-"$HOME/dealii-X/virtual-human/detailed-campaign"}
 
+install_release_archive() {
+  local catalog=$1 archive destination
+  archive=$(jq -er '.filename | sub("\\.tar\\.gz$"; "")' "$workflow/$catalog.json") || return
+  destination="$state/assets/$archive"
+  python3 -B "$workflow/fetch-demo-assets.py" "$destination" --catalog "$catalog" || return
+  printf '%s\n' "$destination"
+}
+
 ./scripts/tutorial-init.sh
 brain_context=()
 if [[ -n ${VH_BRAIN_APP_DIR:-} ]]; then
@@ -16,14 +24,15 @@ case "$workflow_mode" in
   demo)
     if [[ -n ${VH_BRAIN_RUNTIME_IMAGE:-} ]]; then
       brain_context=(--brain-image "$VH_BRAIN_RUNTIME_IMAGE")
+    elif [[ -z ${VH_BRAIN_APP_DIR:-} ]]; then
+      brain_source=$(install_release_archive brain-driver)
+      brain_context=(--brain-source "$brain_source")
     fi
     if [[ -n ${VH_DEMO_ASSETS:-} ]]; then
       demo_assets=$VH_DEMO_ASSETS
       python3 -B "$workflow/fetch-demo-assets.py" "$demo_assets" --verify-only
     else
-      archive=$(jq -er '.filename | sub("\\.tar\\.gz$"; "")' "$workflow/demo-assets.json")
-      demo_assets="$state/assets/$archive"
-      python3 -B "$workflow/fetch-demo-assets.py" "$demo_assets"
+      demo_assets=$(install_release_archive demo-assets)
     fi
     python3 -B "$workflow/demo_runtime.py" --assets "$demo_assets" mounts "$state/paper-mounts.json" \
       ${brain_context[@]+"${brain_context[@]}"}
