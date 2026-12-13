@@ -8,13 +8,18 @@ compose="$workflow/compose.sh"
 service=dealiix-platform
 extra_compose=()
 case ${1:-} in
-  "") ;;
-  --prepare-only) ;;
+  "") exec "$workflow/start-electron.sh" ;;
+  --help)
+    printf 'Usage: %s [--prepare-only]\n' "$0"
+    printf 'Starts native Electron with Docker services. Use start-remote.sh for the Docker desktop.\n'
+    exit 0
+    ;;
+  --prepare-only|--docker-desktop) ;;
   --electron-backend)
     service=electron-backend
     extra_compose=(-f "$workflow/compose.electron.yaml")
     ;;
-  *) printf 'Usage: %s [--prepare-only | --electron-backend]\n' "$0" >&2; exit 2 ;;
+  *) printf 'Usage: %s [--prepare-only]\n' "$0" >&2; exit 2 ;;
 esac
 
 if [[ ${VH_WORKFLOW_MODE:-demo} == demo ]]; then
