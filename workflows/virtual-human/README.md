@@ -123,7 +123,8 @@ For the paper replay, point `VH_PAPER_ROOT` at the verified scientific
 archive. The default is `~/dealii-X/virtual-human/detailed-campaign`.
 The worker and visualizer share read-only native fields. The workflow
 publishes small PVD indices and receipts after validating the parent
-circulation checksum and tissue endpoints. See the [node inventory](NODES.md).
+circulation checksum and tissue endpoints. The liver indices use the exact
+clock from the verified tissue and vascular diagnostics. [Node inventory](NODES.md)
 
 The paper replay uses the corrected pulmonary scalar assignment when the
 selected case has a verified `platform-replay` under

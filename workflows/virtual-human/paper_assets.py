@@ -73,7 +73,7 @@ def within(parent, value):
 
 
 def publish_series(source, destination, bounds, *, expected_end=None, expected_count=None, hashes=None,
-                   expected_times=None, native_index=None):
+                   expected_times=None, native_index=None, native_clock=None):
     """Make a portable PVD index without copying the native grids."""
     bounds = bounds.resolve(strict=True)
 
@@ -83,9 +83,14 @@ def publish_series(source, destination, bounds, *, expected_end=None, expected_c
 
     collection = ET.parse(check_file(source))
     datasets = collection.findall("./Collection/DataSet")
-    times = [float(item.get("timestep")) for item in datasets]
-    if not times or not all(math.isfinite(time) for time in times):
+    stored_times = [float(item.get("timestep")) for item in datasets]
+    if not stored_times or not all(math.isfinite(time) for time in stored_times):
         raise ValueError(f"{source}: empty or invalid time series")
+    times = stored_times if native_clock is None else native_clock
+    if native_clock is not None and (len(stored_times) != len(times) or any(
+            shown != float(format(exact, '.6g')) and not math.isclose(shown, exact, abs_tol=5e-6, rel_tol=0)
+            for shown, exact in zip(stored_times, times, strict=True))):
+        raise ValueError(f"{source}: timestamps differ from the rounded native clock")
     if any(b < a for a, b in zip(times, times[1:])):
         raise ValueError(f"{source}: native times are out of order")
     if expected_count is not None and len(times) != expected_count:
@@ -116,8 +121,13 @@ def publish_series(source, destination, bounds, *, expected_end=None, expected_c
                     checked_member(within(bounds, native_grid.parent / piece.attrib["Source"]))
             verified.add(native_grid)
         frame.set("file", str(native_grid))
+        if native_clock is not None:
+            frame.set("timestep", format(times[i], '.17g'))
     collection.write(destination, encoding="utf-8", xml_declaration=True)
-    return {"frames": len(times), "first_s": times[0], "last_s": times[-1], "source_sha256": digest(source)}
+    coverage = {"frames": len(times), "first_s": times[0], "last_s": times[-1], "source_sha256": digest(source)}
+    if native_clock is not None:
+        coverage["rounded_duplicate_count"] = len(stored_times) - len(set(stored_times))
+    return coverage
 
 
 def mox(root, case, output):
@@ -205,6 +215,22 @@ def regional_mre(root, selection):
     return archive, replay, record, verified, mesh
 
 
+def hepatic_clock(source, hashes):
+    clocks = []
+    for name in ("solid/energies.csv", "flow/mass_conservation.csv"):
+        with check_file(source / name, hashes[name]).open(newline="") as ledger:
+            rows = csv.reader(ledger)
+            next(rows)
+            clock = [float(row[0]) for row in rows if row]
+        if (not clock or clock[0] != 0 or not all(math.isfinite(t) for t in clock)
+                or any(right <= left for left, right in zip(clock, clock[1:]))):
+            raise ValueError(f"{source / name}: invalid hepatic solver clock")
+        clocks.append(clock)
+    if clocks[0] != clocks[1]:
+        raise ValueError(f"{source}: the tissue and vascular solver clocks differ")
+    return clocks[0]
+
+
 def organ(root, key, selection, output):
     regional = regional_mre(root, selection) if key == "brain-immersx" else None
     if regional:
@@ -227,13 +253,20 @@ def organ(root, key, selection, output):
     if (audit.get("returncode", 0) != 0 or audited_systemic != selection["systemic_native_pvd_sha256"]
             or (key != "brain" and audit.get("case") != case)):
         raise ValueError(f"{source}: the independent audit used another case or failed")
-    if key == "liver" and completion.get("trajectory", {}).get("kind") == (
-            "uninterrupted conservative numerical area flux at junctions"):
+    liver_times = None
+    if key == "liver":
+        native_receipt = data(check_file(root / "receipts/liver" / f"{case}.json"))
+        liver_hashes = native_receipt["sha256"]
         audit_receipt = data(check_file(root / "receipts/analysis/liver" / f"{case}.json"))
-        native_selection = audit_receipt.get("native_selection", {})
-        if (native_selection.get("native_completion_sha256") != digest(completion_file)
-                or native_selection.get("verification_sha256") != digest(audit_path)):
-            raise ValueError(f"{source}: the hepatic audit belongs to a different native run")
+        check_file(completion_file, liver_hashes["completion.json"])
+        check_file(source / "provenance.json", liver_hashes["provenance.json"])
+        check_file(audit_path, audit_receipt["sha256"]["verification.json"])
+        if completion.get("trajectory", {}).get("kind") == "uninterrupted conservative numerical area flux at junctions":
+            native_selection = audit_receipt.get("native_selection", {})
+            if (native_selection.get("native_completion_sha256") != liver_hashes["completion.json"]
+                    or native_selection.get("verification_sha256") != audit_receipt["sha256"]["verification.json"]):
+                raise ValueError(f"{source}: the hepatic audit belongs to a different native run")
+        liver_times = hepatic_clock(source, liver_hashes)
     expected_end = END_TIMES[case] if key == "liver" else None
     paths = {
         "liver": {"liver-solid.pvd": "solid/solid.pvd", "liver-flow.pvd": "flow/flow.pvd",
@@ -247,7 +280,8 @@ def organ(root, key, selection, output):
         if not math.isfinite(expected_end) or expected_end <= 0:
             raise ValueError(f"{source}: invalid completed case endpoint")
     index = replay if regional else source
-    expected_count = replay_receipt["native_fields"]["native_frames"] if regional else None
+    expected_count = replay_receipt["native_fields"]["native_frames"] if regional else (
+        len(liver_times) if liver_times is not None else None)
     coverage = {}
     materials = {}
     if regional:
@@ -268,10 +302,17 @@ def organ(root, key, selection, output):
         }
     for name, path in paths[key].items():
         native_index = check_file(source / path, hashes[path]) if regional else None
+        if liver_times is not None:
+            check_file(source / path, liver_hashes[path])
         coverage[name] = publish_series(
             index / path, output / name, source, expected_end=expected_end, expected_count=expected_count,
             hashes=hashes if regional else None, expected_times=clocks[0] if regional else None, native_index=native_index,
+            native_clock=liver_times,
         )
+        if liver_times is not None and any(
+                coverage[name][field] != audit["exact_native_indices"][path][field]
+                for field in ("frames", "last_s", "rounded_duplicate_count")):
+            raise ValueError(f"{source / path}: the replay clock differs from the independent hepatic audit")
     if regional:
         shutil.copyfile(material_mesh, output / materials["reference_mesh"])
         shutil.copyfile(source / "brain-materials.json", output / materials["coefficient_table"])
@@ -492,9 +533,10 @@ def prepare_mounts(root, destination, brain_source=None):
         corrected = corrected_lung_path(case)
         if (root / corrected / "verification.json").is_file():
             mount((root / corrected).resolve(), corrected)
-        liver_receipt = Path("receipts/analysis/liver") / f"{case}.json"
-        if (root / liver_receipt).is_file():
-            mount((root / liver_receipt).resolve(), liver_receipt)
+        for ledger in ("receipts/liver", "receipts/analysis/liver"):
+            liver_receipt = Path(ledger) / f"{case}.json"
+            if (root / liver_receipt).is_file():
+                mount((root / liver_receipt).resolve(), liver_receipt)
         protocol = root / "lungs" / case / "full" / "input-receipt.json"
         receipt_target = Path("lung-protocol") / f"{case}.json"
         if protocol.is_file():
