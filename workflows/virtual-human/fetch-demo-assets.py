@@ -2,24 +2,13 @@
 """Install or verify a pinned Virtual Human archive from the deal.II-X assets release."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import shutil
-import subprocess
 import tarfile
 import tempfile
 
-
-RELEASE = 'https://github.com/dealii-X/dealii-X/releases/download/assets/'
-
-
-def digest(path):
-    value = hashlib.sha256()
-    with path.open('rb') as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b''):
-            value.update(block)
-    return value.hexdigest()
+from release_assets import digest, download_archive, verify_archive
 
 
 def verify_extracted(destination, catalog):
@@ -49,13 +38,9 @@ def install(destination, catalog, archive=None):
         staging = Path(temp)
         if archive is None:
             archive = staging / catalog['filename']
-            subprocess.run(
-                ['curl', '--fail', '--location', '--silent', '--show-error', '--retry', '3',
-                 '--connect-timeout', '20', '--output', str(archive), RELEASE + catalog['filename']],
-                check=True,
-            )
-        if archive.stat().st_size != catalog['bytes'] or digest(archive) != catalog['sha256']:
-            raise ValueError(f'The demo archive disagrees with the pinned asset catalog: {archive}')
+            download_archive(archive, catalog['filename'], catalog['bytes'], catalog['sha256'])
+        else:
+            verify_archive(archive, catalog['bytes'], catalog['sha256'])
         expanded = staging / 'assets'
         expanded.mkdir()
         with tarfile.open(archive, 'r:gz') as package:
