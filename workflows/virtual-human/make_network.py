@@ -342,7 +342,8 @@ def paper_replay(output):
 
 
 def executable_demo(output, native_assets=None):
-    labels = {"heart": "Heart · MOX forcing", "brain": "Brain · CORAL / ImmersX"}
+    labels = {"heart": "Heart · MOX forcing", "circulation": "Systemic · Z-Anatomy",
+              "brain": "Brain · CORAL / ImmersX"}
     files = "LocalFile" if native_assets is not None else "RemoteFile"
     network = Network(tuple((key, labels.get(key, label), x, y) for key, label, x, y in ORGANS), files)
 
