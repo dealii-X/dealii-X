@@ -185,7 +185,7 @@ def regional_mre(root, selection):
     replay = archive / "replay" / case
     ready = replay / "source.json"
     if not ready.is_file():
-        return None
+        raise ValueError(f"{replay}: the verified regional brain replay with MRE materials is required")
 
     record = data(check_file(ready))
     source, provenance = organ_source(archive, "brain-immersx", selection)
@@ -232,9 +232,9 @@ def hepatic_clock(source, hashes):
 
 
 def organ(root, key, selection, output):
-    regional = regional_mre(root, selection) if key == "brain-immersx" else None
+    regional = key == "brain-immersx"
     if regional:
-        root, replay, replay_receipt, hashes, material_mesh = regional
+        root, replay, replay_receipt, hashes, material_mesh = regional_mre(root, selection)
     source, provenance = organ_source(root, key, selection)
     case = selection["case"]
     completion_file = check_file(source / "completion.json")
@@ -329,7 +329,7 @@ def corrected_lung_path(case):
 def corrected_lung_replay(root, case):
     folder = root / corrected_lung_path(case)
     if not (folder / "verification.json").is_file():
-        return None
+        raise ValueError(f"{folder}: the verified 4C replay with corrected gas diffusivities is required")
     verified = data(check_file(folder / "verification.json"))
     if (verified["case"] != case or verified["geometry_sha256"] != FOURC_GEOMETRY
             or verified["scalar_clone_map"] != {"3": 6, "4": 9}
@@ -341,6 +341,7 @@ def corrected_lung_replay(root, case):
 def lungs(root, selection, output):
     case = selection["case"]
     source = root / "lungs" / case
+    replay, verified = corrected_lung_replay(root, case)
     pulmonary = data(check_file(root / "pulmonary" / case / "pulmonary-check.json"))
     subset = root / "mox-pulmonary-subset"
     subset_receipt = data(check_file(subset / "provenance.json"))
@@ -355,43 +356,33 @@ def lungs(root, selection, output):
             pulmonary["heart_sha256"] != original["subset_sha256"] or
             protocol["geometry_sha256"] != FOURC_GEOMETRY):
         raise ValueError(f"{source}: expected the bilateral Z-Anatomy lung and selected MOX waveform")
-    replay = source / ("full" if case == "normal_pressure" else "aligned")
-    hashes = None
-    expected_count = None
-    provenance = {"scalar_clone_map": {"3": 9, "4": 6}}
-    corrected = corrected_lung_replay(root, case)
-    if corrected:
-        replay, verified = corrected
-        if verified["pulmonary_csv_sha256"] != digest(pressure):
-            raise ValueError(f"{replay}: corrected replay uses different pulmonary forcing")
-        source = replay
-        hashes = verified["files"]
-        roots = data(check_file(replay / "root-check.json", hashes["root-check.json"]))
-        if (roots["passed"] is not True or roots["native_frames_checked"] != verified["native_output_frames"]
-                or not math.isclose(roots["end_s"], END_TIMES[case], rel_tol=0, abs_tol=1e-8)):
-            raise ValueError(f"{replay}: corrected replay has an inconsistent root-pressure audit")
-        expected_count = roots["atlas_frames"]
-        provenance = {
-            "scalar_clone_map": verified["scalar_clone_map"],
-            "corrected_replay_verification_sha256": digest(replay / "verification.json"),
-            "source_corrected_manifest_sha256": verified["source_corrected_manifest_sha256"],
-        }
+    if verified["pulmonary_csv_sha256"] != digest(pressure):
+        raise ValueError(f"{replay}: corrected replay uses different pulmonary forcing")
+    hashes = verified["files"]
+    roots = data(check_file(replay / "root-check.json", hashes["root-check.json"]))
+    if (roots["passed"] is not True or roots["native_frames_checked"] != verified["native_output_frames"]
+            or not math.isclose(roots["end_s"], END_TIMES[case], rel_tol=0, abs_tol=1e-8)):
+        raise ValueError(f"{replay}: corrected replay has an inconsistent root-pressure audit")
     results = {}
     for name in ("tissue", "networks"):
         series = f"atlas-fields/{name}.pvd"
-        index = check_file(replay / series, hashes[series] if hashes is not None else None)
-        results[name] = publish_series(index, output / f"lungs-{name}.pvd", source,
-                                       expected_end=END_TIMES[case], expected_count=expected_count, hashes=hashes)
+        index = check_file(replay / series, hashes[series])
+        results[name] = publish_series(index, output / f"lungs-{name}.pvd", replay,
+                                       expected_end=END_TIMES[case], expected_count=roots["atlas_frames"], hashes=hashes)
     for name in ("root-series.csv", "lobe-volume.csv"):
-        shutil.copyfile(check_file(replay / name, hashes[name] if hashes is not None else None), output / name)
+        shutil.copyfile(check_file(replay / name, hashes[name]), output / name)
     receipt(output, "lung-results.json", {
         **selection, "model": "4C bilateral Z-Anatomy", "geometry_sha256": FOURC_GEOMETRY,
-        "pulmonary_csv_sha256": digest(pressure), "series": results, **provenance,
+        "pulmonary_csv_sha256": digest(pressure), "series": results,
+        "scalar_clone_map": verified["scalar_clone_map"],
+        "corrected_replay_verification_sha256": digest(replay / "verification.json"),
+        "source_corrected_manifest_sha256": verified["source_corrected_manifest_sha256"],
     })
 
 
 def alveoli(root, selection, output):
     case = selection["case"]
+    folder, verified = corrected_lung_replay(root, case)
     source = root / "alveoli" / case
     complete = data(check_file(source / "completion.json"))
     end = END_TIMES[case]
@@ -414,23 +405,18 @@ def alveoli(root, selection, output):
         raise ValueError(f"{source}: expected a successful audit of the selected periodic cell")
     macro = check_file(source / "output" / "cell_macroscopic_quantities.txt",
                        audit["macroscopic_output_sha256"])
-    provenance = {}
-    corrected = corrected_lung_replay(root, case)
-    if corrected:
-        folder, verified = corrected
-        path = check_file(folder / "deformation-audit.json", verified["files"]["deformation-audit.json"])
-        comparison = data(path)
-        roundoff = 64 * math.ulp(1.0)
-        if (comparison["case"] != case
-                or comparison["source_archive_verification_sha256"] != verified["source_archive_verification_sha256"]
-                or comparison["reference_exadg_input_sha256"] != complete["solver_input_sha256"]
-                or comparison["exadg_macroscopic_output"]["sha256"] != audit["macroscopic_output_sha256"]
-                or comparison["tetrahedron_index_zero_based"] != complete["element_index_zero_based"]
-                or comparison["lobe"] != complete["lobe"]
-                or not all(0 <= comparison[key] <= roundoff for key in
-                           ("peak_abs_delta_F", "peak_abs_delta_F_on_exadg_step_grid"))):
-            raise ValueError(f"{folder}: corrected 4C driver requires a matching ExaDG run")
-        provenance["corrected_deformation_audit_sha256"] = digest(path)
+    driver_audit = check_file(folder / "deformation-audit.json", verified["files"]["deformation-audit.json"])
+    comparison = data(driver_audit)
+    roundoff = 64 * math.ulp(1.0)
+    if (comparison["case"] != case
+            or comparison["source_archive_verification_sha256"] != verified["source_archive_verification_sha256"]
+            or comparison["reference_exadg_input_sha256"] != complete["solver_input_sha256"]
+            or comparison["exadg_macroscopic_output"]["sha256"] != audit["macroscopic_output_sha256"]
+            or comparison["tetrahedron_index_zero_based"] != complete["element_index_zero_based"]
+            or comparison["lobe"] != complete["lobe"]
+            or not all(0 <= comparison[key] <= roundoff for key in
+                       ("peak_abs_delta_F", "peak_abs_delta_F_on_exadg_step_grid"))):
+        raise ValueError(f"{folder}: corrected 4C driver requires a matching ExaDG run")
     shutil.copyfile(macro, output / "alveolar-quantities.txt")
     shutil.copyfile(check_file(source / "deformation.csv"), output / "alveolar-deformation.csv")
 
@@ -453,16 +439,13 @@ def alveoli(root, selection, output):
     if steps + 1 != audit["native_field_frames"]:
         raise ValueError(f"{source}: field count differs from the independent audit")
     receipt(output, "alveolar-results.json", {
-        **complete, "published_frames": steps + 1, "scientific_audit_sha256": digest(audit_path), **provenance,
+        **complete, "published_frames": steps + 1, "scientific_audit_sha256": digest(audit_path),
+        "corrected_deformation_audit_sha256": digest(driver_audit),
     })
 
 
 def brain_parameters(root, selection, output):
-    regional = regional_mre(root, selection)
-    archive = root
-    native_checksums = {}
-    if regional:
-        archive, _, _, native_checksums, regional_mesh = regional
+    archive, _, _, native_checksums, regional_mesh = regional_mre(root, selection)
     source, provenance = organ_source(archive, "brain-immersx", selection)
     parameters = check_file(source / "parameters.prm").read_text()
     mount_values = {
@@ -485,9 +468,8 @@ def brain_parameters(root, selection, output):
             target = root / "inputs" / "brain-immersx" / "network"
             inputs[key] = digest(check_file(target / "manifest", BRAIN_CCO_MANIFEST))
         else:
-            expected = native_checksums[target.name] if regional else None
-            inputs[key] = digest(check_file(within(source, target), expected))
-            if regional and key == "Grid generator" and target.resolve() != regional_mesh:
+            inputs[key] = digest(check_file(within(source, target), native_checksums[target.name]))
+            if key == "Grid generator" and target.resolve() != regional_mesh:
                 raise ValueError(f"{source}: CORAL input selects a different material mesh")
         parameters = re.sub(pattern, lambda match: match[1] + str(target), parameters, flags=re.MULTILINE)
     (output / "brain-coral.prm").write_text(parameters)

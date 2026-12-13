@@ -126,16 +126,16 @@ publishes small PVD indices and receipts after validating the parent
 circulation checksum and tissue endpoints. The liver indices use the exact
 clock from the verified tissue and vascular diagnostics. [Node inventory](NODES.md)
 
-The paper replay uses the corrected pulmonary scalar assignment when the
-selected case has a verified `platform-replay` under
+Each paper lung replay requires the verified `platform-replay` under
 `analysis/lungs-corrected-scalar-map/<case>/`. The output receipts record
-which clone map supplies the atlas fields. The ExaDG result is paired with
-those fields after the audited lobe 5 driver agrees at the native and solver
-times to floating-point precision.
+the corrected scalar assignment for the atlas fields. The archived ExaDG
+result requires an audit showing that the corrected lobe 5 driver agrees
+at the native and solver times to floating-point precision.
 
 ## Whole-brain CORAL run
 
-The regional paper replay exposes the verified reference mesh as
+The regional brain replay and CORAL input preparation require the verified
+MRE archive for the selected profile. The replay exposes the reference mesh as
 `brain-material-mesh.vtk` and the coefficient table as `brain-materials.json`.
 The mesh retains the ten anatomical material IDs and the cellwise shear
 modulus, viscosity, density and first Lamé parameter. The replay verifies the
