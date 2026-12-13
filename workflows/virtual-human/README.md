@@ -39,6 +39,27 @@ system libraries. Configure the images through `VH_FOURC_RUNTIME_IMAGE` and
 and `VH_EXADG_RUNTIME_PLATFORM`. The two images must contain OpenSSH and the
 pinned solver at `/usr/local/bin/4C` or `/opt/exadg/bin/alveolar_hex` respectively.
 
+The [4C runtime archive for Linux amd64](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-fourc-85375f4-linux-amd64.tar.gz)
+contains the solver at revision `85375f4` and its MPI and OpenSSH runtime.
+Its SHA-256 is `31479364874fd4f5383e0cca986568675792dbadbfad11246a6615791b13c45e`.
+Once loaded, the launchers can use this image when the earlier amd64 runtime
+is absent. Set `VH_FOURC_RUNTIME_IMAGE=dealiix/virtual-human-pulmonary:runtime-85375f4-amd64`
+to select it explicitly.
+
+```sh
+docker load -i virtual-human-fourc-85375f4-linux-amd64.tar.gz
+```
+
+The archive uses the [pinned 4C source](https://github.com/4C-multiphysics/4C/tree/85375f44a6016ed39516ba1d3c9f501e6ae02888).
+The source build and the OpenSSH layer can be reproduced from the two
+Dockerfiles in `containers/4c`.
+
+```sh
+docker build --platform linux/amd64 -t dealiix/vh-fourc-base:85375f4 containers/4c
+docker build --platform linux/amd64 -f containers/4c/Dockerfile.pulmonary-runtime \
+  -t dealiix/virtual-human-pulmonary:runtime-85375f4-amd64 containers/4c
+```
+
 For an existing installation on a compute host, pass
 `--native-assets /path/to/demo-assets` to `make_network.py`. This produces
 an execution profile with an empty SSH address and uses the native binaries
