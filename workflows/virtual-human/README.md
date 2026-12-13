@@ -157,14 +157,15 @@ registration of the coupled CORAL operation before starting the services.
 ./workflows/virtual-human/start-remote.sh
 ```
 
-For native Electron, the launcher updates the Platform submodule and installs
-dependencies for its lockfile. The backend, worker and visualizer run in Docker.
+Use `start.sh` for native Electron. The launcher updates the Platform submodule
+and installs the dependencies in its lockfile. The backend, worker and
+visualizer run in Docker.
 
 ```sh
-./workflows/virtual-human/start-electron.sh
+./workflows/virtual-human/start.sh
 ```
 
-Pass the path to a compatible Platform checkout to launch it with your local edits.
+Run `start-electron.sh /path/to/dealiiX-platform` to use a compatible Platform checkout with local edits.
 
 Choose **Import / Export → Import Graph** and open the graph printed by the
 launcher. Default ports are 6081 for the Docker desktop, 8009 for the

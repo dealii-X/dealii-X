@@ -20,4 +20,7 @@ export VH_BOOTSTRAP_IMAGE=dealiix/virtual-human-bootstrap:1
 if ! docker image inspect "$VH_BOOTSTRAP_IMAGE" >/dev/null 2>&1; then
   docker build --tag "$VH_BOOTSTRAP_IMAGE" - < "$workflow/bootstrap.Dockerfile"
 fi
+if [[ $# == 0 ]]; then
+  set -- --docker-desktop
+fi
 exec "$workflow/start.sh" "$@"
