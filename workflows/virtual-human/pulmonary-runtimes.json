@@ -1,0 +1,18 @@
+{
+  "fourc": {
+    "platform": "linux/amd64",
+    "legacy_image": "dealiix/virtual-human-pulmonary:runtime-d233316",
+    "image": "dealiix/virtual-human-pulmonary:runtime-85375f4-amd64",
+    "filename": "virtual-human-fourc-85375f4-linux-amd64.tar.gz",
+    "bytes": 517442197,
+    "sha256": "31479364874fd4f5383e0cca986568675792dbadbfad11246a6615791b13c45e"
+  },
+  "exadg": {
+    "platform": "linux/amd64",
+    "legacy_image": "dealiix/virtual-human-alveolar:dcbfa96",
+    "image": "dealiix/virtual-human-alveolar:runtime-dcbfa96-amd64",
+    "filename": "virtual-human-exadg-dcbfa96-linux-amd64.tar.gz",
+    "bytes": 999149510,
+    "sha256": "b7629e16bd92bb46f271c29c4975dab3ce5e58ce809caed5081a6dcb1ea82749"
+  }
+}

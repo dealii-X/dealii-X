@@ -19,18 +19,6 @@ esac
 
 if [[ ${VH_WORKFLOW_MODE:-demo} == demo ]]; then
   export VH_PULMONARY_DOCKER=${VH_PULMONARY_DOCKER:-1}
-  if [[ $VH_PULMONARY_DOCKER == 1 && -z ${VH_FOURC_RUNTIME_IMAGE:-} &&
-        ${VH_FOURC_RUNTIME_PLATFORM:-linux/amd64} == linux/amd64 ]] &&
-     ! docker image inspect dealiix/virtual-human-pulmonary:runtime-d233316 >/dev/null 2>&1 &&
-     docker image inspect dealiix/virtual-human-pulmonary:runtime-85375f4-amd64 >/dev/null 2>&1; then
-    export VH_FOURC_RUNTIME_IMAGE=dealiix/virtual-human-pulmonary:runtime-85375f4-amd64
-  fi
-  if [[ $VH_PULMONARY_DOCKER == 1 && -z ${VH_EXADG_RUNTIME_IMAGE:-} &&
-        ${VH_EXADG_RUNTIME_PLATFORM:-linux/amd64} == linux/amd64 ]] &&
-     ! docker image inspect dealiix/virtual-human-alveolar:dcbfa96 >/dev/null 2>&1 &&
-     docker image inspect dealiix/virtual-human-alveolar:runtime-dcbfa96-amd64 >/dev/null 2>&1; then
-    export VH_EXADG_RUNTIME_IMAGE=dealiix/virtual-human-alveolar:runtime-dcbfa96-amd64
-  fi
   if [[ -z ${VH_BRAIN_RUNTIME_IMAGE:-} && -z ${VH_BRAIN_APP_DIR:-} ]]; then
     brain_image=dealiix/virtual-human-execution:z-anatomy-paper-brain-coral
     if docker image inspect "$brain_image" >/dev/null 2>&1; then
@@ -93,6 +81,53 @@ if [[ ${VH_WORKFLOW_MODE:-demo} == demo && -n ${VH_BRAIN_RUNTIME_IMAGE:-} ]]; th
   '; then
     printf 'Image %s could not register the coupled CORAL brain operation.\n' "$VH_BRAIN_RUNTIME_IMAGE" >&2
     exit 1
+  fi
+fi
+
+select_pulmonary_runtime() {
+  local solver=$1 requested_platform=$2 entry platform legacy image filename bytes sha256 cached
+  entry=$("${json_command[@]}" -er --arg solver "$solver" '
+    .[$solver] | [.platform, .legacy_image, .image, .filename, .bytes, .sha256] | @tsv
+  ' < "$workflow/pulmonary-runtimes.json") || return
+  IFS=$'\t' read -r platform legacy image filename bytes sha256 <<< "$entry"
+
+  if [[ $requested_platform != "$platform" ]]; then
+    printf '%s\n' "$legacy"
+    return
+  fi
+  for cached in "$legacy" "$image"; do
+    if [[ $(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$cached" 2>/dev/null) == "$platform" ]]; then
+      printf '%s\n' "$cached"
+      return
+    fi
+  done
+
+  (
+    archive_dir=$(mktemp -d "$PWD/.dealiix-tutorial/.runtime-XXXXXX") || exit
+    trap 'rm -rf -- "$archive_dir"' EXIT
+    downloader=(python3)
+    if [[ -n ${VH_BOOTSTRAP_IMAGE:-} ]]; then
+      downloader=(docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:$PWD" "$VH_BOOTSTRAP_IMAGE" python3)
+    fi
+    printf 'Installing %s from the Virtual Human assets release.\n' "$image" >&2
+    "${downloader[@]}" -B "$workflow/release_assets.py" "$archive_dir/$filename" "$filename" "$bytes" "$sha256" || exit
+    docker load --input "$archive_dir/$filename" >&2 || exit
+    if [[ $(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image" 2>/dev/null) != "$platform" ]]; then
+      printf 'The imported image %s did not provide %s.\n' "$image" "$platform" >&2
+      exit 1
+    fi
+  ) || return
+  printf '%s\n' "$image"
+}
+
+if [[ ${VH_WORKFLOW_MODE:-demo} == demo && $VH_PULMONARY_DOCKER == 1 ]]; then
+  if [[ -z ${VH_FOURC_RUNTIME_IMAGE:-} ]]; then
+    VH_FOURC_RUNTIME_IMAGE=$(select_pulmonary_runtime fourc "${VH_FOURC_RUNTIME_PLATFORM:-linux/amd64}")
+    export VH_FOURC_RUNTIME_IMAGE
+  fi
+  if [[ -z ${VH_EXADG_RUNTIME_IMAGE:-} ]]; then
+    VH_EXADG_RUNTIME_IMAGE=$(select_pulmonary_runtime exadg "${VH_EXADG_RUNTIME_PLATFORM:-linux/amd64}")
+    export VH_EXADG_RUNTIME_IMAGE
   fi
 fi
 

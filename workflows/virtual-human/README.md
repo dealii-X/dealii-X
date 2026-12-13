@@ -39,11 +39,16 @@ system libraries. Configure the images through `VH_FOURC_RUNTIME_IMAGE` and
 and `VH_EXADG_RUNTIME_PLATFORM`. The two images must contain OpenSSH and the
 pinned solver at `/usr/local/bin/4C` or `/opt/exadg/bin/alveolar_hex` respectively.
 
+For the default Linux amd64 solver services, both launchers reuse compatible
+local images or download the pinned release archives on the first launch.
+They verify each archive's size and SHA-256 before importing it into Docker.
+The two archives total about 1.52 GB. Later launches reuse the imported images.
+
 The [4C runtime archive for Linux amd64](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-fourc-85375f4-linux-amd64.tar.gz)
 contains the solver at revision `85375f4` and its MPI and OpenSSH runtime.
 Its SHA-256 is `31479364874fd4f5383e0cca986568675792dbadbfad11246a6615791b13c45e`.
-Once loaded, the launchers can use this image when the earlier amd64 runtime
-is absent. Set `VH_FOURC_RUNTIME_IMAGE=dealiix/virtual-human-pulmonary:runtime-85375f4-amd64`
+For offline installation, load a previously downloaded copy. Set
+`VH_FOURC_RUNTIME_IMAGE=dealiix/virtual-human-pulmonary:runtime-85375f4-amd64`
 to select it explicitly.
 
 ```sh
@@ -63,8 +68,8 @@ docker build --platform linux/amd64 -f containers/4c/Dockerfile.pulmonary-runtim
 The [ExaDG runtime archive for Linux amd64](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-exadg-dcbfa96-linux-amd64.tar.gz)
 contains the alveolar solver at revision `dcbfa96` and its MPI and OpenSSH
 runtime. Its SHA-256 is `b7629e16bd92bb46f271c29c4975dab3ce5e58ce809caed5081a6dcb1ea82749`.
-Once loaded, the launchers can use this image when the SDK image is absent.
-Set `VH_EXADG_RUNTIME_IMAGE=dealiix/virtual-human-alveolar:runtime-dcbfa96-amd64`
+For offline installation, load a previously downloaded copy. Set
+`VH_EXADG_RUNTIME_IMAGE=dealiix/virtual-human-alveolar:runtime-dcbfa96-amd64`
 to select it explicitly.
 
 ```sh
@@ -132,9 +137,8 @@ For the Docker desktop, use `start-remote.sh` on the machine running Docker
 Engine and Compose. Both launchers use the Platform revision pinned by the
 repository by default. The Docker bootstrap resolves this revision in both
 ordinary Git checkouts and linked worktrees.
-The Docker launcher prepares the graph and SSH keys in a
-bootstrap container. Load the 4C and ExaDG runtime images or set the image
-variables above to accessible tags. Both launchers reuse the loaded
+The Docker launcher prepares the graph and SSH keys and downloads the
+solver archives in its bootstrap container. Both launchers reuse the loaded
 `dealiix/virtual-human-execution:z-anatomy-paper-brain-coral` image when
 available. On a fresh checkout, they download and verify the
 [pinned CORAL/ImmersX driver](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-brain-coral-driver-v1.tar.gz)
@@ -146,7 +150,7 @@ Z-Anatomy dataset.
 Set `VH_BRAIN_RUNTIME_IMAGE` to select a compatible prebuilt image or
 `VH_BRAIN_APP_DIR` to select a local source directory. The launcher checks
 registration of the coupled CORAL operation before starting the services.
-`--prepare-only` writes the graph and mounts without starting the services.
+`--prepare-only` writes the graph and mounts. The pulmonary images are installed when the services are started.
 
 ```sh
 ./workflows/virtual-human/start-remote.sh --prepare-only
