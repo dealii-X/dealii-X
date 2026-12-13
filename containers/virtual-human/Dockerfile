@@ -46,17 +46,12 @@ ENV PATH="/opt/workflow-service/venv/bin:${PATH}"
 
 FROM backend AS platform
 ARG PLATFORM_UI_REV
-# The base provides Electron/noVNC. Build the editor that supports the saved
-# workflow's instance file ports and shared output groups.
+# The base provides Electron/noVNC. Build the complete pinned application,
+# including its build-time tools.
 RUN curl -fsSL --retry 3 "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/${PLATFORM_UI_REV}" -o /tmp/platform-ui.tar.gz \
-    && platform_ui_root="dealiiX-platform-${PLATFORM_UI_REV}" \
+    && rm -rf /opt/dealiix-platform \
+    && mkdir -p /opt/dealiix-platform \
     && tar -xzf /tmp/platform-ui.tar.gz -C /opt/dealiix-platform --strip-components=1 \
-        "$platform_ui_root/package.json" "$platform_ui_root/package-lock.json" "$platform_ui_root/index.html" \
-        "$platform_ui_root/electron" "$platform_ui_root/src" "$platform_ui_root/protocol" \
-        "$platform_ui_root/schemas" "$platform_ui_root/public" "$platform_ui_root/docker" \
-        "$platform_ui_root/tsconfig.json" "$platform_ui_root/tsconfig.electron.json" \
-        "$platform_ui_root/tsconfig.electron.preload.json" "$platform_ui_root/vite.config.js" \
-        "$platform_ui_root/svelte.config.js" \
     && rm /tmp/platform-ui.tar.gz \
     && cd /opt/dealiix-platform \
     && npm ci --no-audit --no-fund \
