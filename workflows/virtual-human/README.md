@@ -40,6 +40,16 @@ override, the launcher installs the pinned archive from the
 into a versioned directory under `.dealiix-tutorial/assets`. Both launchers
 check the manifest and each file against the pinned release before preparing
 the graph.
+
+The systemic, hepatic, cerebral and pulmonary geometries adapt
+[Z-Anatomy at revision `69a462699601`](https://github.com/Z-Anatomy/Models-of-human-anatomy/commit/69a462699601928c00ae2d7a619c65f6a2290571).
+The atlas credits Gauthier Kervyn and Marcin Zielinski and carries a
+CC BY-SA 4.0 notice. The notice at that revision credits BodyParts3D
+(Database Center for Life Science, CC BY-SA 2.1 Japan) as the upstream
+model and lists additional component credits. The release includes the full
+notice in `cardiosystemic/Z-Anatomy-License.txt`.
+[Pinned atlas notice](https://raw.githubusercontent.com/Z-Anatomy/Models-of-human-anatomy/69a462699601928c00ae2d7a619c65f6a2290571/License.txt).
+
 The execution worker needs compatible native MetricFlowX, ImmersX–MetricFlowX,
 CORAL brain, 4C and ExaDG executables. The assets provide solver inputs and
 runners. Their READMEs identify the solver selectors and tested tiers.
