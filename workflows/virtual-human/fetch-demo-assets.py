@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Install or verify the pinned demo datasets from the deal.II-X assets release."""
+"""Install or verify a pinned Virtual Human archive from the deal.II-X assets release."""
 
 import argparse
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import shutil
+import subprocess
 import tarfile
 import tempfile
-import urllib.request
 
 
-CATALOG = Path(__file__).with_name('demo-assets.json')
 RELEASE = 'https://github.com/dealii-X/dealii-X/releases/download/assets/'
 
 
@@ -37,8 +36,7 @@ def verify_extracted(destination, catalog):
     return set(manifest)
 
 
-def install(destination, archive=None):
-    catalog = json.loads(CATALOG.read_text())
+def install(destination, catalog, archive=None):
     destination = destination.resolve()
     marker = destination / '.demo-asset-receipt.json'
     if destination.exists():
@@ -51,8 +49,11 @@ def install(destination, archive=None):
         staging = Path(temp)
         if archive is None:
             archive = staging / catalog['filename']
-            with urllib.request.urlopen(RELEASE + catalog['filename'], timeout=60) as source, archive.open('wb') as stream:
-                shutil.copyfileobj(source, stream)
+            subprocess.run(
+                ['curl', '--fail', '--location', '--silent', '--show-error', '--retry', '3',
+                 '--connect-timeout', '20', '--output', str(archive), RELEASE + catalog['filename']],
+                check=True,
+            )
         if archive.stat().st_size != catalog['bytes'] or digest(archive) != catalog['sha256']:
             raise ValueError(f'The demo archive disagrees with the pinned asset catalog: {archive}')
         expanded = staging / 'assets'
@@ -71,20 +72,27 @@ def install(destination, archive=None):
         if names != {*manifest, 'asset-files.json'}:
             raise ValueError('Extracted demo files disagree with the archive manifest')
         (expanded / marker.name).write_text(json.dumps(catalog, indent=2) + '\n')
-        expanded.rename(destination)
+        try:
+            expanded.rename(destination)
+        except OSError:
+            if not marker.is_file():
+                raise
+            verify_extracted(destination, catalog)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path)
+    parser.add_argument('--catalog', choices=('demo-assets', 'brain-driver'), default='demo-assets')
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--archive', type=Path, help='Use a previously downloaded copy')
     source.add_argument('--verify-only', action='store_true', help='Verify an existing extracted dataset directory')
     args = parser.parse_args()
+    catalog = json.loads(Path(__file__).with_name(f'{args.catalog}.json').read_text())
     if args.verify_only:
-        verify_extracted(args.destination, json.loads(CATALOG.read_text()))
+        verify_extracted(args.destination, catalog)
     else:
-        install(args.destination, args.archive)
+        install(args.destination, catalog, args.archive)
 
 
 if __name__ == '__main__':

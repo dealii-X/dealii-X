@@ -134,13 +134,18 @@ repository by default. The Docker bootstrap resolves this revision in both
 ordinary Git checkouts and linked worktrees.
 The Docker launcher prepares the graph and SSH keys in a
 bootstrap container. Load the 4C and ExaDG runtime images or set the image
-variables above to accessible tags. Both launchers use the loaded
+variables above to accessible tags. Both launchers reuse the loaded
 `dealiix/virtual-human-execution:z-anatomy-paper-brain-coral` image when
-available. They can build the worker from `$VH_PAPER_ROOT/inputs/brain-coral-source`
-when that directory is available. Set `VH_BRAIN_RUNTIME_IMAGE` to select a
-compatible prebuilt image or `VH_BRAIN_APP_DIR` to select the source directory.
-The launchers verify the coupled brain operation for prebuilt images before
-starting Compose.
+available. On a fresh checkout, they download and verify the
+[pinned CORAL/ImmersX driver](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-brain-coral-driver-v1.tar.gz)
+and build it with the pinned worker SDK. The archive contains the same
+application and four headers used in the scientific campaign. The worker
+takes its ten regional material coefficients and geometry from the selected
+Z-Anatomy dataset.
+
+Set `VH_BRAIN_RUNTIME_IMAGE` to select a compatible prebuilt image or
+`VH_BRAIN_APP_DIR` to select a local source directory. The launcher checks
+registration of the coupled CORAL operation before starting the services.
 `--prepare-only` writes the graph and mounts without starting the services.
 
 ```sh
