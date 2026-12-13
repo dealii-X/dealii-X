@@ -60,6 +60,25 @@ docker build --platform linux/amd64 -f containers/4c/Dockerfile.pulmonary-runtim
   -t dealiix/virtual-human-pulmonary:runtime-85375f4-amd64 containers/4c
 ```
 
+The [ExaDG runtime archive for Linux amd64](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-exadg-dcbfa96-linux-amd64.tar.gz)
+contains the alveolar solver at revision `dcbfa96` and its MPI and OpenSSH
+runtime. Its SHA-256 is `b7629e16bd92bb46f271c29c4975dab3ce5e58ce809caed5081a6dcb1ea82749`.
+Once loaded, the launchers can use this image when the SDK image is absent.
+Set `VH_EXADG_RUNTIME_IMAGE=dealiix/virtual-human-alveolar:runtime-dcbfa96-amd64`
+to select it explicitly.
+
+```sh
+docker load -i virtual-human-exadg-dcbfa96-linux-amd64.tar.gz
+```
+
+The archive contains binaries from [ExaDG](https://github.com/temuer/exadg/tree/dcbfa9680ec7c3f53a779c5a232a7ff01c19a2f9),
+[deal.II](https://github.com/dealii/dealii/tree/02c5025ef5e042381dbd5772a73691520a4b1aea)
+and [SymEngine](https://github.com/symengine/symengine/tree/v0.14.0).
+The [Ubuntu runtime package inventory](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-exadg-dcbfa96-linux-amd64-runtime-packages.tsv)
+records the installed binary and source package versions. The runtime
+Dockerfile in `containers/virtual-human/exadg-runtime` packages the SDK image
+with the same solver executable and dynamic libraries.
+
 For an existing installation on a compute host, pass
 `--native-assets /path/to/demo-assets` to `make_network.py`. This produces
 an execution profile with an empty SSH address and uses the native binaries
