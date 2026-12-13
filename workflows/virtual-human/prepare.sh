@@ -19,6 +19,7 @@ case "$workflow_mode" in
     fi
     if [[ -n ${VH_DEMO_ASSETS:-} ]]; then
       demo_assets=$VH_DEMO_ASSETS
+      python3 -B "$workflow/fetch-demo-assets.py" "$demo_assets" --verify-only
     else
       archive=$(jq -er '.filename | sub("\\.tar\\.gz$"; "")' "$workflow/demo-assets.json")
       demo_assets="$state/assets/$archive"
