@@ -88,7 +88,8 @@ The Platform workflow uses the same detailed Z-Anatomy systemic fit, signed MOX 
 
 For the Docker desktop, use `start-remote.sh` on the machine running Docker
 Engine and Compose. Both launchers use the Platform revision pinned by the
-repository by default.
+repository by default. The Docker bootstrap resolves this revision in both
+ordinary Git checkouts and linked worktrees.
 The Docker launcher prepares the graph and SSH keys in a
 bootstrap container. In demo mode it enables the separate 4C and ExaDG
 containers. Load their runtime images or set the image variables above to
