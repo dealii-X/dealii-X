@@ -469,15 +469,15 @@ def demo_dashboard(names):
         panel("execution", "Run", 0, 6, 5, 5, [widget("run_controls"), widget("run_status")]),
     ]
     outputs = {
-        "cardiosystemic": ("z-anatomy-systemic.pvd", "mox-heart.csv"),
-        "liver": ("liver-solid.pvd", "liver-flow.pvd"),
-        "brain": ("brain-solid.pvd", "brain-flow.pvd"),
-        "pulmonary": ("lungs-tissue.pvd", "alveolar-cell.pvd"),
+        "cardiosystemic": (("z-anatomy-systemic.pvd", "Systemic circulation"), ("mox-heart.csv", "MOX heart trace")),
+        "liver": (("liver-solid.pvd", "Liver displacement"), ("liver-flow.pvd", "Hepatic blood flow")),
+        "brain": (("brain-solid.pvd", "Brain displacement"), ("brain-flow.pvd", "Cerebral blood flow")),
+        "pulmonary": (("lungs-tissue.pvd", "Lung tissue"), ("alveolar-cell.pvd", "Alveolar wall")),
     }
     for i, (organ, (label, _)) in enumerate(names.items()):
-        items = [{"id": name, "kind": "open_artifact",
+        items = [{"id": name, "kind": "open_artifact", "label": title,
                   "source": {"node_path": [organ, "solve"], "name": name}}
-                 for name in outputs[organ]]
+                 for name, title in outputs[organ]]
         panels.append(panel(organ, label, 5 if i % 2 == 0 else 9, (i // 2) * 5,
                             4 if i % 2 == 0 else 3, 5, items))
     return {"version": 1, "default_view": "dashboard",
