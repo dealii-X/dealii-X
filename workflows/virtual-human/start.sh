@@ -32,6 +32,12 @@ if [[ ${VH_WORKFLOW_MODE:-demo} == demo ]]; then
   fi
 fi
 
+export VH_WORKFLOW_SERVICE_REV=${VH_WORKFLOW_SERVICE_REV:-bf21c82194c139cba64b5e2fdd83dfd58481c290}
+
+if [[ ${VH_WORKFLOW_MODE:-demo} == demo ]]; then
+  export VH_NETWORK_FILE=${VH_NETWORK_FILE:-virtual-human-simple.network.json}
+fi
+
 json_command=(jq)
 if [[ -n ${VH_BOOTSTRAP_IMAGE:-} ]]; then
   json_command=(docker run --rm -i "$VH_BOOTSTRAP_IMAGE" jq)

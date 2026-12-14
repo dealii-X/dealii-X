@@ -1,5 +1,7 @@
 # Virtual Human · Z-Anatomy
 
+[Authoring and dashboard](AUTHORING.md) covers the compact demo and rebuilding it through the desktop or MCP.
+
 ## Executable demo
 
 Select the MOX condition and the simulation size on the canvas. The five

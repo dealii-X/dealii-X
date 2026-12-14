@@ -52,6 +52,10 @@ if [[ ! -x node_modules/.bin/electron || $required_dependencies != "$installed_d
   fi
 fi
 
+if [[ ${VH_WORKFLOW_MODE:-demo} == demo ]]; then
+  export VH_NETWORK_FILE=${VH_NETWORK_FILE:-virtual-human-simple.network.json}
+fi
+
 "$workflow/start.sh" --electron-backend
 printf '%s\n' '{"version":1,"operation":"describe"}' |
   "$workflow/electron-backend.sh" exchange |
