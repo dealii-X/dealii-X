@@ -1,0 +1,47 @@
+{
+  "condition": {
+    "value": "normal_pressure",
+    "default_value": "normal_pressure",
+    "documentation": "MOX pressure profile.",
+    "editor": {
+      "kind": "selection",
+      "choices": [
+        "normal_pressure",
+        "severe_hypertension"
+      ]
+    }
+  },
+  "size": {
+    "value": "tiny",
+    "default_value": "tiny",
+    "documentation": "Atlas dataset size.",
+    "editor": {
+      "kind": "selection",
+      "choices": [
+        "tiny",
+        "small",
+        "medium",
+        "large",
+        "exascale"
+      ]
+    }
+  },
+  "start_s": {
+    "value": "0.10",
+    "default_value": "0.10",
+    "documentation": "Start of the absolute MOX window, in seconds.",
+    "editor": {
+      "kind": "number",
+      "minimum": 0
+    }
+  },
+  "end_s": {
+    "value": "0.105",
+    "default_value": "0.105",
+    "documentation": "End of the absolute MOX window, in seconds.",
+    "editor": {
+      "kind": "number",
+      "minimum": 0
+    }
+  }
+}

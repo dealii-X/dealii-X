@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Emit the canonical Platform #277 graph and its Compose execution profile."""
+"""Generate the Virtual Human workflow and execution profile."""
 
 import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
-import re
 from urllib.parse import quote
 
 from paper_assets import CASE_IDS
@@ -20,7 +19,6 @@ ENV = dict(OMPI_ALLOW_RUN_AS_ROOT="1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM="1",
            OMPI_MCA_rmaps_base_oversubscribe="1", OMP_NUM_THREADS="1",
            OPENBLAS_NUM_THREADS="1", DEAL_II_NUM_THREADS="1")
 BRAIN_MODES = ["archived", "run with CORAL"]
-INPUT_REFERENCE = re.compile(r"\{(?:input|input_dir):([^{}]+)\}")
 ORGANS = (
     ("heart", "Heart · MOX iHEART", -1, 0),
     ("circulation", "Systemic · detailed Z-Anatomy", 1, 0),
@@ -60,14 +58,16 @@ def signature(inputs, outputs):
     }
 
 
-PROGRAM = signature(
-    [("Input files", FILE, {"max_connections": None})],
-    [("Output files", FILE, {})],
-)
-PROGRAM["dynamic_ports"] = {
-    "inputs": {"type": FILE, "label": "Input file", "binding": "path", "replace": ["Input files"]},
-    "outputs": {"type": FILE, "label": "Output file", "binding": "path", "replace": ["Output files"]},
-}
+def program_signature():
+    return {
+        **signature([], []),
+        "dynamic_ports": {
+            "inputs": {"type": FILE, "label": "Input file", "binding": "alias"},
+            "outputs": {"type": FILE, "label": "Output file", "binding": "alias"},
+        },
+    }
+
+
 REMOTE = signature([("Produced by", FILE, {})], [("Read by", FILE, {})])
 
 
@@ -85,7 +85,7 @@ class Network:
         self.targets = {}
         self.registry = {
             TYPE + self.file_node: REMOTE,
-            TYPE + PYTHON: PROGRAM,
+            TYPE + PYTHON: program_signature(),
         }
         self.targets[PYTHON] = dict(
             binary="/usr/bin/python3", target="compute", node_id=PYTHON,
@@ -115,19 +115,13 @@ class Network:
         ))
         return key
 
-    def number(self, name, x, y, value):
-        key = str(len(self.nodes))
-        self.nodes[key] = dict(kind="registered", type="double", name=name,
-                               position={"x": 350 * x, "y": 120 * y}, value=value)
-        self.locations[key] = ()
-        self.registry.setdefault("double", signature([], [("self", "double", {})]))
-        return key
-
-    def bind_selection(self, key, target, field):
+    def bind_selection(self, key, target, path):
         selection = self.nodes[key]
         node = self.nodes[target]
-        node["configuration"].setdefault("parameters", {})[field] = selection["value"]
-        path = ["parameters", field]
+        configuration = node["configuration"]
+        for section in path[:-1]:
+            configuration = configuration.setdefault(section, {})
+        configuration[path[-1]] = selection["value"]
         node.setdefault("configuration_exposures", {"exposures": []})["exposures"].append({
             "path": path, "type": "selection", "choices": selection["choices"],
             "input": True, "output": False,
@@ -135,13 +129,22 @@ class Network:
         handle = quote(json.dumps(path, separators=(",", ":")), safe="")
         self.edge(key, "Selected value", target, f"parameter-input-{handle}")
 
+    def parameters_for(self, consumer, path, x, y):
+        self.registry.setdefault(TYPE + "Parameters", signature(
+            [("template", FILE, {})], [("Output files", FILE, {})],
+        ))
+        generator = self.node("Parameters", "Parameters", x, y, None)
+        self.locations[generator] = self.locations[consumer]
+        self.file(path, generator, [consumer], x, y + 1)
+        return generator
+
     def stage(self, key, label, x, y, binary, args, *, organ, host="compute", ranks=1,
               display_name=None, section=None, phase="simulation"):
         target = dict(binary=binary, target=host, node_id=key, display_name=display_name or label,
-                      environment=ENV, argv=dict(enumerate(args)), dependency_ports="false")
+                      environment=ENV, argv=dict(enumerate(args)), dependency_ports="false", instance_file_ports="true")
         if self.targets.setdefault(section or key, target) != target:
             raise ValueError(f"Conflicting executable settings for {section or key}")
-        self.registry[TYPE + key] = PROGRAM
+        self.registry[TYPE + key] = program_signature()
         return self.node(key, label, x, y, organ, phase=phase, mpi_enabled=ranks > 1, mpi_processes=ranks,
                          run_policy="if_missing")
 
@@ -158,26 +161,34 @@ class Network:
         for consumer in consumers:
             scope = common_scope(scope, self.locations[consumer])
         producer = self.nodes[source]
-        if producer["type"] == TYPE + PYTHON:
-            collection = json.loads(producer["configuration"]["arguments"])[0]
-        else:
-            collection = producer["type"].removeprefix(TYPE).lower()
+        generated_parameters = producer["type"] == TYPE + "Parameters"
+        configuration = {"location": "rundir"}
+        if not generated_parameters:
+            collection = (json.loads(producer["configuration"]["arguments"])[0]
+                          if producer["type"] == TYPE + PYTHON else producer["type"].removeprefix(TYPE).lower())
+            configuration.update(location="workdir", workdir_collection="z-anatomy-paper/" + collection)
         artifact = self.node(self.file_node, label or path, x, y, scope[0] if scope else None,
                              path=path, input_file=bool(consumers), output_file=True,
-                             target="auto", location="workdir",
-                             workdir_collection="z-anatomy-paper/" + collection)
+                             target="auto", **configuration)
         self.locations[artifact] = scope
-        self.edge(source, "Output files", artifact, "Produced by")
+        source_port = "Output files" if generated_parameters else self.file_port(source, "outputs")
+        self.edge(source, source_port, artifact, "Produced by")
         for consumer in consumers:
-            self.edge(artifact, "Read by", consumer, "Input files")
+            self.edge(artifact, "Read by", consumer, self.file_port(consumer, "inputs"))
         return artifact
+
+    def file_port(self, key, side):
+        node = self.nodes[key]
+        entries = node.setdefault(f"file_{side}", [])
+        port_id = f"{side[:-1]}_{len(entries) + 1}"
+        entries.append({"port_id": port_id, "id": port_id})
+        return port_id
 
     def grouped_workflow(self):
         root = {"nodes": {}, "edges": {}}
         scopes = {(): root}
         groups = {}
         locations = self.locations
-        self.assign_file_ports()
 
         def add_group(path, label, x, y):
             group = dict(kind="group", id="-".join(path), name=label, position={"x": x, "y": y},
@@ -223,31 +234,6 @@ class Network:
 
         return root
 
-    def assign_file_ports(self):
-        file_inputs = {}
-        for edge in self.edges.values():
-            if edge["target"]["port"] == "Input files":
-                file_inputs.setdefault(edge["target"]["node"], []).append(edge["source"]["node"])
-        executable_arguments = {
-            TYPE + target["node_id"]: target.get("argv", {}).values()
-            for target in self.targets.values()
-        }
-        for key, sources in file_inputs.items():
-            node = self.nodes[key]
-            args = node["configuration"].get("arguments")
-            args = json.loads(args) if args else executable_arguments[node["type"]]
-            paths = [self.nodes[source]["configuration"]["path"] for source in sources]
-            # Keep argument order, followed by files read through a solver deck.
-            order = dict.fromkeys(path for arg in args for path in INPUT_REFERENCE.findall(arg))
-            order.update(dict.fromkeys(paths))
-            node["file_inputs"] = [{"port_id": f"input-file-{i}", "path": path}
-                                   for i, path in enumerate(order, 1)]
-        for edge in self.edges.values():
-            if edge["target"]["port"] == "Input files":
-                path = self.nodes[edge["source"]["node"]]["configuration"]["path"]
-                ordered = self.nodes[edge["target"]["node"]]["file_inputs"]
-                edge["target"]["port"] = next(port["port_id"] for port in ordered if port["path"] == path)
-
 
 def host(address, directory):
     settings = dict(address=address, display_name="", ssh={"user": "root", "identity_file": "/run/tutorial-ssh/id_ed25519",
@@ -282,8 +268,9 @@ def paper_replay(output):
     network = Network()
     py, solver, file = network.python, network.stage, network.file
     selection = network.selection("MOX pressure profile", -3, 0, None, None, CASE_IDS, CASE_IDS[0])
-    mox = py("Verify recorded MOX inputs", 0, 0, "mox", "{parameters_file}", organ="heart", phase="data")
-    network.bind_selection(selection, mox, "condition")
+    mox = py("Verify recorded MOX inputs", 0, 0, "mox", input_file("mox-settings.json"), organ="heart", phase="data")
+    mox_settings = network.parameters_for(mox, "mox-settings.json", -2, 0)
+    network.bind_selection(selection, mox_settings, ["parameters", "condition"])
     file("mox-history.csv", mox, [], 2, 0)
     file("mox-circulatory-parameters.csv", mox, [], 2, 1)
 
@@ -305,8 +292,9 @@ def paper_replay(output):
                       input_file("systemic.json"), organ="brain")
     brain_mode = network.selection("Whole-brain execution", 0, 3, "brain", "inputs",
                                    BRAIN_MODES, BRAIN_MODES[0])
-    network.bind_selection(brain_mode, brain_inputs, "brain_mode")
-    network.nodes[brain_inputs]["run_when"] = {"path": ["parameters", "brain_mode"], "equals": BRAIN_MODES[1]}
+    network.targets[PYTHON]["config"] = {"brain_mode": BRAIN_MODES[0]}
+    network.bind_selection(brain_mode, brain_inputs, ["brain_mode"])
+    network.nodes[brain_inputs]["run_when"] = {"path": ["brain_mode"], "equals": BRAIN_MODES[1]}
 
     file("systemic.json", systemic, [liver, brain, whole_brain, brain_inputs], 1, 0,
          label="Detailed circulation provenance")
@@ -342,77 +330,167 @@ def paper_replay(output):
 
 
 def executable_demo(output, native_assets=None):
-    labels = {"heart": "Heart · MOX forcing", "circulation": "Systemic · Z-Anatomy",
-              "brain": "Brain · CORAL / ImmersX"}
-    files = "LocalFile" if native_assets is not None else "RemoteFile"
-    network = Network(tuple((key, labels.get(key, label), x, y) for key, label, x, y in ORGANS), files)
+    """Four scientific stages, one editable settings node, and two shared files."""
+    names = {
+        "cardiosystemic": ("Heart and circulation", "Cardiosystemic"),
+        "liver": ("Liver", "Liver"),
+        "brain": ("Brain", "Brain"),
+        "pulmonary": ("Lungs and alveoli", "Pulmonary"),
+    }
+    file_type = TYPE + ("LocalFile" if native_assets is not None else "RemoteFile")
+    registry = {
+        file_type: REMOTE,
+        TYPE + "Parameters": signature(
+            [("template", FILE, {"max_connections": 1, "min_connections": 0})],
+            [("Output files", FILE, {"max_connections": 1})],
+        ),
+    }
+    compute = host("coral-ssh-slurm", "compute")
+    compute["slurm"] = {"time_limit": "00:30:00"}
+    script_directory = Path("/opt/virtual-human")
+    environment = ENV.copy()
+    records = f"{ROOT}/virtual-human/records"
+    if native_assets is not None:
+        workspace = output.resolve()
+        compute = dict(address="", workdir=str(workspace), rundir=str(workspace / "stages"),
+                       visualizer_root=str(workspace))
+        script_directory = Path(__file__).resolve().parent
+        records = str(workspace / "records")
+        environment["DEALIIX_DEMO_ASSETS"] = str(native_assets.resolve(strict=True))
+        for name in ("PYTHONPATH", "DEALIIX_LIVER_BINARY", "DEALIIX_LIVER_MPI_LAUNCHER", "DEALIIX_MPI",
+                     "FOURC_EXECUTABLE", "FOURC_IMAGE", "FOURC_EXTRA_GID", "FOURC_RANKS",
+                     "EXADG_ALVEOLAR_EXECUTABLE", "EXADG_RANKS", "VH_METRICFLOWX_EXECUTABLE",
+                     "VH_METRICFLOWX_MPI", "VH_DEMO_MPIRUN", "VH_CORAL_EXECUTABLE",
+                     "VH_BRAIN_CORAL_PLUGIN", "VH_BRAIN_CORAL_LAUNCHER"):
+            if name in os.environ:
+                environment[name] = os.environ[name]
 
-    def stage(label, action, *arguments, organ):
-        return network.python(label, 0, 0, action, *arguments, organ=organ,
-                              phase="simulation", script="demo_runtime.py")
+    def endpoint(node, port):
+        return {"node": node, "port": port}
 
-    condition = network.selection("MOX pressure profile", -3, -2, None, None, CASE_IDS, CASE_IDS[0])
-    size = network.selection("Simulation size", -3, 0, None, None, SIZES, "tiny")
-    window = stage("Simulation window in seconds", "request", "{parameters_file}", organ="heart")
-    network.bind_selection(condition, window, "condition")
-    network.bind_selection(size, window, "size")
-    request = network.nodes[window]
-    for key, label, y, value in (("start_s", "Start time (s)", 2, "0.10"),
-                                 ("end_s", "End time (s)", 4, "0.105")):
-        control = network.number(label, -3, y, value)
-        path = ["parameters", key]
-        request["configuration"]["parameters"][key] = value
-        request["configuration_exposures"]["exposures"].append({
-            "path": path, "type": "double", "input": True, "output": False,
+    def graph(nodes, links):
+        return {"nodes": dict(zip(map(str, range(len(nodes))), nodes)),
+                "edges": {str(i): {"source": endpoint(*source), "target": endpoint(*target)}
+                          for i, (source, target) in enumerate(links)}}
+
+    def node(id, type, name, x, y, **settings):
+        return dict(kind="registered", id=id, type=type, name=name,
+                    position={"x": x, "y": y}, **settings)
+
+    controls = (
+        ("condition", CASE_IDS[0], "selection", CASE_IDS),
+        ("size", SIZES[0], "selection", SIZES),
+        ("start_s", "0.10", "double", ()),
+        ("end_s", "0.105", "double", ()),
+    )
+    settings = node("settings", TYPE + "Parameters", "Simulation settings", 0, 0,
+                    configuration={"parameters": {key: value for key, value, _, _ in controls}},
+                    configuration_exposures={"exposures": [
+                        {"path": ["parameters", key], "type": kind, "input": True, "output": False,
+                         **({"choices": list(choices)} if choices else {})}
+                        for key, _, kind, choices in controls
+                    ]})
+
+    def file(id, name, path, x, y):
+        return node(id, file_type, name, x, y, configuration={
+            "path": path, "location": "rundir", "input_file": True, "output_file": True,
         })
-        handle = quote(json.dumps(path, separators=(",", ":")), safe="")
-        network.edge(control, "self", window, f"parameter-input-{handle}")
 
-    settings = input_file("demo-request.json")
-    ports = input_file("downstream.csv")
-    system = stage("Solve Z-Anatomy circulation with MOX forcing", "cardiosystemic", settings, organ="circulation")
-    liver = stage("Solve coupled ImmersX–MetricFlowX liver", "liver", settings, ports, organ="liver")
-    brain = stage("Solve regional brain with CORAL and ImmersX", "brain", settings, ports, organ="brain")
-    lung = stage("Solve lung and alveolar wall with 4C and ExaDG", "pulmonary", settings, organ="fourc")
-    network.file("demo-request.json", window, [system, liver, brain, lung], 0, 0,
-                 label="MOX case, size and time window")
-    network.file("downstream.csv", system, [liver, brain], 1, 0,
-                 label="Computed hepatic and cerebral ports")
-    for name, node in (("cardiosystemic", system), ("liver", liver), ("brain", brain), ("pulmonary", lung)):
-        outputs = [value for value in REQUIRED[name] if value != "downstream.csv"]
-        for row, value in enumerate((*outputs, f"{name}-execution.json"), 1):
-            artifact = network.file(value, node, [], 2, row)
-            if value == "alveolar-cell.pvd":
-                network.locations[artifact] = ("alveoli", "results")
-            elif value == "mox-heart.csv":
-                network.locations[artifact] = ("heart", "results")
-    write_profile(output, network, native_assets=native_assets)
+    targets, groups = {}, []
+    for index, (organ, (label, type_name)) in enumerate(names.items()):
+        results = organ in {"liver", "brain"}
+        inputs = ("settings", "downstream") if results else ("settings",)
+        filenames = (*REQUIRED[organ], f"{organ}-execution.json")
+        outputs = {name.replace("-", "_").split(".")[0]: name for name in filenames}
+        targets[type_name] = {
+            "target": "compute", "node_id": type_name, "display_name": label,
+            "binary": "/usr/bin/python3", "environment": environment, "dependency_ports": "false",
+            "inputs": {name: {"type": "file"} for name in inputs},
+            "outputs": {id: {"type": "file", "path": path} for id, path in outputs.items()},
+            "argv": dict(enumerate([
+                str(script_directory / "demo_runtime.py"), organ, "{rundir}",
+                *("{inputs." + name + "}" for name in inputs),
+            ])),
+        }
+        registry[TYPE + type_name] = signature(
+            [(name, FILE, {"min_connections": 1}) for name in inputs],
+            [(id, FILE, {"file_path": path}) for id, path in outputs.items()],
+        )
+        stage = node("solve", TYPE + type_name, "Solve " + label.lower(), 360, 0)
+        children, links = [stage], []
+        group_inputs = {name: endpoint("solve", name) for name in inputs}
+        group_outputs = {}
+        if organ == "cardiosystemic":
+            children += [
+                file("request", "Shared settings", "simulation.json", 0, 0),
+                file("waveforms", "Hepatic and cerebral pressures", "downstream.csv", 740, 0),
+            ]
+            links += [
+                (("request", "Read by"), ("solve", "settings")),
+                (("solve", "downstream"), ("waveforms", "Produced by")),
+            ]
+            group_inputs = {"settings": endpoint("request", "Produced by")}
+            group_outputs = {
+                "settings": endpoint("request", "Read by"),
+                "downstream": endpoint("waveforms", "Read by"),
+            }
+        groups.append(dict(kind="group", id=organ, name=label,
+                           position={"x": 400 if index == 0 else 880, "y": max(0, index - 1) * 240},
+                           inputs=group_inputs, outputs=group_outputs,
+                           workflow=graph(children, links)))
+
+    root_links = [(("settings", "Output files"), ("cardiosystemic", "settings"))]
+    root_links.extend((("cardiosystemic", "settings"), (organ, "settings"))
+                      for organ in ("liver", "brain", "pulmonary"))
+    root_links.extend((("cardiosystemic", "downstream"), (organ, "downstream"))
+                      for organ in ("liver", "brain"))
+    workflow = {"version": 1, "registry": "orchestrator", "registries": {"orchestrator": registry},
+                "workflow": graph([settings, *groups], root_links),
+                "extensions": {"dealiix.dashboard.v1": demo_dashboard(names)}}
+    profile = {"backend": {"id": "orchestrator"}, "configuration": record({
+        "runs_directory": records, "Hosts": {"compute": compute}, "Executables": targets,
+        "Parameters": {"Parameters": {"target": "compute", "dependency_ports": "false",
+                                     "filename": "simulation.json",
+                                     "template": str(script_directory / "demo-settings.json")}},
+    })}
+    write_generated_workflow(output, workflow)
+    (output / "backend.config.json").write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n")
 
 
-def write_profile(output, network, native_assets=None):
-    for target in network.targets.values():
-        target["legacy_file_ports"] = "true"
+def demo_dashboard(names):
+    def panel(id, label, x, y, w, h, items):
+        return {"id": id, "label": label, "grid": {"x": x, "y": y, "w": w, "h": h}, "items": items}
+
+    def widget(kind, **fields):
+        return {"id": kind, "kind": kind, **fields}
+
+    panels = [
+        panel("settings", "Simulation settings", 0, 0, 5, 6, [widget("inputs")]),
+        panel("execution", "Run", 0, 6, 5, 5, [widget("run_controls"), widget("run_status")]),
+    ]
+    outputs = {
+        "cardiosystemic": ("z-anatomy-systemic.pvd", "mox-heart.csv"),
+        "liver": ("liver-solid.pvd", "liver-flow.pvd"),
+        "brain": ("brain-solid.pvd", "brain-flow.pvd"),
+        "pulmonary": ("lungs-tissue.pvd", "alveolar-cell.pvd"),
+    }
+    for i, (organ, (label, _)) in enumerate(names.items()):
+        items = [{"id": name, "kind": "open_artifact",
+                  "source": {"node_path": [organ, "solve"], "name": name}}
+                 for name in outputs[organ]]
+        panels.append(panel(organ, label, 5 if i % 2 == 0 else 9, (i // 2) * 5,
+                            4 if i % 2 == 0 else 3, 5, items))
+    return {"version": 1, "default_view": "dashboard",
+            "views": {"dashboard": {"name": "Virtual Human", "panels": panels}}}
+
+
+def write_profile(output, network):
     configuration = {
         "runs_directory": f"{ROOT}/virtual-human/records",
         "Hosts": {"compute": host("coral-ssh-slurm", "compute")},
         "Executables": network.targets,
+        "Parameters": {"Parameters": {"target": "compute", "dependency_ports": "false"}},
     }
-    if native_assets is not None:
-        workspace = output.resolve()
-        settings = {"address": "", "workdir": str(workspace), "rundir": str(workspace / "stages"),
-                    "visualizer_root": str(workspace), "mpi": {"launcher": "mpirun"}}
-        configuration.update(runs_directory=str(workspace / "records"), Hosts={"compute": settings})
-        target = network.targets[PYTHON]
-        target["script_directory"] = str(Path(__file__).resolve().parent)
-        target["environment"] = {**target["environment"], "DEALIIX_DEMO_ASSETS": str(native_assets.resolve(strict=True))}
-        # The native profile may live in a site environment with already installed solvers.
-        for name in ("PYTHONPATH", "DEALIIX_LIVER_BINARY", "DEALIIX_LIVER_MPI_LAUNCHER", "DEALIIX_MPI",
-                     "FOURC_EXECUTABLE", "FOURC_IMAGE", "FOURC_EXTRA_GID", "FOURC_RANKS",
-                     "EXADG_ALVEOLAR_EXECUTABLE", "EXADG_RANKS",
-                     "VH_METRICFLOWX_EXECUTABLE", "VH_METRICFLOWX_MPI", "VH_DEMO_MPIRUN",
-                     "VH_CORAL_EXECUTABLE", "VH_BRAIN_CORAL_PLUGIN", "VH_BRAIN_CORAL_LAUNCHER"):
-            if name in os.environ:
-                target["environment"][name] = os.environ[name]
     profile = {"backend": {"id": "orchestrator"}, "configuration": record(configuration)}
     graph = {"version": 1, "registry": "orchestrator", "registries": {"orchestrator": network.registry},
              "workflow": network.grouped_workflow()}

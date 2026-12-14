@@ -36,14 +36,17 @@ def save(path, value):
 
 
 def configuration(path):
-    values = {key: value['value'] if isinstance(value, dict) else value
-              for key, value in data(path).items()}
-    case = values['condition']
-    size = values['size']
-    start, end = float(values['start_s']), float(values['end_s'])
+    document = data(path)
+
+    def value(key):
+        entry = document[key]
+        return entry["value"] if isinstance(entry, dict) else entry
+
+    case, size = value("condition"), value("size")
+    start, end = float(value("start_s")), float(value("end_s"))
     if case not in CASE_END or size not in SIZES:
         raise ValueError(f'Unsupported demo condition or size: {case}, {size}')
-    if not all(map(math.isfinite, (start, end))) or not 0 <= start < end <= CASE_END[case]:
+    if not 0 <= start < end <= CASE_END[case]:
         raise ValueError(f'Choose a time window with 0 <= start < end <= {CASE_END[case]:g} s for {case}')
     return {'condition': case, 'size': size, 'start_s': start, 'end_s': end}
 
