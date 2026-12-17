@@ -10,7 +10,7 @@ if [[ $# -gt 1 ]]; then
   exit 2
 fi
 if [[ $# == 0 && ! -f "$platform/package.json" ]]; then
-  git -C "$repo" -c submodule.tools/dealiiX-platform.url=https://github.com/2listic/dealiiX-platform.git \
+  git -C "$repo" -c submodule.tools/dealiiX-platform.url=https://github.com/2listic/coral.git \
     submodule update --init -- tools/dealiiX-platform
 fi
 if [[ ! -f "$platform/package.json" ]]; then
