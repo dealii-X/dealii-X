@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 ARG EXECUTION_IMAGE=ghcr.io/dealii-x/dealii-x:main
 ARG PLATFORM_IMAGE=ghcr.io/dealii-x/dealii-x/dealiix-platform:platform-pr277-8d982c0-compatible
-ARG PLATFORM_REV=992fb8fc386d959316fe5efb9f4441a475b80b5b
-ARG PLATFORM_UI_REV=380e5545c0989a98697912d7d49f31b04dfc8812
+ARG PLATFORM_REV=4c60a6a76e6b3f241db413eeaa49236c59efb358
+ARG PLATFORM_UI_REV=4c60a6a76e6b3f241db413eeaa49236c59efb358
 
 FROM ${EXECUTION_IMAGE} AS execution
 USER root
@@ -38,11 +38,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && curl -fsSL --retry 3 "https://codeload.github.com/2listic/coral/tar.gz/${PLATFORM_REV}" -o /tmp/platform.tar.gz \
     && mkdir -p /opt/workflow-service \
-    && tar -xzf /tmp/platform.tar.gz -C /opt/workflow-service --strip-components=1 --wildcards --exclude='*/tools/orchestrator/examples' \
-        '*/tools/orchestrator/*' '*/schemas/*' \
+    && tar -xzf /tmp/platform.tar.gz -C /opt/workflow-service --strip-components=1 --wildcards --exclude='*/backend/examples' \
+        '*/backend/*' '*/schemas/*' \
     && rm /tmp/platform.tar.gz \
     && python3 -m venv /opt/workflow-service/venv \
-    && /opt/workflow-service/venv/bin/pip install --no-cache-dir -r /opt/workflow-service/tools/orchestrator/requirements.txt
+    && /opt/workflow-service/venv/bin/pip install --no-cache-dir -r /opt/workflow-service/backend/requirements.txt
 ENV PATH="/opt/workflow-service/venv/bin:${PATH}"
 
 FROM backend AS platform
