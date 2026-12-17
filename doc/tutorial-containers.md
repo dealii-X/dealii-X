@@ -63,7 +63,7 @@ Run **Validate & Sync**, then open an example from
 is visible to Coral Visualizer under `/deploy/data`.
 
 The Platform publication and end-to-end checks are tracked in
-[Platform #259](https://github.com/2listic/dealiiX-platform/issues/259).
+[Platform #259](https://github.com/2listic/coral-cpp/issues/259).
 Native ARM64 Visualizer publication is tracked in
 [Visualizer #47](https://github.com/2listic/coral-visualizer/issues/47).
 Select image tags available for your host architecture.

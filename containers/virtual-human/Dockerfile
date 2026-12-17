@@ -35,7 +35,7 @@ USER root
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl openssh-client python3-venv \
     && rm -rf /var/lib/apt/lists/* \
-    && curl -fsSL --retry 3 "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/${PLATFORM_REV}" -o /tmp/platform.tar.gz \
+    && curl -fsSL --retry 3 "https://codeload.github.com/2listic/coral/tar.gz/${PLATFORM_REV}" -o /tmp/platform.tar.gz \
     && mkdir -p /opt/workflow-service \
     && tar -xzf /tmp/platform.tar.gz -C /opt/workflow-service --strip-components=1 --wildcards --exclude='*/tools/orchestrator/examples' \
         '*/tools/orchestrator/*' '*/schemas/*' \
@@ -48,7 +48,7 @@ FROM backend AS platform
 ARG PLATFORM_UI_REV
 # The base provides Electron/noVNC. Build the complete pinned application,
 # including its build-time tools.
-RUN curl -fsSL --retry 3 "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/${PLATFORM_UI_REV}" -o /tmp/platform-ui.tar.gz \
+RUN curl -fsSL --retry 3 "https://codeload.github.com/2listic/coral/tar.gz/${PLATFORM_UI_REV}" -o /tmp/platform-ui.tar.gz \
     && rm -rf /opt/dealiix-platform \
     && mkdir -p /opt/dealiix-platform \
     && tar -xzf /tmp/platform-ui.tar.gz -C /opt/dealiix-platform --strip-components=1 \
