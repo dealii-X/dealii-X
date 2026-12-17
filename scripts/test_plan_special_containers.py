@@ -58,6 +58,10 @@ class SpecialContainerPlanTest(unittest.TestCase):
     def test_reuses_the_complete_stack(self):
         self.assertEqual(self.misses(), [])
 
+    def test_registry_paths_match_published_packages(self):
+        self.assertEqual(planner.UPSTREAM_IMAGES["coral"], "2listic/coral-cpp")
+        self.assertEqual(planner.UPSTREAM_IMAGES["dealiix-platform"], "2listic/dealiix-platform")
+
     def test_platform_revision_only_builds_platform(self):
         self.revisions["dealiix-platform"] = "3" * 40
         self.assertEqual(self.misses(), ["dealiix-platform"])

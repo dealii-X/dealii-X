@@ -13,10 +13,10 @@ from resolve_container_release import SEMVER, public_registry_auth, registry_tag
 
 # GHCR names are independent of GitHub repository names.
 UPSTREAM_IMAGES = {
-    "coral": "2listic/coral",
+    "coral": "2listic/coral-cpp",
     "metric-flow-x": "luca-heltai/metric-flow-x",
     "immersx": "luca-heltai/immersx",
-    "dealiix-platform": "2listic/dealiiX-platform",
+    "dealiix-platform": "2listic/dealiix-platform",
     "coral-visualizer": "2listic/coral-visualizer",
 }
 ARCHITECTURES = ("amd64", "arm64")
