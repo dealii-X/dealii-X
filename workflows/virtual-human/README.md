@@ -190,7 +190,7 @@ visualizer run in Docker.
 ./workflows/virtual-human/start.sh
 ```
 
-Run `start-electron.sh /path/to/dealiiX-platform` to use a compatible Platform checkout with local edits.
+Run `start-electron.sh /path/to/coral` to use a compatible Platform checkout with local edits.
 
 Choose **Import / Export → Import Graph** and open the graph printed by the
 launcher. Default ports are 6081 for the Docker desktop, 8009 for the
