@@ -4,7 +4,7 @@ set -euo pipefail
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 repo=$(cd "$workflow/../.." && pwd -P)
 state="$repo/.dealiix-tutorial"
-submodule=tools/dealiiX-platform
+submodule=tools/coral
 platform=${1:-"$repo/$submodule"}
 if [[ $# -gt 1 ]]; then
   printf 'Usage: %s [/path/to/dealiiX-platform]\n' "$0" >&2

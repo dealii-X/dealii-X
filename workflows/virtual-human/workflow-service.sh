@@ -15,7 +15,7 @@ if [[ ${1:-} == --prepare ]]; then
   scratch=$(mktemp -d "$cache/.download.XXXXXX")
   trap 'rm -rf "$scratch"' EXIT
   mkdir "$scratch/source"
-  platform="$workflow/../../tools/dealiiX-platform"
+  platform="$workflow/../../tools/coral"
   if [[ -f "$platform/$entry" ]] && git -C "$platform" cat-file -e "$revision^{commit}" 2>/dev/null; then
     git -C "$platform" archive "$revision" tools/orchestrator schemas |
       tar --exclude=tools/orchestrator/examples -xf - -C "$scratch/source"

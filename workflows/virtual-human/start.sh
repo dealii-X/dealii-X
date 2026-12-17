@@ -83,7 +83,8 @@ if [[ ${VH_WORKFLOW_MODE:-demo} == demo && -n ${VH_BRAIN_RUNTIME_IMAGE:-} ]]; th
     docker pull -- "$VH_BRAIN_RUNTIME_IMAGE"
   fi
   if ! docker run --rm --network none --entrypoint /bin/bash "$VH_BRAIN_RUNTIME_IMAGE" -ec '
-    coral=/usr/local/bin/coral-release
+    coral=/usr/local/bin/coral-cpp-release
+    if [[ ! -x "$coral" ]]; then coral=/usr/local/bin/coral-release; fi
     plugin=/opt/virtual-human-brain/lib/libvirtual_human_brain_coral.so
     test -x "$coral"
     test -r "$plugin"
