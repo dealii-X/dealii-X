@@ -25,7 +25,7 @@ if [[ $# == 0 ]] && pin=$(git -C "$repo" rev-parse --verify "HEAD:$submodule" 2>
       printf 'The index pins a different Platform revision. Pass a frontend checkout explicitly.\n' >&2
       exit 2
     fi
-    git -C "$repo" -c "submodule.$submodule.url=https://github.com/2listic/dealiiX-platform.git" \
+    git -C "$repo" -c "submodule.$submodule.url=https://github.com/2listic/coral.git" \
       submodule update --init --checkout -- "$submodule"
   fi
 fi
