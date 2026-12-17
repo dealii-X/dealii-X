@@ -20,7 +20,7 @@ ImmersX tag. Stop the stack with `docker compose down`.
 The development Compose uses `main` for ImmersX, the dealii-X execution
 service, Coral Visualizer, and Coral. The execution service builds from
 the published ImmersX `main` image, which supplies coral-cpp, MetricFlowX, and the
-ImmersX plugins.
+ImmersX plugins. The C++ SDK is published at `ghcr.io/2listic/coral-cpp`.
 
 For a stable deployment, check out the dealii-X release tag and download
 `compose.release.json` from the `dealii-x-compose-<tag>` artifact of that
