@@ -14,6 +14,7 @@ COPY --chmod=755 execution.sh /usr/local/bin/vh-execution
 ENTRYPOINT ["/usr/local/bin/vh-execution"]
 
 FROM execution AS brain-coral-execution
+RUN test -x /usr/local/bin/coral-cpp-release || ln -s coral-release /usr/local/bin/coral-cpp-release
 ARG BUILD_JOBS=2
 COPY brain-coral /src/brain-coral
 # The build context contains the exact checked native driver and app headers.
@@ -24,7 +25,7 @@ RUN --mount=type=bind,from=brain-native-source,target=/native-immersx,ro \
       -DIMMERSX_ELASTODYNAMICS_SOURCE=/native-immersx/app.cc \
     && cmake --build /build/brain-coral --parallel "${BUILD_JOBS}" \
     && cmake --install /build/brain-coral \
-    && /usr/local/bin/coral-release -p /opt/virtual-human-brain/lib/libvirtual_human_brain_coral.so \
+    && /usr/local/bin/coral-cpp-release -p /opt/virtual-human-brain/lib/libvirtual_human_brain_coral.so \
       register --registry-path /tmp/brain-coral-registry.json \
     && python3 -c 'import json; d=json.load(open("/tmp/brain-coral-registry.json")); assert "ImmersX::BrainMetricFlowXElastodynamics::run" in d' \
     && rm -rf /build/brain-coral /tmp/brain-coral-registry.json
