@@ -28,7 +28,7 @@ if [[ -n ${VH_BOOTSTRAP_IMAGE:-} ]]; then
   fi
   git_command=(docker run --rm --network none "${git_mounts[@]}" "$VH_BOOTSTRAP_IMAGE" git "${git_options[@]}")
 fi
-VH_PLATFORM_UI_REV=$("${git_command[@]}" -C "$root" rev-parse --verify HEAD:tools/dealiiX-platform 2>/dev/null) || VH_PLATFORM_UI_REV=
+VH_PLATFORM_UI_REV=$("${git_command[@]}" -C "$root" rev-parse --verify HEAD:tools/coral 2>/dev/null) || VH_PLATFORM_UI_REV=
 images=$("${json_command[@]}" -er --arg tag "$tag" '
   [.services["coral-ssh-slurm"].image, .services["dealiix-platform"].image]
   | select(all(contains(":" + $tag + "@sha256:")))
