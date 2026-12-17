@@ -11,11 +11,12 @@ from functools import cache
 from resolve_container_release import SEMVER, public_registry_auth, registry_tags
 
 
-REPOSITORIES = {
-    "coral": "2listic/coral",
+# GHCR names are independent of GitHub repository names.
+UPSTREAM_IMAGES = {
+    "coral": "2listic/coral-cpp",
     "metric-flow-x": "luca-heltai/metric-flow-x",
     "immersx": "luca-heltai/immersx",
-    "dealiix-platform": "2listic/dealiiX-platform",
+    "dealiix-platform": "2listic/dealiix-platform",
     "coral-visualizer": "2listic/coral-visualizer",
 }
 ARCHITECTURES = ("amd64", "arm64")
@@ -125,11 +126,11 @@ def plan_images(destination, requested_tag, revisions, refs, execution_context):
         selected[component] = source
         plan[component] = {"key": key, "source": source["reference"] if source else ""}
 
-    for component, repository in REPOSITORIES.items():
+    for component, image in UPSTREAM_IMAGES.items():
         parents = {
             CORAL_IMAGE: "coral", METRIC_FLOW_X_IMAGE: "metric-flow-x",
         } if component == "immersx" else {}
-        add(component, f"ghcr.io/{repository.lower()}", revisions[component], parents)
+        add(component, f"ghcr.io/{image}", revisions[component], parents)
     add("execution", destination, execution_context, {IMMERSX_IMAGE: "immersx"})
     return plan
 

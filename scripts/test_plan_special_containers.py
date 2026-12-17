@@ -15,13 +15,13 @@ EXECUTION_TREE = "2" * 40
 
 class SpecialContainerPlanTest(unittest.TestCase):
     def setUp(self):
-        self.revisions = dict.fromkeys([*planner.REPOSITORIES, "execution"], REVISION)
-        self.refs = dict.fromkeys(planner.REPOSITORIES, "main")
+        self.revisions = dict.fromkeys([*planner.UPSTREAM_IMAGES, "execution"], REVISION)
+        self.refs = dict.fromkeys(planner.UPSTREAM_IMAGES, "main")
         self.metadata = {}
         self.images = {}
 
-        for index, (component, repository) in enumerate(planner.REPOSITORIES.items(), 1):
-            self.register(component, f"ghcr.io/{repository.lower()}", str(index) * 64)
+        for index, (component, image) in enumerate(planner.UPSTREAM_IMAGES.items(), 1):
+            self.register(component, f"ghcr.io/{image}", str(index) * 64)
         self.register("execution", IMAGE, "6" * 64)
 
     def register(self, component, repository, digest):
@@ -57,6 +57,10 @@ class SpecialContainerPlanTest(unittest.TestCase):
 
     def test_reuses_the_complete_stack(self):
         self.assertEqual(self.misses(), [])
+
+    def test_registry_paths_match_published_packages(self):
+        self.assertEqual(planner.UPSTREAM_IMAGES["coral"], "2listic/coral-cpp")
+        self.assertEqual(planner.UPSTREAM_IMAGES["dealiix-platform"], "2listic/dealiix-platform")
 
     def test_platform_revision_only_builds_platform(self):
         self.revisions["dealiix-platform"] = "3" * 40
