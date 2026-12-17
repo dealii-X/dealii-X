@@ -1,0 +1,40 @@
+x-pulmonary-service: &pulmonary-service
+  user: root
+  entrypoint: ["/bin/bash", "/opt/virtual-human/pulmonary-service.sh", "serve"]
+  healthcheck:
+    test: ["CMD", "bash", "-c", "read -r name </proc/1/comm && test \"$$name\" = sshd"]
+    interval: 3s
+    timeout: 2s
+    retries: 10
+  volumes:
+    - ./.dealiix-tutorial/shared-data:/app/shared-data
+    - ./.dealiix-tutorial/ssh/id_ed25519.pub:/run/tutorial-user-key.pub:ro
+    - ./workflows/virtual-human:/opt/virtual-human:ro
+    - pulmonary-known-hosts:/run/tutorial-pulmonary
+
+services:
+  coral-ssh-slurm:
+    depends_on:
+      pulmonary-fourc:
+        condition: service_healthy
+      pulmonary-exadg:
+        condition: service_healthy
+    volumes:
+      - pulmonary-known-hosts:/run/tutorial-pulmonary:ro
+
+  pulmonary-fourc:
+    <<: *pulmonary-service
+    image: ${VH_FOURC_RUNTIME_IMAGE:-dealiix/virtual-human-pulmonary:runtime-d233316}
+    platform: ${VH_FOURC_RUNTIME_PLATFORM:-linux/amd64}
+    environment:
+      VH_PULMONARY_STAGE: fourc
+
+  pulmonary-exadg:
+    <<: *pulmonary-service
+    image: ${VH_EXADG_RUNTIME_IMAGE:-dealiix/virtual-human-alveolar:dcbfa96}
+    platform: ${VH_EXADG_RUNTIME_PLATFORM:-linux/amd64}
+    environment:
+      VH_PULMONARY_STAGE: exadg
+
+volumes:
+  pulmonary-known-hosts:

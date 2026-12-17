@@ -3,3 +3,4 @@
 
 # Local tutorial data, SSH keys and platform settings
 /.dealiix-tutorial/
+/workflows/virtual-human/.workflow-services/
