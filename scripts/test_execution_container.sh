@@ -19,7 +19,7 @@ trap 'cleanup "$?"' EXIT
 for ((attempt = 1; attempt <= 30; attempt++)); do
   if docker exec "$backend" ssh -i /tutorial-ssh/id_ed25519 \
     -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=2 \
-    root@localhost 'coral-release --help >/dev/null && scontrol ping'; then
+    root@localhost 'coral-cpp-release --help >/dev/null && scontrol ping'; then
     timeout 60 docker exec "$backend" srun --mpi=none -n 1 /bin/true
     exit
   fi

@@ -15,13 +15,13 @@ EXECUTION_TREE = "2" * 40
 
 class SpecialContainerPlanTest(unittest.TestCase):
     def setUp(self):
-        self.revisions = dict.fromkeys([*planner.REPOSITORIES, "execution"], REVISION)
-        self.refs = dict.fromkeys(planner.REPOSITORIES, "main")
+        self.revisions = dict.fromkeys([*planner.UPSTREAM_IMAGES, "execution"], REVISION)
+        self.refs = dict.fromkeys(planner.UPSTREAM_IMAGES, "main")
         self.metadata = {}
         self.images = {}
 
-        for index, (component, repository) in enumerate(planner.REPOSITORIES.items(), 1):
-            self.register(component, f"ghcr.io/{repository.lower()}", str(index) * 64)
+        for index, (component, image) in enumerate(planner.UPSTREAM_IMAGES.items(), 1):
+            self.register(component, f"ghcr.io/{image}", str(index) * 64)
         self.register("execution", IMAGE, "6" * 64)
 
     def register(self, component, repository, digest):

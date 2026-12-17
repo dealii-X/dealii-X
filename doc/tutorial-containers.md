@@ -9,17 +9,17 @@ docker compose pull
 docker compose up -d --no-build
 ```
 
-Open the platform through noVNC at <http://localhost:6080> and Coral Visualizer
+Open Coral through noVNC at <http://localhost:6080> and Coral Visualizer
 at <http://localhost:8008>. The shared work directory on the host is
-`.dealiix-tutorial/shared-data`. The platform uses examples copied from the same
+`.dealiix-tutorial/shared-data`. Coral uses examples copied from the same
 ImmersX image that runs the backend, so those examples follow the selected
 ImmersX tag. Stop the stack with `docker compose down`.
 
 ## Development and release tags
 
 The development Compose uses `main` for ImmersX, the dealii-X execution
-service, Coral Visualizer, and Platform. The execution service builds from
-the published ImmersX `main` image, which supplies Coral, MetricFlowX, and the
+service, Coral Visualizer, and Coral. The execution service builds from
+the published ImmersX `main` image, which supplies coral-cpp, MetricFlowX, and the
 ImmersX plugins.
 
 For a stable deployment, check out the dealii-X release tag and download
@@ -44,7 +44,7 @@ the desired tag and `DEALIIX_TAG=local`, then run
 Configure the local ports with `CORAL_SSH_PORT`, `VISUALIZER_PORT`, or
 `PLATFORM_PORT`. The defaults are 2222, 8008, and 6080, bound to loopback.
 
-## Platform settings
+## Coral settings
 
 If the platform image has no configured remote target, use these settings:
 
@@ -52,7 +52,7 @@ If the platform image has no configured remote target, use these settings:
 | --- | --- |
 | Host and port | `coral-ssh-slurm`, `22` |
 | Username and SSH key | `root`, `/run/tutorial-ssh/id_ed25519` |
-| Coral command | `/usr/local/bin/coral-release` |
+| Coral command | `/usr/local/bin/coral-cpp-release` |
 | 2D plugin | `/opt/dealiix/immersx/Release/lib/immersx/coral/libcoral_backend_immersx_2.so` |
 | Work directory | `/app/shared-data` |
 | MPI launcher | `srun` |
@@ -62,8 +62,8 @@ Run **Validate & Sync**, then open an example from
 `/opt/dealiix/immersx/coral/examples`. VTK output in the shared work directory
 is visible to Coral Visualizer under `/deploy/data`.
 
-The Platform publication and end-to-end checks are tracked in
-[Platform #259](https://github.com/2listic/coral/issues/259).
+The Coral publication and end-to-end checks are tracked in
+[Coral #259](https://github.com/2listic/coral/issues/259).
 Native ARM64 Visualizer publication is tracked in
 [Visualizer #47](https://github.com/2listic/coral-visualizer/issues/47).
 Select image tags available for your host architecture.

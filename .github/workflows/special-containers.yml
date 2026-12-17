@@ -9,7 +9,7 @@ on:
         required: true
         type: string
       coral_ref:
-        description: 2listic/coral branch, SHA, or tag
+        description: 2listic/coral-cpp branch, SHA, or tag
         required: true
         type: string
         default: main
@@ -24,7 +24,7 @@ on:
         type: string
         default: master
       platform_ref:
-        description: 2listic/dealiiX-platform branch, SHA, or tag
+        description: 2listic/coral branch, SHA, or tag
         required: true
         type: string
         default: main
@@ -102,10 +102,10 @@ jobs:
             printf '%s=%s\n' "$name" "$sha" >> "$GITHUB_OUTPUT"
             printf -- "- \`%s\` at \`%s\`\n" "$repo" "$sha" >> "$GITHUB_STEP_SUMMARY"
           }
-          resolve coral 2listic/coral "$CORAL_REF"
+          resolve coral 2listic/coral-cpp "$CORAL_REF"
           resolve metric_flow_x luca-heltai/metric-flow-x "$METRIC_FLOW_X_REF"
           resolve immersx luca-heltai/immersx "$IMMERSX_REF"
-          resolve platform 2listic/dealiiX-platform "$PLATFORM_REF"
+          resolve platform 2listic/coral "$PLATFORM_REF"
           resolve visualizer 2listic/coral-visualizer "$VISUALIZER_REF"
 
       - uses: actions/checkout@v4
@@ -159,7 +159,7 @@ jobs:
       - uses: actions/checkout@v4
         if: fromJSON(needs.prepare.outputs.plan)['coral'].source == ''
         with:
-          repository: 2listic/coral
+          repository: 2listic/coral-cpp
           ref: ${{ needs.prepare.outputs.coral }}
           path: sources/coral
           submodules: recursive
@@ -181,7 +181,7 @@ jobs:
       - uses: actions/checkout@v4
         if: fromJSON(needs.prepare.outputs.plan)['dealiix-platform'].source == ''
         with:
-          repository: 2listic/dealiiX-platform
+          repository: 2listic/coral
           ref: ${{ needs.prepare.outputs.platform }}
           path: sources/dealiix-platform
           persist-credentials: false
