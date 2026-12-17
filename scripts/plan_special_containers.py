@@ -16,7 +16,7 @@ UPSTREAM_IMAGES = {
     "coral": "2listic/coral-cpp",
     "metric-flow-x": "luca-heltai/metric-flow-x",
     "immersx": "luca-heltai/immersx",
-    "dealiix-platform": "2listic/dealiiX-platform",
+    "dealiix-platform": "2listic/dealiix-platform",
     "coral-visualizer": "2listic/coral-visualizer",
 }
 ARCHITECTURES = ("amd64", "arm64")
