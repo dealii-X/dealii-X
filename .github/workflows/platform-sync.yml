@@ -28,9 +28,9 @@ jobs:
 
           project_items='orgs/dealii-X/projectsV2/2/items'
           repos=(
-            2listic/coral
+            2listic/coral-cpp
             2listic/coral-visualizer
-            2listic/dealiiX-platform
+            2listic/coral
             luca-heltai/immersx
             luca-heltai/metric-flow-x
           )

@@ -48,7 +48,7 @@ ENV PATH="/opt/workflow-service/venv/bin:${PATH}"
 # The base provides Electron/noVNC. Build the editor that supports the saved
 # workflow's instance file ports and shared output groups.
 RUN curl -fsSL --retry 3 "https://codeload.github.com/2listic/coral/tar.gz/${PLATFORM_UI_REV}" -o /tmp/platform-ui.tar.gz \
-    && platform_ui_root="dealiiX-platform-${PLATFORM_UI_REV}" \
+    && platform_ui_root="coral-${PLATFORM_UI_REV}" \
     && tar -xzf /tmp/platform-ui.tar.gz -C /opt/dealiix-platform --strip-components=1 \
         "$platform_ui_root/package.json" "$platform_ui_root/package-lock.json" "$platform_ui_root/index.html" \
         "$platform_ui_root/electron" "$platform_ui_root/src" "$platform_ui_root/protocol" \

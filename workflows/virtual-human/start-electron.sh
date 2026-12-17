@@ -6,7 +6,7 @@ repo=$(cd "$workflow/../.." && pwd -P)
 state="$repo/.dealiix-tutorial"
 platform=${1:-"$repo/tools/coral"}
 if [[ $# -gt 1 ]]; then
-  printf 'Usage: %s [/path/to/dealiiX-platform]\n' "$0" >&2
+  printf 'Usage: %s [/path/to/coral]\n' "$0" >&2
   exit 2
 fi
 if [[ $# == 0 && ! -f "$platform/package.json" ]]; then

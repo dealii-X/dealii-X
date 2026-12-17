@@ -16,7 +16,12 @@ RUN mkdir -p /run/sshd /root/.ssh /var/log/slurm /var/spool/slurmctld \
 COPY slurm.conf slurmdbd.conf cgroup.conf /etc/slurm/
 COPY --chmod=755 entrypoint.sh /usr/local/bin/dealiix-execution
 RUN chmod 600 /etc/slurm/slurmdbd.conf \
-    && test -x /usr/local/bin/coral-release \
+    && for config in release debug; do \
+         if [ ! -x "/usr/local/bin/coral-cpp-$config" ]; then \
+           ln -s "coral-$config" "/usr/local/bin/coral-cpp-$config"; \
+         fi; \
+         test -x "/usr/local/bin/coral-cpp-$config" || exit 1; \
+       done \
     && test -f /opt/immersx/lib/immersx/coral/libcoral_backend_immersx_2.so \
     && mkdir -p /opt/dealiix/immersx \
     && ln -s /opt/immersx /opt/dealiix/immersx/Release \

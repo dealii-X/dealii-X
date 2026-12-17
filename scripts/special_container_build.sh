@@ -56,7 +56,7 @@ if [[ -z "$immersx_source" ]]; then
       exit 1
     fi
   done
-  build_component coral 2listic/coral Dockerfile
+  build_component coral 2listic/coral-cpp Dockerfile
   build_component metric-flow-x luca-heltai/metric-flow-x Dockerfile
   coral_image=$(component_image coral)
   metric_flow_x_image=$(component_image metric-flow-x)
@@ -67,7 +67,7 @@ if [[ -z "$immersx_source" ]]; then
     --label "io.github.luca-heltai.immersx.metric-flow-x-image=$metric_flow_x_image"
 fi
 
-build_component dealiix-platform 2listic/dealiiX-platform docker/platform.Dockerfile
+build_component dealiix-platform 2listic/coral docker/platform.Dockerfile
 build_component coral-visualizer 2listic/coral-visualizer Dockerfile
 
 execution_source=$(reused_image execution)
