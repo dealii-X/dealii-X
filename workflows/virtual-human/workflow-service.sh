@@ -2,10 +2,10 @@
 set -euo pipefail
 
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-revision=5383d38d73e4e2fe6730e55b629b668aa7cc95f8
+revision=4c60a6a76e6b3f241db413eeaa49236c59efb358
 cache="$workflow/.workflow-services"
 service="$cache/$revision-runtime"
-entry=tools/orchestrator/orchestrator
+entry=backend/orchestrator
 
 if [[ ${1:-} == --prepare ]]; then
   if [[ -x "$service/$entry" ]]; then
@@ -17,15 +17,15 @@ if [[ ${1:-} == --prepare ]]; then
   mkdir "$scratch/source"
   platform="$workflow/../../tools/coral"
   if [[ -f "$platform/$entry" ]] && git -C "$platform" cat-file -e "$revision^{commit}" 2>/dev/null; then
-    git -C "$platform" archive "$revision" tools/orchestrator schemas |
-      tar --exclude=tools/orchestrator/examples -xf - -C "$scratch/source"
+    git -C "$platform" archive "$revision" backend schemas |
+      tar --exclude=backend/examples -xf - -C "$scratch/source"
   else
     archive="$scratch/platform.tar.gz"
     curl --fail --location --silent --show-error --retry 3 \
       "https://codeload.github.com/2listic/coral/tar.gz/$revision" -o "$archive"
-    archive_root="dealiiX-platform-$revision"
-    tar --exclude="*/tools/orchestrator/examples" -xzf "$archive" -C "$scratch/source" --strip-components=1 \
-      "$archive_root/tools/orchestrator" "$archive_root/schemas"
+    archive_root="coral-$revision"
+    tar --exclude="*/backend/examples" -xzf "$archive" -C "$scratch/source" --strip-components=1 \
+      "$archive_root/backend" "$archive_root/schemas"
   fi
   test -x "$scratch/source/$entry"
   python3 - "$scratch/source" "$service" <<'PY'
