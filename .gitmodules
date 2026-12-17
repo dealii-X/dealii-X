@@ -25,7 +25,7 @@
 	url = git@github.com:luca-heltai/metric-flow-x.git
 [submodule "tools/dealiiX-platform"]
 	path = tools/dealiiX-platform
-	url = git@github.com:2listic/dealiiX-platform.git
+	url = https://github.com/2listic/coral.git
 [submodule "applications/lungs/4C"]
 	path = applications/lungs/4C
 	url = git@github.com:4C-multiphysics/4C.git
