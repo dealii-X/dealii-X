@@ -4,7 +4,7 @@ Node-based graphical interface for composing workflows, launching runs on
 remote HPC systems, and sharing execution graphs across users.
 
 <div class="repo-placeholder">
-- CORAL - Computational Object-oriented Representation And Library: https://github.com/2listic/coral/
+- CORAL - Computational Object-oriented Representation And Library: https://github.com/2listic/coral-cpp/
 </div>
 
 - Focus: graphical workflow authoring, remote execution, and collaborative graph sharing.
