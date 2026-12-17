@@ -13,7 +13,7 @@ Use the Platform checkout pinned by this branch. Provide Python with the orchest
 ~~~sh
 mkdir -p /tmp/vh-authoring-assets
 node workflows/virtual-human/author-demo.mjs /tmp/vh-authoring-mcp \
-  --platform /path/to/dealiiX-platform \
+  --platform /path/to/coral \
   --python /path/to/backend-venv/bin/python \
   --native-assets /tmp/vh-authoring-assets
 ~~~
@@ -27,7 +27,7 @@ Start from an empty graph. Load the backend settings preset in **Settings → Ba
 Open **Configure dashboard**. Add the exposed inputs, run controls and status, and one result panel per group. The result picker lists files declared by solvers even when their ports are internal to the groups. Save the dashboard with the graph. The Electron smoke test exercises the editor from a blank canvas and performs preflight on the saved file. It never submits a run.
 
 ~~~sh
-DEALIIX_FRONTEND=/path/to/dealiiX-platform \
+DEALIIX_FRONTEND=/path/to/coral \
 PYTHON=/path/to/backend-venv/bin/python \
 node workflows/virtual-human/simple-authoring-e2e.cjs
 ~~~
