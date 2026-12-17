@@ -9,7 +9,7 @@ const { createRequire } = require('node:module')
 const { execFileSync } = require('node:child_process')
 
 const state = path.resolve(__dirname, '../../.dealiix-tutorial')
-const desktop = path.resolve(process.env.DEALIIX_FRONTEND || path.join(__dirname, '../../tools/dealiiX-platform'))
+const desktop = path.resolve(process.env.DEALIIX_FRONTEND || path.join(__dirname, '../../tools/coral'))
 const configuration = path.join(state, 'shared-data/virtual-human/backend.config.json')
 const deps = createRequire(path.join(desktop, 'package.json'))
 const { _electron, expect } = deps('@playwright/test')

@@ -2,7 +2,10 @@
 set -euo pipefail
 
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-coral=${VH_CORAL_EXECUTABLE:-/usr/local/bin/coral-release}
+coral=${VH_CORAL_EXECUTABLE:-/usr/local/bin/coral-cpp-release}
+if [[ -z ${VH_CORAL_EXECUTABLE:-} && ! -x "$coral" ]]; then
+  coral=/usr/local/bin/coral-release
+fi
 plugin=${VH_BRAIN_CORAL_PLUGIN:-/opt/virtual-human-brain/lib/libvirtual_human_brain_coral.so}
 parameters=$(realpath "${1:?Supply the checked brain PRM}")
 

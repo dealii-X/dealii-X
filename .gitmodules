@@ -23,8 +23,8 @@
 [submodule "applications/circulation/metric-flow-x"]
 	path = applications/circulation/metric-flow-x
 	url = git@github.com:luca-heltai/metric-flow-x.git
-[submodule "tools/dealiiX-platform"]
-	path = tools/dealiiX-platform
+[submodule "tools/coral"]
+	path = tools/coral
 	url = https://github.com/2listic/coral.git
 	branch = python-contract-desktop
 [submodule "applications/lungs/4C"]
