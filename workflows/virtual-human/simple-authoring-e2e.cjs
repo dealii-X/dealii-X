@@ -9,7 +9,7 @@ const { createRequire } = require('node:module')
 const { execFileSync } = require('node:child_process')
 
 async function main() {
-  const desktop = path.resolve(process.env.DEALIIX_FRONTEND || path.join(__dirname, '../../tools/dealiiX-platform'))
+  const desktop = path.resolve(process.env.DEALIIX_FRONTEND || path.join(__dirname, '../../tools/coral'))
   const deps = createRequire(path.join(desktop, 'package.json'))
   const { _electron, expect } = deps('@playwright/test')
   const trial = fs.mkdtempSync(path.join(os.tmpdir(), 'vh-simple-electron-'))

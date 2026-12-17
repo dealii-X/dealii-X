@@ -15,7 +15,7 @@ const { values, positionals } = parseArgs({
 })
 assert.equal(positionals.length, 1, 'Usage: node author-demo.mjs DESTINATION [--platform PATH] [--python PYTHON] [--native-assets PATH]')
 const output = resolve(positionals[0])
-const platform = resolve(values.platform ?? join(import.meta.dirname, '../../tools/dealiiX-platform'))
+const platform = resolve(values.platform ?? join(import.meta.dirname, '../../tools/coral'))
 const require = createRequire(join(platform, 'package.json'))
 const { Client } = require('@modelcontextprotocol/client')
 const { StdioClientTransport } = require('@modelcontextprotocol/client/stdio')
