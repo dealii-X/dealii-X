@@ -413,7 +413,7 @@ services; Slurm manages cluster jobs.
 ## Upstream tracking
 
 - [MetricFlowX #10](https://github.com/luca-heltai/metric-flow-x/issues/10)
-- [Platform #240](https://github.com/2listic/dealiiX-platform/issues/240)
+- [Platform #240](https://github.com/2listic/coral/issues/240)
 - [deal.II #20306](https://github.com/dealii/dealii/issues/20306)
 - [ExaBrain #3](https://github.com/BRAINIACS-Group/ExaBrain/issues/3)
 - [Polydeal #160](https://github.com/fdrmrc/Polydeal/issues/160)
