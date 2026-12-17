@@ -52,7 +52,7 @@ If the platform image has no configured remote target, use these settings:
 | --- | --- |
 | Host and port | `coral-ssh-slurm`, `22` |
 | Username and SSH key | `root`, `/run/tutorial-ssh/id_ed25519` |
-| Coral command | `/usr/local/bin/coral-release` |
+| Coral command | `/usr/local/bin/coral-cpp-release` |
 | 2D plugin | `/opt/dealiix/immersx/Release/lib/immersx/coral/libcoral_backend_immersx_2.so` |
 | Work directory | `/app/shared-data` |
 | MPI launcher | `srun` |
