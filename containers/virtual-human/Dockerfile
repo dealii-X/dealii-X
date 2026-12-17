@@ -35,7 +35,7 @@ USER root
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl openssh-client python3-venv \
     && rm -rf /var/lib/apt/lists/* \
-    && curl -fsSL --retry 3 "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/${PLATFORM_REV}" -o /tmp/platform.tar.gz \
+    && curl -fsSL --retry 3 "https://codeload.github.com/2listic/coral/tar.gz/${PLATFORM_REV}" -o /tmp/platform.tar.gz \
     && mkdir -p /opt/workflow-service \
     && tar -xzf /tmp/platform.tar.gz -C /opt/workflow-service --strip-components=1 --wildcards --exclude='*/tools/orchestrator/examples' \
         '*/tools/orchestrator/*' '*/schemas/*' \
@@ -46,7 +46,7 @@ ENV PATH="/opt/workflow-service/venv/bin:${PATH}"
 
 # The base provides Electron/noVNC. Build the editor that supports the saved
 # workflow's instance file ports and shared output groups.
-RUN curl -fsSL --retry 3 "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/${PLATFORM_UI_REV}" -o /tmp/platform-ui.tar.gz \
+RUN curl -fsSL --retry 3 "https://codeload.github.com/2listic/coral/tar.gz/${PLATFORM_UI_REV}" -o /tmp/platform-ui.tar.gz \
     && platform_ui_root="dealiiX-platform-${PLATFORM_UI_REV}" \
     && tar -xzf /tmp/platform-ui.tar.gz -C /opt/dealiix-platform --strip-components=1 \
         "$platform_ui_root/package.json" "$platform_ui_root/package-lock.json" "$platform_ui_root/index.html" \
