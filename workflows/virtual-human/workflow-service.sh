@@ -22,7 +22,7 @@ if [[ ${1:-} == --prepare ]]; then
   else
     archive="$scratch/platform.tar.gz"
     curl --fail --location --silent --show-error --retry 3 \
-      "https://codeload.github.com/2listic/dealiiX-platform/tar.gz/$revision" -o "$archive"
+      "https://codeload.github.com/2listic/coral/tar.gz/$revision" -o "$archive"
     archive_root="dealiiX-platform-$revision"
     tar --exclude="*/tools/orchestrator/examples" -xzf "$archive" -C "$scratch/source" --strip-components=1 \
       "$archive_root/tools/orchestrator" "$archive_root/schemas"
