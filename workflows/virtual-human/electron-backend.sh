@@ -14,5 +14,5 @@ if [[ ${1:-} == --configuration ]]; then
 fi
 
 exec "$workflow/compose.sh" -f "$workflow/compose.electron.yaml" exec -T \
-  -e DEALIIX_REGISTRY_PROGRESS electron-backend \
+  -e CORAL_REGISTRY_PROGRESS electron-backend \
   /opt/virtual-human/workflow-service.sh "$@"

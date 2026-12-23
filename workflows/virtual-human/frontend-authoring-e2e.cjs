@@ -51,8 +51,8 @@ async function main() {
       ...process.env,
       E2E_TEST: '1',
       ELECTRON_USERDATA: path.join(trial, 'userdata'),
-      DEALIIX_BACKEND_COMMAND: process.env.DEALIIX_BACKEND_COMMAND || JSON.stringify([path.join(__dirname, 'electron-backend.sh')]),
-      DEALIIX_CONFIGURATION: configuration,
+      CORAL_BACKEND_COMMAND: process.env.CORAL_BACKEND_COMMAND || JSON.stringify([path.join(__dirname, 'electron-backend.sh')]),
+      CORAL_CONFIGURATION: configuration,
     },
   })
   const issues = []

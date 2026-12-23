@@ -2,7 +2,7 @@
 set -euo pipefail
 
 workflow=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-revision=4c60a6a76e6b3f241db413eeaa49236c59efb358
+revision=01619cba76c43f3433ae700b5c004db2270f815f
 cache="$workflow/.workflow-services"
 service="$cache/$revision-runtime"
 entry=backend/orchestrator
@@ -15,7 +15,7 @@ if [[ ${1:-} == --prepare ]]; then
   scratch=$(mktemp -d "$cache/.download.XXXXXX")
   trap 'rm -rf "$scratch"' EXIT
   mkdir "$scratch/source"
-  platform="$workflow/../../tools/coral"
+  platform=${VH_WORKFLOW_SERVICE_SOURCE:-"$workflow/../../tools/coral"}
   if [[ -f "$platform/$entry" ]] && git -C "$platform" cat-file -e "$revision^{commit}" 2>/dev/null; then
     git -C "$platform" archive "$revision" backend schemas |
       tar --exclude=backend/examples -xf - -C "$scratch/source"

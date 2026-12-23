@@ -59,12 +59,12 @@ printf '%s\n' '{"version":1,"operation":"describe"}' |
 
 shared="$state/shared-data/virtual-human"
 export ELECTRON_USERDATA="$state/electron-dev"
-export DEALIIX_BACKEND_COMMAND
-DEALIIX_BACKEND_COMMAND=$(jq -cn --arg command "$workflow/electron-backend.sh" '[$command]')
-export DEALIIX_CONFIGURATION="$shared/backend.config.json"
-export DEALIIX_SETTINGS_PRESET="$state/electron-dev-preset.json"
+export CORAL_BACKEND_COMMAND
+CORAL_BACKEND_COMMAND=$(jq -cn --arg command "$workflow/electron-backend.sh" '[$command]')
+export CORAL_CONFIGURATION="$shared/backend.config.json"
+export CORAL_SETTINGS_PRESET="$state/electron-dev-preset.json"
 visualizer=$("$workflow/compose.sh" port coral-visualizer 8080)
-jq -n --arg url "http://$visualizer" '{settings:{urlVisualizer:$url}}' > "$DEALIIX_SETTINGS_PRESET"
+jq -n --arg url "http://$visualizer" '{settings:{urlVisualizer:$url}}' > "$CORAL_SETTINGS_PRESET"
 printf 'Network: %s/%s\n' "$shared" "${VH_NETWORK_FILE:-virtual-human.network.json}"
 
 exec npm run dev
