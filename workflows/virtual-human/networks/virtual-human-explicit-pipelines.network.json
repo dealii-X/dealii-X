@@ -1,0 +1,1542 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "double": {
+        "inputs": {
+          "value": {
+            "type": "double",
+            "configuration_path": [
+              "value"
+            ],
+            "name": "value"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "double",
+            "name": "self"
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      },
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::MetricFlowXNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "terminals": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "terminals"
+          },
+          "waveform": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "waveform"
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "orchestrator::file",
+            "file_path": "output/zav.pvd",
+            "name": "result · output/zav.pvd"
+          }
+        }
+      },
+      "orchestrator::ImmersXLiverNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "vascular_manifest": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "vascular_manifest"
+          },
+          "inflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inflow"
+          },
+          "ivc_pressure": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "ivc_pressure"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::BrainCoralCpp": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "inputs": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inputs"
+          },
+          "workflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "workflow"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::AtlasLungMaterial": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::AtlasLungDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::FourC": {
+        "inputs": {
+          "deck": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "deck"
+          }
+        },
+        "outputs": {
+          "native_structure": {
+            "type": "orchestrator::file",
+            "file_path": "lung-structure.pvd",
+            "name": "native_structure · lung-structure.pvd"
+          }
+        }
+      },
+      "orchestrator::AlveolarDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::ExaDGAlveolar": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "macroscopic": {
+            "type": "orchestrator::file",
+            "file_path": "output/cell_macroscopic_quantities.txt",
+            "name": "macroscopic · output/cell_macroscopic_quantities.txt"
+          }
+        }
+      },
+      "orchestrator::PerivascularExaBrain": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "forcing": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "forcing"
+          },
+          "reference": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "reference"
+          },
+          "selection": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "selection"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "series": {
+            "type": "orchestrator::file",
+            "name": "series"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "5": {
+        "kind": "registered",
+        "type": "double",
+        "name": "Start time (s)",
+        "position": {
+          "x": 0,
+          "y": 304.25
+        },
+        "configuration": {
+          "value": "0.10",
+          "output_value": "{value}"
+        }
+      },
+      "6": {
+        "kind": "registered",
+        "type": "double",
+        "name": "End time (s)",
+        "position": {
+          "x": 3,
+          "y": 536.25
+        },
+        "configuration": {
+          "value": "0.105",
+          "output_value": "{value}"
+        }
+      },
+      "11": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Simulation Parameters",
+        "position": {
+          "x": 397,
+          "y": 337.75
+        },
+        "id": "simulation-parameters",
+        "outputs": {
+          "Simulation settings": {
+            "node": "4",
+            "port": "Read by"
+          }
+        },
+        "inputs": {
+          "3:condition": {
+            "node": "3",
+            "port": "condition"
+          },
+          "3:size": {
+            "node": "3",
+            "port": "size"
+          },
+          "3:start_s": {
+            "node": "3",
+            "port": "start_s"
+          },
+          "3:end_s": {
+            "node": "3",
+            "port": "end_s"
+          }
+        },
+        "workflow": {
+          "nodes": {
+            "3": {
+              "kind": "registered",
+              "type": "orchestrator::Parameters",
+              "name": "Parameters",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "configuration": {
+                "parameters": {
+                  "condition": "normal_pressure",
+                  "size": "tiny",
+                  "start_s": "0.10",
+                  "end_s": "0.105"
+                }
+              },
+              "instance_ports": {
+                "inputs": [
+                  {
+                    "name": "condition",
+                    "port_id": "condition",
+                    "configuration_path": [
+                      "parameters",
+                      "condition"
+                    ],
+                    "type": "selection",
+                    "choices": [
+                      "normal_pressure",
+                      "severe_hypertension"
+                    ]
+                  },
+                  {
+                    "name": "size",
+                    "port_id": "size",
+                    "configuration_path": [
+                      "parameters",
+                      "size"
+                    ],
+                    "type": "selection",
+                    "choices": [
+                      "tiny",
+                      "small",
+                      "medium",
+                      "large",
+                      "exascale"
+                    ]
+                  },
+                  {
+                    "name": "start_s",
+                    "port_id": "start_s",
+                    "configuration_path": [
+                      "parameters",
+                      "start_s"
+                    ],
+                    "type": "double"
+                  },
+                  {
+                    "name": "end_s",
+                    "port_id": "end_s",
+                    "configuration_path": [
+                      "parameters",
+                      "end_s"
+                    ],
+                    "type": "double"
+                  }
+                ]
+              }
+            },
+            "4": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "Simulation-settings.json",
+              "position": {
+                "x": 431,
+                "y": 83.5
+              },
+              "configuration": {
+                "path": "simulation-settings.json",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "3",
+                "port": "Output files"
+              },
+              "target": {
+                "node": "4",
+                "port": "Produced by"
+              }
+            }
+          }
+        }
+      },
+      "12": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "Systemic port samples",
+        "position": {
+          "x": 2054,
+          "y": 460
+        },
+        "configuration": {
+          "path": "downstream.csv",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "z-anatomy-paper/cardiosystemic"
+        }
+      },
+      "27": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Heart · iHeart forcing",
+        "position": {
+          "x": 882,
+          "y": 494.25
+        },
+        "id": "heart",
+        "outputs": {
+          "iHeart PVD": {
+            "node": "heart-animation",
+            "port": "iHeart PVD"
+          },
+          "iHeart CSV": {
+            "node": "14",
+            "port": "Read by"
+          }
+        },
+        "inputs": {
+          "Simulation settings": {
+            "node": "2",
+            "port": "input_1"
+          },
+          "Heart animation settings": {
+            "node": "heart-animation",
+            "port": "Simulation settings"
+          }
+        },
+        "link": {
+          "path": "explicit-pipelines/virtual-human-organ-heart.network.json"
+        }
+      },
+      "28": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Systemic · detailed Z-Anatomy",
+        "position": {
+          "x": 1397,
+          "y": 432
+        },
+        "id": "circulation",
+        "outputs": {
+          "circulation-simulation:7:output_1": {
+            "node": "systemic-probes",
+            "port": "Systemic port samples"
+          }
+        },
+        "inputs": {
+          "circulation-simulation:7:input_1": {
+            "node": "systemic-inputs",
+            "port": "Simulation settings"
+          },
+          "iHeart CSV": {
+            "node": "systemic-inputs",
+            "port": "iHeart CSV"
+          }
+        },
+        "link": {
+          "path": "explicit-pipelines/virtual-human-organ-systemic-circulation.network.json"
+        }
+      },
+      "29": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Liver · ImmersX",
+        "position": {
+          "x": 2547.5,
+          "y": 0
+        },
+        "id": "liver",
+        "outputs": {},
+        "inputs": {
+          "liver-simulation:8:input_1": {
+            "node": "liver-anatomy",
+            "port": "Simulation settings"
+          },
+          "liver-simulation:8:input_2": {
+            "node": "liver-boundary",
+            "port": "Systemic port samples"
+          }
+        },
+        "link": {
+          "path": "explicit-pipelines/virtual-human-organ-liver.network.json"
+        }
+      },
+      "30": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Brain · CORAL / ImmersX",
+        "position": {
+          "x": 2541,
+          "y": 239
+        },
+        "id": "brain",
+        "outputs": {},
+        "inputs": {
+          "brain-simulation:9:input_1": {
+            "node": "brain-anatomy",
+            "port": "Simulation settings"
+          },
+          "brain-simulation:9:input_2": {
+            "node": "brain-boundary",
+            "port": "Systemic port samples"
+          }
+        },
+        "link": {
+          "path": "explicit-pipelines/virtual-human-organ-brain.network.json"
+        }
+      },
+      "33": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Lungs · 4C and Z-Anatomy",
+        "position": {
+          "x": 1432,
+          "y": 879.5
+        },
+        "id": "fourc-simulation",
+        "outputs": {
+          "Lung sampling geometry": {
+            "node": "lung-meshing",
+            "port": "Output 1"
+          },
+          "Lung case settings": {
+            "node": "lung-model-settings",
+            "port": "Lung case and sampling parameters"
+          },
+          "4C lung solution": {
+            "node": "lung-solver",
+            "port": "Lung deformation time series"
+          }
+        },
+        "inputs": {
+          "iHeart case and time window": {
+            "node": "lung-forcing",
+            "port": "Simulation settings"
+          },
+          "iHeart CSV": {
+            "node": "lung-forcing",
+            "port": "iHeart CSV"
+          },
+          "4C deck settings": {
+            "node": "lung-model-settings",
+            "port": "Simulation settings"
+          }
+        },
+        "link": {
+          "path": "explicit-pipelines/virtual-human-organ-lungs.network.json"
+        }
+      },
+      "35": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Alveolar cell · ExaDG",
+        "position": {
+          "x": 2552,
+          "y": 963.5
+        },
+        "id": "alveolar-exadg",
+        "outputs": {},
+        "inputs": {
+          "4C lung solution": {
+            "node": "sample",
+            "port": "input_1"
+          },
+          "Lung sampling geometry": {
+            "node": "sample",
+            "port": "input_2"
+          },
+          "Lung case settings": {
+            "node": "sample",
+            "port": "input_3"
+          }
+        },
+        "link": {
+          "path": "explicit-pipelines/virtual-human-organ-alveolar-cell.network.json"
+        }
+      },
+      "36": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "Lung sampling geometry",
+        "position": {
+          "x": 2046,
+          "y": 1053.75
+        },
+        "configuration": {
+          "path": "lung-geometry.json.gz",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+        }
+      },
+      "37": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Cardiomyocyte · m4Code",
+        "position": {
+          "x": 1488.5,
+          "y": 259
+        },
+        "id": "cardiomyocyte",
+        "outputs": {},
+        "inputs": {
+          "iHeart PVD": {
+            "node": "render",
+            "port": "heart"
+          }
+        },
+        "link": {
+          "path": "explicit-pipelines/virtual-human-organ-cardiomyocyte.network.json"
+        }
+      },
+      "38": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Perivascular space · ExaBrain M1",
+        "position": {
+          "x": 2548,
+          "y": 678.5
+        },
+        "id": "perivascular",
+        "outputs": {
+          "Perivascular tissue (PVD)": {
+            "node": "series",
+            "port": "Read by"
+          }
+        },
+        "inputs": {
+          "Simulation settings": {
+            "node": "prepare",
+            "port": "settings"
+          },
+          "Systemic port samples": {
+            "node": "prepare",
+            "port": "systemic"
+          }
+        },
+        "link": {
+          "path": "explicit-pipelines/virtual-human-organ-perivascular.network.json"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "5",
+          "port": "self"
+        },
+        "target": {
+          "node": "simulation-parameters",
+          "port": "3:start_s"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "6",
+          "port": "self"
+        },
+        "target": {
+          "node": "simulation-parameters",
+          "port": "3:end_s"
+        }
+      },
+      "2": {
+        "source": {
+          "node": "simulation-parameters",
+          "port": "Simulation settings"
+        },
+        "target": {
+          "node": "heart",
+          "port": "Simulation settings"
+        }
+      },
+      "3": {
+        "source": {
+          "node": "simulation-parameters",
+          "port": "Simulation settings"
+        },
+        "target": {
+          "node": "circulation",
+          "port": "circulation-simulation:7:input_1"
+        }
+      },
+      "4": {
+        "source": {
+          "node": "simulation-parameters",
+          "port": "Simulation settings"
+        },
+        "target": {
+          "node": "liver",
+          "port": "liver-simulation:8:input_1"
+        }
+      },
+      "5": {
+        "source": {
+          "node": "simulation-parameters",
+          "port": "Simulation settings"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-simulation:9:input_1"
+        }
+      },
+      "6": {
+        "source": {
+          "node": "circulation",
+          "port": "circulation-simulation:7:output_1"
+        },
+        "target": {
+          "node": "12",
+          "port": "Produced by"
+        }
+      },
+      "7": {
+        "source": {
+          "node": "12",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "liver",
+          "port": "liver-simulation:8:input_2"
+        }
+      },
+      "8": {
+        "source": {
+          "node": "12",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-simulation:9:input_2"
+        }
+      },
+      "9": {
+        "source": {
+          "node": "heart",
+          "port": "iHeart CSV"
+        },
+        "target": {
+          "node": "circulation",
+          "port": "iHeart CSV"
+        }
+      },
+      "10": {
+        "source": {
+          "node": "simulation-parameters",
+          "port": "Simulation settings"
+        },
+        "target": {
+          "node": "fourc-simulation",
+          "port": "iHeart case and time window"
+        }
+      },
+      "11": {
+        "source": {
+          "node": "simulation-parameters",
+          "port": "Simulation settings"
+        },
+        "target": {
+          "node": "heart",
+          "port": "Heart animation settings"
+        }
+      },
+      "12": {
+        "source": {
+          "node": "fourc-simulation",
+          "port": "4C lung solution"
+        },
+        "target": {
+          "node": "alveolar-exadg",
+          "port": "4C lung solution"
+        }
+      },
+      "13": {
+        "source": {
+          "node": "heart",
+          "port": "iHeart CSV"
+        },
+        "target": {
+          "node": "fourc-simulation",
+          "port": "iHeart CSV"
+        }
+      },
+      "14": {
+        "source": {
+          "node": "simulation-parameters",
+          "port": "Simulation settings"
+        },
+        "target": {
+          "node": "fourc-simulation",
+          "port": "4C deck settings"
+        }
+      },
+      "15": {
+        "source": {
+          "node": "fourc-simulation",
+          "port": "Lung case settings"
+        },
+        "target": {
+          "node": "alveolar-exadg",
+          "port": "Lung case settings"
+        }
+      },
+      "16": {
+        "source": {
+          "node": "fourc-simulation",
+          "port": "Lung sampling geometry"
+        },
+        "target": {
+          "node": "36",
+          "port": "Produced by"
+        }
+      },
+      "17": {
+        "source": {
+          "node": "36",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "alveolar-exadg",
+          "port": "Lung sampling geometry"
+        }
+      },
+      "18": {
+        "source": {
+          "node": "heart",
+          "port": "iHeart PVD"
+        },
+        "target": {
+          "node": "cardiomyocyte",
+          "port": "iHeart PVD"
+        }
+      },
+      "19": {
+        "source": {
+          "node": "12",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "perivascular",
+          "port": "Systemic port samples"
+        }
+      },
+      "20": {
+        "source": {
+          "node": "simulation-parameters",
+          "port": "Simulation settings"
+        },
+        "target": {
+          "node": "perivascular",
+          "port": "Simulation settings"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "dashboard",
+      "views": {
+        "dashboard": {
+          "name": "Virtual Human",
+          "panels": [
+            {
+              "id": "organ-dashboards",
+              "label": "Organs",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "view-heart",
+                  "kind": "dashboard_link",
+                  "label": "Heart",
+                  "view_id": "heart"
+                },
+                {
+                  "id": "view-lungs",
+                  "kind": "dashboard_link",
+                  "label": "Lungs",
+                  "view_id": "lungs"
+                },
+                {
+                  "id": "view-brain",
+                  "kind": "dashboard_link",
+                  "label": "Brain",
+                  "view_id": "brain"
+                },
+                {
+                  "id": "view-liver",
+                  "kind": "dashboard_link",
+                  "label": "Liver",
+                  "view_id": "liver"
+                }
+              ]
+            },
+            {
+              "id": "regional-dashboards",
+              "label": "Circulation and tissies",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "view-circulation",
+                  "kind": "dashboard_link",
+                  "label": "Systemic circulation",
+                  "view_id": "circulation"
+                },
+                {
+                  "id": "view-perivascular",
+                  "kind": "dashboard_link",
+                  "label": "Perivascular space",
+                  "view_id": "perivascular"
+                },
+                {
+                  "id": "view-alveolar",
+                  "kind": "dashboard_link",
+                  "label": "Alveolar cell",
+                  "view_id": "alveolar"
+                },
+                {
+                  "id": "view-cardiomyocyte",
+                  "kind": "dashboard_link",
+                  "label": "Cardiomyocyte",
+                  "view_id": "cardiomyocyte"
+                }
+              ]
+            },
+            {
+              "id": "lung-inputs",
+              "label": "Simulation properties",
+              "grid": {
+                "x": 0,
+                "y": 5,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "f99298b5-8c78-4f8d-a44f-b580ae037b01",
+                  "kind": "inputs",
+                  "label": "Simulation Parameters / Parameters · parameters / size",
+                  "fields": [
+                    {
+                      "node_path": [
+                        "simulation-parameters",
+                        "3"
+                      ],
+                      "configuration_path": [
+                        "parameters",
+                        "size"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "3f1e3a7c-dc89-4f98-a762-9db55220063d",
+                  "kind": "inputs",
+                  "label": "Simulation Parameters / Parameters · parameters / condition",
+                  "fields": [
+                    {
+                      "node_path": [
+                        "simulation-parameters",
+                        "3"
+                      ],
+                      "configuration_path": [
+                        "parameters",
+                        "condition"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "f768b06f-1d5a-4e2d-836f-bce7ff55a14d",
+                  "kind": "inputs",
+                  "label": "Start time (s) · value",
+                  "fields": [
+                    {
+                      "node_path": [
+                        "5"
+                      ],
+                      "configuration_path": [
+                        "value"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "6c07ecef-b813-41fb-a5fb-993d57f9aa2a",
+                  "kind": "inputs",
+                  "label": "End time (s) · value",
+                  "fields": [
+                    {
+                      "node_path": [
+                        "6"
+                      ],
+                      "configuration_path": [
+                        "value"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "execution",
+              "label": "Execution",
+              "grid": {
+                "x": 6,
+                "y": 5,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "run_controls",
+                  "kind": "run_controls"
+                },
+                {
+                  "id": "run_status",
+                  "kind": "run_status"
+                },
+                {
+                  "id": "ef0a3704-8b89-4b07-93d5-11dd8473664a",
+                  "kind": "ai_assistant"
+                },
+                {
+                  "id": "50677586-e4e8-418b-93a4-83751fce68cf",
+                  "kind": "stages"
+                }
+              ]
+            }
+          ]
+        },
+        "heart": {
+          "name": "Heart",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "heart"
+            ],
+            "view_id": "heart"
+          }
+        },
+        "lungs": {
+          "name": "Lungs",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "fourc-simulation"
+            ],
+            "view_id": "dashboard"
+          }
+        },
+        "circulation": {
+          "name": "Systemic circulation",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "circulation"
+            ],
+            "view_id": "circulation"
+          }
+        },
+        "liver": {
+          "name": "Liver",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "liver"
+            ],
+            "view_id": "liver"
+          }
+        },
+        "brain": {
+          "name": "Brain",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "brain"
+            ],
+            "view_id": "brain"
+          }
+        },
+        "alveolar": {
+          "name": "Alveolar cell",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "alveolar-exadg"
+            ],
+            "view_id": "alveolar"
+          }
+        },
+        "cardiomyocyte": {
+          "name": "Cardiomyocyte",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "cardiomyocyte"
+            ],
+            "view_id": "cardiomyocyte"
+          }
+        },
+        "perivascular": {
+          "name": "Perivascular space",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "perivascular"
+            ],
+            "view_id": "perivascular"
+          }
+        },
+        "lungs-4d-ct": {
+          "name": "4D CT lung animation",
+          "panels": [],
+          "linked_source": {
+            "node_path": [
+              "fourc-simulation"
+            ],
+            "view_id": "lungs-4d-ct"
+          }
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "CoralCppDealII": {
+          "node_id": {
+            "value": "CoralCppDealII",
+            "default_value": "CoralCppDealII",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "binary": {
+            "value": "/usr/local/bin/coral-release",
+            "default_value": "/usr/local/bin/coral-release",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "plugin": {
+            "value": "/opt/dealiix/coral/Release/lib/Release/libcoral_backend_dealii.so",
+            "default_value": "/opt/dealiix/coral/Release/lib/Release/libcoral_backend_dealii.so",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "plugin_id": {
+            "value": "dealii",
+            "default_value": "dealii",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Coral C++ · deal.II",
+            "default_value": "Coral C++ · deal.II",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "palette_section": {
+            "value": "CORAL C++",
+            "default_value": "CORAL C++",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi_enabled": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        },
+        "CoralCppImmersX": {
+          "node_id": {
+            "value": "CoralCppImmersX",
+            "default_value": "CoralCppImmersX",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "binary": {
+            "value": "/usr/local/bin/coral-release",
+            "default_value": "/usr/local/bin/coral-release",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "plugin": {
+            "value": "/opt/immersx/lib/immersx/coral/libcoral_backend_immersx_3.so",
+            "default_value": "/opt/immersx/lib/immersx/coral/libcoral_backend_immersx_3.so",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "plugin_id": {
+            "value": "immersx-3",
+            "default_value": "immersx-3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Coral C++ · ImmersX 3D",
+            "default_value": "Coral C++ · ImmersX 3D",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "palette_section": {
+            "value": "CORAL C++",
+            "default_value": "CORAL C++",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi_enabled": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      },
+      "Parameters": {
+        "Parameters": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "filename": {
+            "value": "simulation.json",
+            "default_value": "simulation.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "template": {
+            "value": "/opt/virtual-human/demo-settings.json",
+            "default_value": "/opt/virtual-human/demo-settings.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,51 @@
 # Virtual Human · Z-Anatomy
 
+## Saved workflows
+
+Open one of these files in Coral with **Import Graph**. Native Electron can
+read the repository directly. The Docker desktop mounts the same directory
+read-only at `/opt/virtual-human/networks`. To edit the master, copy the
+whole `networks` directory to a writable location so its links stay intact.
+
+| Entry point | What it provides |
+| --- | --- |
+| [Eight-organ master](networks/virtual-human-explicit-pipelines.network.json) | Simulation parameters and ten dashboard views, including the 4D CT lung view. The eight [linked workflows](networks/explicit-pipelines/) can also be opened individually. |
+| [Executable demo](networks/virtual-human-demo.network.json) | A new solve using the released v5 datasets and the selected MOX interval. Use the default launcher mode. |
+| [Scientific replay](networks/virtual-human-paper.network.json) | The detailed campaign with archived fields and an optional whole-brain solve. Launch with `VH_WORKFLOW_MODE=paper` and `VH_PAPER_ROOT` pointing to the verified campaign. |
+
+The master connects heart, systemic circulation, liver, brain, lungs,
+alveolar cell, cardiomyocyte and perivascular space.
+
+### Dashboard previews
+
+Before opening or copying the master, run this command from the repository
+root. The demo launcher also runs it during preparation.
+
+```sh
+./workflows/virtual-human/fetch-demo-media.sh
+```
+
+The script downloads [virtual-human-demo-media-v1.tar.gz](https://github.com/dealii-X/dealii-X/releases/download/assets/virtual-human-demo-media-v1.tar.gz)
+from the `assets` release. It verifies the archive, manifest and individual
+SHA-256 checksums before installing 16 CSV files, nine MP4 clips and the
+ParaView heart scene in `networks/explicit-pipelines/demo-media/` next to
+the linked workflows. Git ignores that directory. The previews are static
+and can be viewed without a solver.
+
+Run the script again to verify an installed copy. Use `--verify-only` to
+require an existing installation or `--archive /path/to/virtual-human-demo-media-v1.tar.gz`
+for offline installation. If files have changed, move the existing directory
+aside before reinstalling.
+
+Running the extended model requires a provisioned Virtual Human worker.
+In addition to the v5 datasets, the worker uses atlas geometry, meshing
+code and solver templates in `compute/atlas-pulmonary`, precomputed heart
+and cardiomyocyte series and visualization states in `compute/postprocessing`,
+and the rendering, ExaBrain and ExaDG runtimes. Individual organ runs also
+use `compute/standalone-inputs/normal-tiny`. These paths are relative to
+`/app/shared-data/virtual-human` on the worker. The demo launcher installs
+the demo assets only. Use the executable demo for a fresh installation.
+
 ## Executable demo
 
 Select the MOX condition and the simulation size on the canvas. The five
@@ -226,6 +272,19 @@ Set `VH_BRAIN_APP_DIR` to `$VH_PAPER_ROOT/inputs/brain-coral-source` to request 
 The coupled brain solve needs an HPC-class worker and the exact CCO archive under `inputs/brain-immersx/network`. Keep the archived mode for a local interactive review.
 
 ## Validation
+
+With the dashboard previews, pinned Coral submodule and its npm dependencies installed, check
+the saved workflows from the repository root. This command regenerates the
+demo and replay in a temporary directory, compares both to their snapshots,
+opens every graph through the editor code and checks the dashboards and
+local media references. It runs without a worker or solver.
+
+```sh
+node workflows/virtual-human/check-networks.cjs
+```
+
+To validate the generated workflow against the running Docker worker, run
+the following command after launch.
 
 ```sh
 workflows/virtual-human/compose.sh exec -T dealiix-platform \

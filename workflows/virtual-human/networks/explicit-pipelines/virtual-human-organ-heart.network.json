@@ -1,0 +1,1008 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "double": {
+        "inputs": {
+          "value": {
+            "type": "double",
+            "configuration_path": [
+              "value"
+            ],
+            "name": "value"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "double",
+            "name": "self"
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      },
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::MetricFlowXNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "terminals": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "terminals"
+          },
+          "waveform": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "waveform"
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "orchestrator::file",
+            "file_path": "output/zav.pvd",
+            "name": "result · output/zav.pvd"
+          }
+        }
+      },
+      "orchestrator::ImmersXLiverNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "vascular_manifest": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "vascular_manifest"
+          },
+          "inflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inflow"
+          },
+          "ivc_pressure": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "ivc_pressure"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::BrainCoralCpp": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "inputs": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inputs"
+          },
+          "workflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "workflow"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::AtlasLungMaterial": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::AtlasLungDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::FourC": {
+        "inputs": {
+          "deck": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "deck"
+          }
+        },
+        "outputs": {
+          "native_structure": {
+            "type": "orchestrator::file",
+            "file_path": "lung-structure.pvd",
+            "name": "native_structure · lung-structure.pvd"
+          }
+        }
+      },
+      "orchestrator::AlveolarDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::ExaDGAlveolar": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "macroscopic": {
+            "type": "orchestrator::file",
+            "file_path": "output/cell_macroscopic_quantities.txt",
+            "name": "macroscopic · output/cell_macroscopic_quantities.txt"
+          }
+        }
+      },
+      "orchestrator::PerivascularExaBrain": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "forcing": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "forcing"
+          },
+          "reference": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "reference"
+          },
+          "selection": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "selection"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "series": {
+            "type": "orchestrator::file",
+            "name": "series"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Heart · iHeart forcing",
+        "position": {
+          "x": 510,
+          "y": 0
+        },
+        "id": "heart",
+        "workflow": {
+          "nodes": {
+            "2": {
+              "kind": "registered",
+              "type": "orchestrator::RunPythonScript",
+              "name": "iHeart mock · replay MOX trace",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "configuration": {
+                "host": "compute",
+                "script": "demo_runtime.py",
+                "arguments": "[\"iheart\", \"{rundir}\", \"{input:input_1}\"]",
+                "run_policy": "always"
+              },
+              "file_inputs": [
+                {
+                  "port_id": "input_1",
+                  "id": "input_1"
+                }
+              ],
+              "file_outputs": [
+                {
+                  "port_id": "iheart_csv",
+                  "id": "iheart_csv"
+                }
+              ]
+            },
+            "8": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Anatomical replay",
+              "position": {
+                "x": 42,
+                "y": 226
+              },
+              "id": "heart-animation",
+              "outputs": {
+                "iHeart PVD": {
+                  "node": "heart-pvd",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Simulation settings": {
+                  "node": "heart-replay",
+                  "port": "settings"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "0": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Select archived iHeart animation",
+                    "position": {
+                      "x": 0,
+                      "y": 113
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "heart_replay.py",
+                      "arguments": "[\"{input:settings}\",\"/app/shared-data/virtual-human/compute/postprocessing/heart\",\"{output:series}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "settings",
+                        "port_id": "settings"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "series",
+                        "port_id": "series"
+                      }
+                    ],
+                    "id": "heart-replay"
+                  },
+                  "1": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "iHeart animation · PVD",
+                    "position": {
+                      "x": 532,
+                      "y": 113
+                    },
+                    "configuration": {
+                      "path": "heart.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "heart-pvd"
+                  },
+                  "3": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Render heart still and ParaView scene",
+                    "position": {
+                      "x": 1018,
+                      "y": 85
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "render_paraview_state.py",
+                      "arguments": "[\"/opt/virtual-human/networks/explicit-pipelines/demo-media/heart.pvsm\",\"0\",\"{output:image}\",\"--bind\",\"heart.pvd\",\"{input:series}\",\"--save-state\",\"{output:scene}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "series",
+                        "port_id": "series"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "image",
+                        "port_id": "image"
+                      },
+                      {
+                        "id": "scene",
+                        "port_id": "scene"
+                      }
+                    ],
+                    "id": "heart-still"
+                  },
+                  "5": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Heart still",
+                    "position": {
+                      "x": 1642.5,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "heart.png",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "heart-png"
+                  },
+                  "6": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Heart animation · ParaView state",
+                    "position": {
+                      "x": 1592,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "heart.pvsm",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "heart-pvsm"
+                  }
+                },
+                "edges": {
+                  "1": {
+                    "source": {
+                      "node": "heart-replay",
+                      "port": "series"
+                    },
+                    "target": {
+                      "node": "heart-pvd",
+                      "port": "Produced by"
+                    }
+                  },
+                  "2": {
+                    "source": {
+                      "node": "heart-pvd",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "heart-still",
+                      "port": "series"
+                    }
+                  },
+                  "4": {
+                    "source": {
+                      "node": "heart-still",
+                      "port": "image"
+                    },
+                    "target": {
+                      "node": "heart-png",
+                      "port": "Produced by"
+                    }
+                  },
+                  "6": {
+                    "source": {
+                      "node": "heart-still",
+                      "port": "scene"
+                    },
+                    "target": {
+                      "node": "heart-pvsm",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "14": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "iHeart-heart.csv",
+              "position": {
+                "x": 521,
+                "y": 0
+              },
+              "configuration": {
+                "path": "mox-heart.csv",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "workdir",
+                "workdir_collection": "z-anatomy-paper/request"
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "2",
+                "port": "iheart_csv"
+              },
+              "target": {
+                "node": "14",
+                "port": "Produced by"
+              }
+            }
+          }
+        },
+        "outputs": {
+          "iHeart PVD": {
+            "node": "heart-animation",
+            "port": "iHeart PVD"
+          },
+          "iHeart CSV": {
+            "node": "14",
+            "port": "Read by"
+          }
+        },
+        "inputs": {
+          "Simulation settings": {
+            "node": "2",
+            "port": "input_1"
+          },
+          "Heart animation settings": {
+            "node": "heart-animation",
+            "port": "Simulation settings"
+          }
+        }
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "simulation-settings.json",
+        "position": {
+          "x": -400,
+          "y": 150
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/simulation-settings.json",
+          "input_file": "true",
+          "output_file": "false",
+          "location": "workdir"
+        }
+      },
+      "2": {
+        "kind": "registered",
+        "type": "orchestrator::RunPythonScript",
+        "name": "Check iHeart trace",
+        "position": {
+          "x": 500,
+          "y": 0
+        },
+        "configuration": {
+          "host": "compute",
+          "script": "extract_csv_columns.py",
+          "arguments": "[\"{input:mox-heart.csv}\", \"trace-clock.csv\", \"--column\", \"time\"]"
+        },
+        "file_inputs": [
+          {
+            "id": "trace",
+            "port_id": "trace"
+          }
+        ]
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "1",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "heart",
+          "port": "Simulation settings"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "heart",
+          "port": "iHeart CSV"
+        },
+        "target": {
+          "node": "2",
+          "port": "trace"
+        }
+      },
+      "2": {
+        "source": {
+          "node": "1",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "heart",
+          "port": "Heart animation settings"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.linked_interface.v1": "0",
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "heart",
+      "views": {
+        "heart": {
+          "name": "Heart",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                },
+                {
+                  "id": "pvd",
+                  "label": "Open animation data (PVD)",
+                  "kind": "open_artifact",
+                  "source": {
+                    "node_path": [
+                      "heart",
+                      "heart-animation",
+                      "heart-replay"
+                    ],
+                    "name": "heart.pvd"
+                  }
+                },
+                {
+                  "id": "pvsm",
+                  "label": "Open ParaView scene",
+                  "kind": "open_artifact",
+                  "source": {
+                    "node_path": [
+                      "heart",
+                      "heart-animation",
+                      "heart-still"
+                    ],
+                    "name": "heart.pvsm"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "prepared-video",
+                  "kind": "local_video",
+                  "path": "demo-media/heart.mp4",
+                  "label": "Heart · prerecorded preview"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "Left ventricular pressure–volume loop",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/heart-plot-1.csv",
+                  "label": "Left ventricular pressure–volume loop",
+                  "x_column": "LV volume (mL)",
+                  "y_columns": [
+                    "LV pressure (mmHg)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "Ventricular pressures",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/heart-plot-2.csv",
+                  "label": "Ventricular pressures",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "LV pressure (mmHg)",
+                    "RV pressure (mmHg)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Parameters": {}
+    }
+  }
+}

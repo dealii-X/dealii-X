@@ -1,0 +1,1788 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      },
+      "orchestrator::ImmersXLiverNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "vascular_manifest": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "vascular_manifest"
+          },
+          "inflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inflow"
+          },
+          "ivc_pressure": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "ivc_pressure"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Liver · ImmersX",
+        "position": {
+          "x": 3130,
+          "y": -430
+        },
+        "id": "liver",
+        "outputs": {},
+        "inputs": {
+          "liver-simulation:8:input_1": {
+            "node": "liver-anatomy",
+            "port": "Simulation settings"
+          },
+          "liver-simulation:8:input_2": {
+            "node": "liver-boundary",
+            "port": "Systemic port samples"
+          }
+        },
+        "workflow": {
+          "nodes": {
+            "3": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "Liver anatomy · VTK preview",
+              "position": {
+                "x": 590.5,
+                "y": 620
+              },
+              "configuration": {
+                "path": "liver-anatomy.vtu",
+                "input_file": false,
+                "output_file": true,
+                "target": "auto",
+                "location": "workdir",
+                "workdir_collection": "z-anatomy-paper/liver"
+              },
+              "id": "mesh_preview"
+            },
+            "11": {
+              "kind": "registered",
+              "type": "orchestrator::ImmersXLiverNative",
+              "name": "Solve liver · ImmersX–MetricFlowX",
+              "position": {
+                "x": 1757,
+                "y": 0
+              },
+              "configuration": {
+                "run_policy": "always",
+                "mpi_enabled": "true",
+                "mpi_processes": "4"
+              },
+              "id": "solve"
+            },
+            "22": {
+              "kind": "group",
+              "id": "liver-anatomy",
+              "name": "Anatomy and vascular model",
+              "position": {
+                "x": 0,
+                "y": 61.5
+              },
+              "inputs": {
+                "Simulation settings": {
+                  "node": "anatomy",
+                  "port": "settings"
+                }
+              },
+              "outputs": {
+                "Mesh preview": {
+                  "node": "anatomy",
+                  "port": "mesh_preview"
+                },
+                "Selected liver case": {
+                  "node": "case_info",
+                  "port": "Read by"
+                },
+                "ImmersX case template": {
+                  "node": "deck",
+                  "port": "Read by"
+                },
+                "Liver tissue mesh · Gmsh": {
+                  "node": "tissue_mesh",
+                  "port": "Read by"
+                },
+                "Liver vascular network · CCO": {
+                  "node": "vascular_manifest",
+                  "port": "Read by"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "0": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Select liver anatomy and case",
+                    "position": {
+                      "x": 0,
+                      "y": 227
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "liver_stages.py",
+                      "run_policy": "always",
+                      "arguments": "[\"anatomy\", \"{rundir}\", \"{input:settings}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "settings",
+                        "id": "settings"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "case_info",
+                        "id": "case_info"
+                      },
+                      {
+                        "port_id": "tissue_mesh",
+                        "id": "tissue_mesh"
+                      },
+                      {
+                        "port_id": "mesh_preview",
+                        "id": "mesh_preview"
+                      },
+                      {
+                        "port_id": "vascular_manifest",
+                        "id": "vascular_manifest"
+                      },
+                      {
+                        "port_id": "deck",
+                        "id": "deck"
+                      }
+                    ],
+                    "id": "anatomy"
+                  },
+                  "1": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Selected liver case",
+                    "position": {
+                      "x": 673.5,
+                      "y": 678
+                    },
+                    "configuration": {
+                      "path": "liver-case.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "case_info"
+                  },
+                  "2": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Liver tissue mesh · Gmsh",
+                    "position": {
+                      "x": 649.5,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "liver.msh",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "tissue_mesh"
+                  },
+                  "4": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Liver vascular network · CCO",
+                    "position": {
+                      "x": 635,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "vascular/manifest",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "vascular_manifest"
+                  },
+                  "5": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "ImmersX case template",
+                    "position": {
+                      "x": 657.5,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "liver-template.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "deck"
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "anatomy",
+                      "port": "case_info"
+                    },
+                    "target": {
+                      "node": "case_info",
+                      "port": "Produced by"
+                    }
+                  },
+                  "1": {
+                    "source": {
+                      "node": "anatomy",
+                      "port": "tissue_mesh"
+                    },
+                    "target": {
+                      "node": "tissue_mesh",
+                      "port": "Produced by"
+                    }
+                  },
+                  "3": {
+                    "source": {
+                      "node": "anatomy",
+                      "port": "vascular_manifest"
+                    },
+                    "target": {
+                      "node": "vascular_manifest",
+                      "port": "Produced by"
+                    }
+                  },
+                  "4": {
+                    "source": {
+                      "node": "anatomy",
+                      "port": "deck"
+                    },
+                    "target": {
+                      "node": "deck",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "23": {
+              "kind": "group",
+              "id": "liver-boundary",
+              "name": "Boundary conditions",
+              "position": {
+                "x": 587,
+                "y": 282
+              },
+              "inputs": {
+                "Case settings": {
+                  "node": "boundary",
+                  "port": "case"
+                },
+                "Systemic port samples": {
+                  "node": "boundary",
+                  "port": "systemic"
+                }
+              },
+              "outputs": {
+                "IVC pressure · CSV": {
+                  "node": "pressure",
+                  "port": "Read by"
+                },
+                "Hepatic arterial flow · CSV": {
+                  "node": "inflow",
+                  "port": "Read by"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "6": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Filter signed hepatic flow and IVC pressure",
+                    "position": {
+                      "x": 0,
+                      "y": 57
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "extract_csv_columns.py",
+                      "run_policy": "always",
+                      "arguments": "[\"{input:systemic}\",\"{output:inflow}\",\"--column\",\"time_s\",\"--column\",\"hepatic_artery_flow_m3_s=flow_m3_s\",\"--also\",\"{output:pressure}\",\"time_s\",\"hepatic_ivc_cranial_pressure_Pa=pressure_Pa\",\"--window-from\",\"{input:case}\",\"start_s\",\"end_s\",\"--time-column\",\"time_s\",\"--rebase-time\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "case",
+                        "id": "case"
+                      },
+                      {
+                        "port_id": "systemic",
+                        "id": "systemic"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "inflow",
+                        "id": "inflow"
+                      },
+                      {
+                        "port_id": "pressure",
+                        "id": "pressure"
+                      }
+                    ],
+                    "id": "boundary"
+                  },
+                  "7": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Hepatic arterial flow · CSV",
+                    "position": {
+                      "x": 613,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "inlet_ha.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "inflow"
+                  },
+                  "8": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "IVC pressure · CSV",
+                    "position": {
+                      "x": 639.5,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "ivc_pressure.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "pressure"
+                  }
+                },
+                "edges": {
+                  "6": {
+                    "source": {
+                      "node": "boundary",
+                      "port": "inflow"
+                    },
+                    "target": {
+                      "node": "inflow",
+                      "port": "Produced by"
+                    }
+                  },
+                  "7": {
+                    "source": {
+                      "node": "boundary",
+                      "port": "pressure"
+                    },
+                    "target": {
+                      "node": "pressure",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "24": {
+              "kind": "group",
+              "id": "liver-parameters",
+              "name": "Solver parameters",
+              "position": {
+                "x": 1126,
+                "y": 301
+              },
+              "inputs": {
+                "Case settings": {
+                  "node": "parameters",
+                  "port": "case"
+                },
+                "Template": {
+                  "node": "parameters",
+                  "port": "template"
+                },
+                "Mesh": {
+                  "node": "solver-parameters",
+                  "port": "mesh"
+                },
+                "Pressure history": {
+                  "node": "parameters",
+                  "port": "pressure"
+                },
+                "Vascular manifest": {
+                  "node": "solver-parameters",
+                  "port": "vascular_manifest"
+                },
+                "Arterial flow": {
+                  "node": "solver-parameters",
+                  "port": "inflow"
+                },
+                "Pressure history · 2": {
+                  "node": "solver-parameters",
+                  "port": "pressure"
+                }
+              },
+              "outputs": {
+                "ImmersX liver parameters · PRM": {
+                  "node": "prm",
+                  "port": "Read by"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "9": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Derive the case-specific PRM template",
+                    "position": {
+                      "x": 0,
+                      "y": 84
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "liver_stages.py",
+                      "run_policy": "always",
+                      "arguments": "[\"parameter_template\",\"{rundir}\",\"{input:case}\",\"{input:template}\",\"{input:pressure}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "case",
+                        "id": "case"
+                      },
+                      {
+                        "port_id": "template",
+                        "id": "template"
+                      },
+                      {
+                        "port_id": "pressure",
+                        "id": "pressure"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "prm",
+                        "id": "prm"
+                      }
+                    ],
+                    "id": "parameters"
+                  },
+                  "10": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "ImmersX liver parameters · PRM",
+                    "position": {
+                      "x": 1695,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "liver.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "prm"
+                  },
+                  "20": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Derived case template · PRM",
+                    "position": {
+                      "x": 578,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "liver-case-template.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "location": "rundir",
+                      "target": "auto"
+                    },
+                    "id": "runtime-template"
+                  },
+                  "21": {
+                    "kind": "registered",
+                    "type": "orchestrator::Parameters",
+                    "name": "Liver · Parameters",
+                    "position": {
+                      "x": 1087,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "parameters": {
+                        "Elastodynamics": {
+                          "FE degree": "1",
+                          "Material properties": {
+                            "default": {
+                              "Lame mu": "2013.4228187919464"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "mesh",
+                        "port_id": "mesh"
+                      },
+                      {
+                        "id": "vascular_manifest",
+                        "port_id": "vascular_manifest"
+                      },
+                      {
+                        "id": "inflow",
+                        "port_id": "inflow"
+                      },
+                      {
+                        "id": "pressure",
+                        "port_id": "pressure"
+                      }
+                    ],
+                    "id": "solver-parameters"
+                  }
+                },
+                "edges": {
+                  "10": {
+                    "source": {
+                      "node": "parameters",
+                      "port": "prm"
+                    },
+                    "target": {
+                      "node": "runtime-template",
+                      "port": "Produced by"
+                    }
+                  },
+                  "11": {
+                    "source": {
+                      "node": "runtime-template",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "solver-parameters",
+                      "port": "template"
+                    }
+                  },
+                  "34": {
+                    "source": {
+                      "node": "solver-parameters",
+                      "port": "Output files"
+                    },
+                    "target": {
+                      "node": "prm",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "25": {
+              "kind": "group",
+              "id": "liver-results",
+              "name": "Results",
+              "position": {
+                "x": 2523,
+                "y": 84
+              },
+              "inputs": {
+                "Native solid · PVD": {
+                  "node": "native_solid",
+                  "port": "Produced by"
+                },
+                "Native flow · PVD": {
+                  "node": "native_flow",
+                  "port": "Produced by"
+                },
+                "Native pressure jump · PVD": {
+                  "node": "native_pressure_jump",
+                  "port": "Produced by"
+                },
+                "Case settings": {
+                  "node": "publish",
+                  "port": "case"
+                },
+                "Prm": {
+                  "node": "publish",
+                  "port": "prm"
+                }
+              },
+              "outputs": {},
+              "workflow": {
+                "nodes": {
+                  "12": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Native solid · PVD",
+                    "position": {
+                      "x": 36.5,
+                      "y": 565
+                    },
+                    "configuration": {
+                      "path": "solid/solid.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "native_solid"
+                  },
+                  "13": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Native flow · PVD",
+                    "position": {
+                      "x": 39,
+                      "y": 339
+                    },
+                    "configuration": {
+                      "path": "flow/flow.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "native_flow"
+                  },
+                  "14": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Native pressure jump · PVD",
+                    "position": {
+                      "x": 0,
+                      "y": 113
+                    },
+                    "configuration": {
+                      "path": "flow/pressure_jump.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "native_pressure_jump"
+                  },
+                  "15": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Check fields and align to MOX time",
+                    "position": {
+                      "x": 529,
+                      "y": 143
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "liver_stages.py",
+                      "run_policy": "always",
+                      "arguments": "[\"publish\", \"{rundir}\", \"{input:case}\", \"{input:prm}\", \"{input:solid}\", \"{input:flow}\", \"{input:pressure_jump}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "case",
+                        "id": "case"
+                      },
+                      {
+                        "port_id": "prm",
+                        "id": "prm"
+                      },
+                      {
+                        "port_id": "solid",
+                        "id": "solid"
+                      },
+                      {
+                        "port_id": "flow",
+                        "id": "flow"
+                      },
+                      {
+                        "port_id": "pressure_jump",
+                        "id": "pressure_jump"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "solid",
+                        "id": "solid"
+                      },
+                      {
+                        "port_id": "flow",
+                        "id": "flow"
+                      },
+                      {
+                        "port_id": "pressure_jump",
+                        "id": "pressure_jump"
+                      },
+                      {
+                        "port_id": "execution",
+                        "id": "execution"
+                      }
+                    ],
+                    "id": "publish"
+                  },
+                  "16": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-solid.pvd",
+                    "position": {
+                      "x": 1151,
+                      "y": 678
+                    },
+                    "configuration": {
+                      "path": "liver-solid.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "result_solid"
+                  },
+                  "17": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-flow.pvd",
+                    "position": {
+                      "x": 1152.5,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "liver-flow.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "result_flow"
+                  },
+                  "18": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-pressure-jump.pvd",
+                    "position": {
+                      "x": 1114,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "liver-pressure-jump.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "result_pressure_jump"
+                  },
+                  "19": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-execution.json",
+                    "position": {
+                      "x": 1145,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "liver-execution.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    },
+                    "id": "result_execution"
+                  }
+                },
+                "edges": {
+                  "25": {
+                    "source": {
+                      "node": "native_solid",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "publish",
+                      "port": "solid"
+                    }
+                  },
+                  "26": {
+                    "source": {
+                      "node": "native_flow",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "publish",
+                      "port": "flow"
+                    }
+                  },
+                  "27": {
+                    "source": {
+                      "node": "native_pressure_jump",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "publish",
+                      "port": "pressure_jump"
+                    }
+                  },
+                  "28": {
+                    "source": {
+                      "node": "publish",
+                      "port": "solid"
+                    },
+                    "target": {
+                      "node": "result_solid",
+                      "port": "Produced by"
+                    }
+                  },
+                  "29": {
+                    "source": {
+                      "node": "publish",
+                      "port": "flow"
+                    },
+                    "target": {
+                      "node": "result_flow",
+                      "port": "Produced by"
+                    }
+                  },
+                  "30": {
+                    "source": {
+                      "node": "publish",
+                      "port": "pressure_jump"
+                    },
+                    "target": {
+                      "node": "result_pressure_jump",
+                      "port": "Produced by"
+                    }
+                  },
+                  "31": {
+                    "source": {
+                      "node": "publish",
+                      "port": "execution"
+                    },
+                    "target": {
+                      "node": "result_execution",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "edges": {
+            "2": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "Mesh preview"
+              },
+              "target": {
+                "node": "mesh_preview",
+                "port": "Produced by"
+              }
+            },
+            "5": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "Selected liver case"
+              },
+              "target": {
+                "node": "liver-boundary",
+                "port": "Case settings"
+              }
+            },
+            "8": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "Selected liver case"
+              },
+              "target": {
+                "node": "liver-parameters",
+                "port": "Case settings"
+              }
+            },
+            "9": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "ImmersX case template"
+              },
+              "target": {
+                "node": "liver-parameters",
+                "port": "Template"
+              }
+            },
+            "12": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "Liver tissue mesh · Gmsh"
+              },
+              "target": {
+                "node": "liver-parameters",
+                "port": "Mesh"
+              }
+            },
+            "13": {
+              "source": {
+                "node": "liver-boundary",
+                "port": "IVC pressure · CSV"
+              },
+              "target": {
+                "node": "liver-parameters",
+                "port": "Pressure history"
+              }
+            },
+            "14": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "Liver vascular network · CCO"
+              },
+              "target": {
+                "node": "liver-parameters",
+                "port": "Vascular manifest"
+              }
+            },
+            "15": {
+              "source": {
+                "node": "liver-parameters",
+                "port": "ImmersX liver parameters · PRM"
+              },
+              "target": {
+                "node": "solve",
+                "port": "parameters"
+              }
+            },
+            "16": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "Liver tissue mesh · Gmsh"
+              },
+              "target": {
+                "node": "solve",
+                "port": "mesh"
+              }
+            },
+            "17": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "Liver vascular network · CCO"
+              },
+              "target": {
+                "node": "solve",
+                "port": "vascular_manifest"
+              }
+            },
+            "18": {
+              "source": {
+                "node": "liver-boundary",
+                "port": "Hepatic arterial flow · CSV"
+              },
+              "target": {
+                "node": "solve",
+                "port": "inflow"
+              }
+            },
+            "19": {
+              "source": {
+                "node": "liver-boundary",
+                "port": "IVC pressure · CSV"
+              },
+              "target": {
+                "node": "solve",
+                "port": "ivc_pressure"
+              }
+            },
+            "20": {
+              "source": {
+                "node": "solve",
+                "port": "solid"
+              },
+              "target": {
+                "node": "liver-results",
+                "port": "Native solid · PVD"
+              }
+            },
+            "21": {
+              "source": {
+                "node": "solve",
+                "port": "flow"
+              },
+              "target": {
+                "node": "liver-results",
+                "port": "Native flow · PVD"
+              }
+            },
+            "22": {
+              "source": {
+                "node": "solve",
+                "port": "pressure_jump"
+              },
+              "target": {
+                "node": "liver-results",
+                "port": "Native pressure jump · PVD"
+              }
+            },
+            "23": {
+              "source": {
+                "node": "liver-anatomy",
+                "port": "Selected liver case"
+              },
+              "target": {
+                "node": "liver-results",
+                "port": "Case settings"
+              }
+            },
+            "24": {
+              "source": {
+                "node": "liver-parameters",
+                "port": "ImmersX liver parameters · PRM"
+              },
+              "target": {
+                "node": "liver-results",
+                "port": "Prm"
+              }
+            },
+            "32": {
+              "source": {
+                "node": "liver-boundary",
+                "port": "Hepatic arterial flow · CSV"
+              },
+              "target": {
+                "node": "liver-parameters",
+                "port": "Arterial flow"
+              }
+            },
+            "33": {
+              "source": {
+                "node": "liver-boundary",
+                "port": "IVC pressure · CSV"
+              },
+              "target": {
+                "node": "liver-parameters",
+                "port": "Pressure history · 2"
+              }
+            }
+          }
+        }
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "simulation-settings.json",
+        "position": {
+          "x": -400,
+          "y": 150
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/simulation-settings.json",
+          "input_file": "true",
+          "output_file": "false",
+          "location": "workdir"
+        }
+      },
+      "2": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "downstream.csv",
+        "position": {
+          "x": -400,
+          "y": 300
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/downstream.csv",
+          "input_file": "true",
+          "output_file": "false",
+          "location": "workdir"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "1",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "liver",
+          "port": "liver-simulation:8:input_1"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "2",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "liver",
+          "port": "liver-simulation:8:input_2"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.linked_interface.v1": "0",
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "liver",
+      "views": {
+        "liver": {
+          "name": "Liver",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                },
+                {
+                  "id": "mesh",
+                  "kind": "open_artifact",
+                  "label": "Open liver anatomy (VTU)",
+                  "source": {
+                    "node_path": [
+                      "liver",
+                      "liver-anatomy",
+                      "anatomy"
+                    ],
+                    "name": "liver-anatomy.vtu"
+                  }
+                },
+                {
+                  "id": "flow",
+                  "kind": "open_artifact",
+                  "label": "Open liver flow (PVD)",
+                  "source": {
+                    "node_path": [
+                      "liver",
+                      "liver-results",
+                      "publish"
+                    ],
+                    "name": "liver-flow.pvd"
+                  }
+                },
+                {
+                  "id": "solid",
+                  "kind": "open_artifact",
+                  "label": "Open liver deformation (PVD)",
+                  "source": {
+                    "node_path": [
+                      "liver",
+                      "liver-results",
+                      "publish"
+                    ],
+                    "name": "liver-solid.pvd"
+                  }
+                },
+                {
+                  "id": "pressure",
+                  "kind": "open_artifact",
+                  "label": "Open pressure jump (PVD)",
+                  "source": {
+                    "node_path": [
+                      "liver",
+                      "liver-results",
+                      "publish"
+                    ],
+                    "name": "liver-pressure-jump.pvd"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "prepared-video",
+                  "kind": "local_video",
+                  "path": "demo-media/ircad11-liver-normal_100x.mp4",
+                  "label": "Liver · IRCAD11 · tissue and vascular network (100×)"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "Hepatic arterial flow",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/liver-plot-1.csv",
+                  "label": "Hepatic arterial flow",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Flow (m³/s)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "Cranial IVC pressure",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/liver-plot-2.csv",
+                  "label": "Cranial IVC pressure",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Pressure (Pa)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "ImmersXLiverNative": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "ImmersXLiverNative",
+            "default_value": "ImmersXLiverNative",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "ImmersX · Liver",
+            "default_value": "ImmersX · Liver",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "binary": {
+            "value": "/opt/immersx/bin/metric_flow_x_elastodynamics",
+            "default_value": "/opt/immersx/bin/metric_flow_x_elastodynamics",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi_enabled": {
+            "value": "true",
+            "default_value": "true",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi_processes": {
+            "value": "4",
+            "default_value": "4",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "argv": {
+            "0": {
+              "value": "{inputs.parameters}",
+              "default_value": "{inputs.parameters}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "inputs": {
+            "parameters": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "mesh": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "vascular_manifest": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "inflow": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "ivc_pressure": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "outputs": {
+            "solid": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "solid/solid.pvd",
+                "default_value": "solid/solid.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "flow": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "flow/flow.pvd",
+                "default_value": "flow/flow.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "pressure_jump": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "flow/pressure_jump.pvd",
+                "default_value": "flow/pressure_jump.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          }
+        }
+      },
+      "Parameters": {
+        "Parameters": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "filename": {
+            "value": "simulation.json",
+            "default_value": "simulation.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "template": {
+            "value": "/opt/virtual-human/demo-settings.json",
+            "default_value": "/opt/virtual-human/demo-settings.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  }
+}

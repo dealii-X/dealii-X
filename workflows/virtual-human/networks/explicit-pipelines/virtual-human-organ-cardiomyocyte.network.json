@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Parameters": {}
+    }
+  },
+  "registries": {
+    "orchestrator": {
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Cardiomyocyte · m4Code",
+        "id": "cardiomyocyte",
+        "position": {
+          "x": 520,
+          "y": 0
+        },
+        "inputs": {
+          "iHeart PVD": {
+            "node": "render",
+            "port": "heart"
+          }
+        },
+        "outputs": {},
+        "workflow": {
+          "nodes": {
+            "0": {
+              "kind": "registered",
+              "type": "orchestrator::RunPythonScript",
+              "id": "render",
+              "name": "Render archived membrane fields",
+              "position": {
+                "x": 0,
+                "y": 85
+              },
+              "configuration": {
+                "host": "compute",
+                "script": "cardiomyocyte_replay.py",
+                "run_policy": "always",
+                "arguments": "[\"{input:heart}\", \"/app/shared-data/virtual-human/compute/postprocessing/cardiomyocyte\", \"{output:preview}\", \"{output:movie}\"]"
+              },
+              "file_inputs": [
+                {
+                  "id": "heart",
+                  "port_id": "heart"
+                }
+              ],
+              "file_outputs": [
+                {
+                  "id": "preview",
+                  "port_id": "preview"
+                },
+                {
+                  "id": "movie",
+                  "port_id": "movie"
+                }
+              ]
+            },
+            "1": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "preview",
+              "name": "cardiomyocyte.png",
+              "position": {
+                "x": 543.5,
+                "y": 226
+              },
+              "configuration": {
+                "path": "cardiomyocyte.png",
+                "input_file": false,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "2": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "movie",
+              "name": "cardiomyocyte.mp4",
+              "position": {
+                "x": 542,
+                "y": 0
+              },
+              "configuration": {
+                "path": "cardiomyocyte.mp4",
+                "input_file": false,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "render",
+                "port": "preview"
+              },
+              "target": {
+                "node": "preview",
+                "port": "Produced by"
+              }
+            },
+            "1": {
+              "source": {
+                "node": "render",
+                "port": "movie"
+              },
+              "target": {
+                "node": "movie",
+                "port": "Produced by"
+              }
+            }
+          }
+        }
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "id": "archived-heart",
+        "name": "postprocessing/heart/normal_pressure/cycle.pvd",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "configuration": {
+          "path": "postprocessing/heart/normal_pressure/cycle.pvd",
+          "input_file": true,
+          "output_file": false,
+          "target": "auto",
+          "location": "workdir"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "archived-heart",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "cardiomyocyte",
+          "port": "iHeart PVD"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.linked_interface.v1": "0",
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "cardiomyocyte",
+      "views": {
+        "cardiomyocyte": {
+          "name": "Cardiomyocyte",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "prepared-video",
+                  "kind": "local_video",
+                  "path": "demo-media/cardiomyocyte.mp4",
+                  "label": "Prerecorded comparison"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "Membrane · bound complexes",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/cardiomyocyte-plot-1.csv",
+                  "label": "Membrane · bound complexes",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Mean bound complexes (molecules/µm²)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "Membrane · receptors and ligands",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/cardiomyocyte-plot-2.csv",
+                  "label": "Membrane · receptors and ligands",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Mean receptors (molecules/µm²)",
+                    "Mean ligands (molecules/µm²)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2917 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "double": {
+        "inputs": {
+          "value": {
+            "type": "double",
+            "configuration_path": [
+              "value"
+            ],
+            "name": "value"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "double",
+            "name": "self"
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      },
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::MetricFlowXNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "terminals": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "terminals"
+          },
+          "waveform": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "waveform"
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "orchestrator::file",
+            "file_path": "output/zav.pvd",
+            "name": "result · output/zav.pvd"
+          }
+        }
+      },
+      "orchestrator::ImmersXLiverNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "vascular_manifest": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "vascular_manifest"
+          },
+          "inflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inflow"
+          },
+          "ivc_pressure": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "ivc_pressure"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::BrainCoralCpp": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "inputs": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inputs"
+          },
+          "workflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "workflow"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::AtlasLungMaterial": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::AtlasLungDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::FourC": {
+        "inputs": {
+          "deck": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "deck"
+          }
+        },
+        "outputs": {
+          "native_structure": {
+            "type": "orchestrator::file",
+            "file_path": "lung-structure.pvd",
+            "name": "native_structure · lung-structure.pvd"
+          }
+        }
+      },
+      "orchestrator::AlveolarDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::ExaDGAlveolar": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "macroscopic": {
+            "type": "orchestrator::file",
+            "file_path": "output/cell_macroscopic_quantities.txt",
+            "name": "macroscopic · output/cell_macroscopic_quantities.txt"
+          }
+        }
+      },
+      "orchestrator::PerivascularExaBrain": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "forcing": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "forcing"
+          },
+          "reference": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "reference"
+          },
+          "selection": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "selection"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "series": {
+            "type": "orchestrator::file",
+            "name": "series"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Lungs · 4C and Z-Anatomy",
+        "position": {
+          "x": 1820,
+          "y": 530
+        },
+        "id": "fourc-simulation",
+        "workflow": {
+          "nodes": {
+            "22": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "Normal pressure · 4C model template",
+              "position": {
+                "x": 0,
+                "y": 775
+              },
+              "configuration": {
+                "path": "atlas-pulmonary/solver-inputs/normal_pressure-full.yaml",
+                "input_file": true,
+                "output_file": false,
+                "target": "auto",
+                "location": "workdir"
+              },
+              "id": "normal-deck-source"
+            },
+            "46": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Lung surfaces",
+              "position": {
+                "x": 7,
+                "y": 0
+              },
+              "id": "lung-segmentation",
+              "outputs": {
+                "Bilateral lung surface mesh": {
+                  "node": "surface",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {},
+              "workflow": {
+                "nodes": {
+                  "0": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Labelled Z-Anatomy lung atlas",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/atlas-lungs.vtu",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "atlas"
+                  },
+                  "2": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Extract labelled lung surfaces",
+                    "position": {
+                      "x": 546,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "pulmonary_atlas_stages.py",
+                      "run_policy": "always",
+                      "arguments": "[\"surfaces\", \"{rundir}\", \"{input:input_1}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "input_1",
+                        "id": "input_1"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "output_1",
+                        "id": "output_1"
+                      }
+                    ],
+                    "id": "segment"
+                  },
+                  "3": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Bilateral lung surface mesh",
+                    "position": {
+                      "x": 1062.5,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "lung-surfaces.vtp",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "surface"
+                  },
+                  "4": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lung-surface.pvsm template",
+                    "position": {
+                      "x": 1058,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/preview-states/lung-surface.pvsm",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "scene-surface"
+                  },
+                  "7": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Render segmented lung surfaces",
+                    "position": {
+                      "x": 1561,
+                      "y": 85
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "render_paraview_state.py",
+                      "run_policy": "always",
+                      "arguments": "[\"{input:scene}\", \"0\", \"{output:image}\", \"--bind\", \"lung-surfaces.vtp\", \"{input:surface}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "scene",
+                        "id": "scene"
+                      },
+                      {
+                        "port_id": "surface",
+                        "id": "surface"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "image",
+                        "id": "image"
+                      }
+                    ],
+                    "id": "preview-surface"
+                  },
+                  "17": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Segmented surfaces · PNG",
+                    "position": {
+                      "x": 2099,
+                      "y": 113
+                    },
+                    "configuration": {
+                      "path": "lung-surface.png",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "preview-surface-image"
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "atlas",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "segment",
+                      "port": "input_1"
+                    }
+                  },
+                  "1": {
+                    "source": {
+                      "node": "segment",
+                      "port": "output_1"
+                    },
+                    "target": {
+                      "node": "surface",
+                      "port": "Produced by"
+                    }
+                  },
+                  "5": {
+                    "source": {
+                      "node": "scene-surface",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "preview-surface",
+                      "port": "scene"
+                    }
+                  },
+                  "15": {
+                    "source": {
+                      "node": "surface",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "preview-surface",
+                      "port": "surface"
+                    }
+                  },
+                  "16": {
+                    "source": {
+                      "node": "preview-surface",
+                      "port": "image"
+                    },
+                    "target": {
+                      "node": "preview-surface-image",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "47": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Volume mesh",
+              "position": {
+                "x": 574,
+                "y": 325.5
+              },
+              "id": "lung-meshing",
+              "outputs": {
+                "Lung volume mesh · inspect in ParaView": {
+                  "node": "volume-vtu",
+                  "port": "Read by"
+                },
+                "Resolution and coupling metadata": {
+                  "node": "mesh-info",
+                  "port": "Read by"
+                },
+                "4C mesh and coupling · YAML": {
+                  "node": "mesh-include",
+                  "port": "Read by"
+                },
+                "Output 1": {
+                  "node": "volume",
+                  "port": "output_1"
+                }
+              },
+              "inputs": {
+                "Input 1": {
+                  "node": "volume",
+                  "port": "input_1"
+                },
+                "Reference": {
+                  "node": "mesh",
+                  "port": "reference"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "1": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Airway centreline data",
+                    "position": {
+                      "x": 10.5,
+                      "y": 113
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/airways.json",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "airways"
+                  },
+                  "5": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lung-mesh-settings.json",
+                    "position": {
+                      "x": 0,
+                      "y": 339
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/lung-mesh-settings.json",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "resolution-file"
+                  },
+                  "6": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Generate lung volume mesh",
+                    "position": {
+                      "x": 476,
+                      "y": 86
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "pulmonary_atlas_stages.py",
+                      "run_policy": "always",
+                      "arguments": "[\"volume\", \"{rundir}\", \"{input:input_1}\", \"{input:input_2}\", \"{input:input_3}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "input_1",
+                        "id": "input_1"
+                      },
+                      {
+                        "port_id": "input_2",
+                        "id": "input_2"
+                      },
+                      {
+                        "port_id": "input_3",
+                        "id": "input_3"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "output_1",
+                        "id": "output_1"
+                      },
+                      {
+                        "port_id": "output_2",
+                        "id": "output_2"
+                      },
+                      {
+                        "port_id": "output_3",
+                        "id": "output_3"
+                      },
+                      {
+                        "port_id": "output_4",
+                        "id": "output_4"
+                      }
+                    ],
+                    "id": "volume"
+                  },
+                  "8": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "4C volume mesh",
+                    "position": {
+                      "x": 1075,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "lung-mesh.4C.yml.gz",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "volume-mesh"
+                  },
+                  "9": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Resolution and coupling metadata",
+                    "position": {
+                      "x": 1017,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "lung-mesh-information.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "mesh-info"
+                  },
+                  "24": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Lung volume mesh · inspect in ParaView",
+                    "position": {
+                      "x": 976,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "lung-volume.vtu",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "volume-vtu"
+                  },
+                  "27": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lung-volume.pvsm template",
+                    "position": {
+                      "x": 1036.5,
+                      "y": 678
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/preview-states/lung-volume.pvsm",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "scene-volume"
+                  },
+                  "28": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Render the generated lung volume mesh",
+                    "position": {
+                      "x": 1605,
+                      "y": 537
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "render_paraview_state.py",
+                      "run_policy": "always",
+                      "arguments": "[\"{input:scene}\", \"0\", \"{output:image}\", \"--bind\", \"lung-volume.vtu\", \"{input:volume}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "scene",
+                        "id": "scene"
+                      },
+                      {
+                        "port_id": "volume",
+                        "id": "volume"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "image",
+                        "id": "image"
+                      }
+                    ],
+                    "id": "preview-volume"
+                  },
+                  "29": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Generated volume mesh · PNG",
+                    "position": {
+                      "x": 2205,
+                      "y": 565
+                    },
+                    "configuration": {
+                      "path": "lung-volume.png",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "preview-volume-image"
+                  },
+                  "37": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "4C mesh and coupling · YAML",
+                    "position": {
+                      "x": 2208.5,
+                      "y": 113
+                    },
+                    "configuration": {
+                      "path": "lung-mesh.yaml",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "mesh-include"
+                  },
+                  "42": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Prepare native 4C mesh and coupling",
+                    "position": {
+                      "x": 1617,
+                      "y": 57
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "fourc_fragments.py",
+                      "run_policy": "always",
+                      "arguments": "[\"mesh\", \"{output:mesh}\", \"{input:mesh}\", \"{input:mesh_info}\", \"{input:reference}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "mesh",
+                        "id": "mesh"
+                      },
+                      {
+                        "port_id": "mesh_info",
+                        "id": "mesh_info"
+                      },
+                      {
+                        "port_id": "reference",
+                        "id": "reference"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "mesh",
+                        "id": "mesh"
+                      }
+                    ],
+                    "id": "mesh"
+                  }
+                },
+                "edges": {
+                  "3": {
+                    "source": {
+                      "node": "resolution-file",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "volume",
+                      "port": "input_2"
+                    }
+                  },
+                  "4": {
+                    "source": {
+                      "node": "airways",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "volume",
+                      "port": "input_3"
+                    }
+                  },
+                  "6": {
+                    "source": {
+                      "node": "volume",
+                      "port": "output_2"
+                    },
+                    "target": {
+                      "node": "volume-mesh",
+                      "port": "Produced by"
+                    }
+                  },
+                  "7": {
+                    "source": {
+                      "node": "volume",
+                      "port": "output_3"
+                    },
+                    "target": {
+                      "node": "mesh-info",
+                      "port": "Produced by"
+                    }
+                  },
+                  "9": {
+                    "source": {
+                      "node": "volume-mesh",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "mesh",
+                      "port": "mesh"
+                    }
+                  },
+                  "10": {
+                    "source": {
+                      "node": "mesh-info",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "mesh",
+                      "port": "mesh_info"
+                    }
+                  },
+                  "12": {
+                    "source": {
+                      "node": "mesh",
+                      "port": "mesh"
+                    },
+                    "target": {
+                      "node": "mesh-include",
+                      "port": "Produced by"
+                    }
+                  },
+                  "17": {
+                    "source": {
+                      "node": "scene-volume",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "preview-volume",
+                      "port": "scene"
+                    }
+                  },
+                  "18": {
+                    "source": {
+                      "node": "volume",
+                      "port": "output_4"
+                    },
+                    "target": {
+                      "node": "volume-vtu",
+                      "port": "Produced by"
+                    }
+                  },
+                  "29": {
+                    "source": {
+                      "node": "volume-vtu",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "preview-volume",
+                      "port": "volume"
+                    }
+                  },
+                  "30": {
+                    "source": {
+                      "node": "preview-volume",
+                      "port": "image"
+                    },
+                    "target": {
+                      "node": "preview-volume-image",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "48": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Vascular pressures",
+              "position": {
+                "x": 2031,
+                "y": 768.5
+              },
+              "id": "lung-forcing",
+              "outputs": {
+                "4C pressure and ventilation · YAML": {
+                  "node": "forcing-include",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Case settings": {
+                  "node": "forcing",
+                  "port": "case"
+                },
+                "Normal pressure data": {
+                  "node": "forcing",
+                  "port": "normal"
+                },
+                "Simulation settings": {
+                  "node": "vascular-pressure",
+                  "port": "settings"
+                },
+                "iHeart CSV": {
+                  "node": "select-mox-venous-pressure",
+                  "port": "heart"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "18": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Normal pressure · pulmonary arterial CSV",
+                    "position": {
+                      "x": 629.5,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/solver-inputs/normal_pressure.csv",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "normal-pressure-source"
+                  },
+                  "19": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Severe hypertension · pulmonary arterial CSV",
+                    "position": {
+                      "x": 614,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/solver-inputs/severe_hypertension.csv",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "severe-pressure-source"
+                  },
+                  "20": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Select pulmonary arterial and venous traces",
+                    "position": {
+                      "x": 1253,
+                      "y": 142
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "pulmonary_atlas_stages.py",
+                      "arguments": "[\"boundary\", \"{rundir}\", \"{input:settings}\", \"{input:heart}\", \"{input:normal}\", \"{input:severe}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "settings",
+                        "id": "settings"
+                      },
+                      {
+                        "port_id": "heart",
+                        "id": "heart"
+                      },
+                      {
+                        "port_id": "normal",
+                        "id": "normal"
+                      },
+                      {
+                        "port_id": "severe",
+                        "id": "severe"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "pressures",
+                        "id": "pressures"
+                      }
+                    ],
+                    "id": "vascular-pressure"
+                  },
+                  "21": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "4C vascular pressures · arterial and venous",
+                    "position": {
+                      "x": 1880,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "lung-boundary.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "pressure-file"
+                  },
+                  "23": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Severe hypertension · 4C model template",
+                    "position": {
+                      "x": 1889,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/solver-inputs/severe_hypertension-full.yaml",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "severe-deck-source"
+                  },
+                  "35": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Extract iHeart pulmonary venous pressure",
+                    "position": {
+                      "x": 0,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "extract_csv_columns.py",
+                      "run_policy": "always",
+                      "arguments": "[\"{input:heart}\", \"{output:pressure}\", \"--column\", \"time\", \"--column\", \"pVENPUL\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "heart",
+                        "id": "heart"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "pressure",
+                        "id": "pressure"
+                      }
+                    ],
+                    "id": "select-mox-venous-pressure"
+                  },
+                  "36": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "iHeart pulmonary venous pressure · CSV",
+                    "position": {
+                      "x": 633,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "mox-pulmonary-venous-pressure.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "mox-venous-pressure"
+                  },
+                  "38": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "4C pressure and ventilation · YAML",
+                    "position": {
+                      "x": 3066,
+                      "y": 339
+                    },
+                    "configuration": {
+                      "path": "lung-forcing.yaml",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "forcing-include"
+                  },
+                  "43": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Convert pressure CSV to 4C forcing",
+                    "position": {
+                      "x": 2502,
+                      "y": 255
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "fourc_fragments.py",
+                      "run_policy": "always",
+                      "arguments": "[\"forcing\", \"{output:forcing}\", \"{input:case}\", \"{input:pressures}\", \"{input:normal}\", \"{input:severe}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "case",
+                        "id": "case"
+                      },
+                      {
+                        "port_id": "pressures",
+                        "id": "pressures"
+                      },
+                      {
+                        "port_id": "normal",
+                        "id": "normal"
+                      },
+                      {
+                        "port_id": "severe",
+                        "id": "severe"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "forcing",
+                        "id": "forcing"
+                      }
+                    ],
+                    "id": "forcing"
+                  }
+                },
+                "edges": {
+                  "19": {
+                    "source": {
+                      "node": "normal-pressure-source",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "vascular-pressure",
+                      "port": "normal"
+                    }
+                  },
+                  "20": {
+                    "source": {
+                      "node": "severe-pressure-source",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "vascular-pressure",
+                      "port": "severe"
+                    }
+                  },
+                  "21": {
+                    "source": {
+                      "node": "vascular-pressure",
+                      "port": "pressures"
+                    },
+                    "target": {
+                      "node": "pressure-file",
+                      "port": "Produced by"
+                    }
+                  },
+                  "22": {
+                    "source": {
+                      "node": "pressure-file",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "forcing",
+                      "port": "pressures"
+                    }
+                  },
+                  "24": {
+                    "source": {
+                      "node": "severe-deck-source",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "forcing",
+                      "port": "severe"
+                    }
+                  },
+                  "38": {
+                    "source": {
+                      "node": "select-mox-venous-pressure",
+                      "port": "pressure"
+                    },
+                    "target": {
+                      "node": "mox-venous-pressure",
+                      "port": "Produced by"
+                    }
+                  },
+                  "39": {
+                    "source": {
+                      "node": "mox-venous-pressure",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "vascular-pressure",
+                      "port": "heart"
+                    }
+                  },
+                  "40": {
+                    "source": {
+                      "node": "forcing",
+                      "port": "forcing"
+                    },
+                    "target": {
+                      "node": "forcing-include",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "49": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Materials and time settings",
+              "position": {
+                "x": 1334,
+                "y": 242.5
+              },
+              "id": "lung-model-settings",
+              "outputs": {
+                "Lung case and sampling parameters": {
+                  "node": "case",
+                  "port": "Read by"
+                },
+                "4C time integration · YAML": {
+                  "node": "timing-include",
+                  "port": "Read by"
+                },
+                "4C material definitions · YAML": {
+                  "node": "materials-include",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Mesh metadata": {
+                  "node": "timing",
+                  "port": "mesh_info"
+                },
+                "Reference": {
+                  "node": "timing",
+                  "port": "reference"
+                },
+                "Reference · 2": {
+                  "node": "materials",
+                  "port": "reference"
+                },
+                "Simulation settings": {
+                  "node": "timing",
+                  "port": "settings"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "10": {
+                    "kind": "registered",
+                    "type": "orchestrator::AtlasLungMaterial",
+                    "name": "Lung tissue mechanical properties",
+                    "position": {
+                      "x": 0,
+                      "y": 192
+                    },
+                    "configuration": {
+                      "parameters": {
+                        "young_kpa": "0.73",
+                        "poisson_ratio": "0.3"
+                      }
+                    },
+                    "id": "material",
+                    "instance_ports": {
+                      "inputs": [
+                        {
+                          "name": "young_kpa",
+                          "port_id": "young_kpa",
+                          "configuration_path": [
+                            "parameters",
+                            "young_kpa"
+                          ],
+                          "type": "double"
+                        },
+                        {
+                          "name": "poisson_ratio",
+                          "port_id": "poisson_ratio",
+                          "configuration_path": [
+                            "parameters",
+                            "poisson_ratio"
+                          ],
+                          "type": "double"
+                        }
+                      ]
+                    }
+                  },
+                  "11": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lung-material-settings.json",
+                    "position": {
+                      "x": 555,
+                      "y": 254
+                    },
+                    "configuration": {
+                      "path": "lung-material-settings.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "material-file"
+                  },
+                  "14": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Lung case and sampling parameters",
+                    "position": {
+                      "x": 1613,
+                      "y": 324
+                    },
+                    "configuration": {
+                      "path": "lung-case.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "case"
+                  },
+                  "39": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "4C time integration · YAML",
+                    "position": {
+                      "x": 1650.5,
+                      "y": 550
+                    },
+                    "configuration": {
+                      "path": "lung-timing.yaml",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "timing-include"
+                  },
+                  "40": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "4C material definitions · YAML",
+                    "position": {
+                      "x": 1637.5,
+                      "y": 28
+                    },
+                    "configuration": {
+                      "path": "lung-materials.yaml",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "materials-include"
+                  },
+                  "44": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Configure the 4C simulation clock",
+                    "position": {
+                      "x": 1059,
+                      "y": 325
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "fourc_fragments.py",
+                      "run_policy": "always",
+                      "arguments": "[\"timing\", \"{output:timing}\", \"{output:case}\", \"{input:settings}\", \"{input:mesh_info}\", \"{input:materials}\", \"{input:reference}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "settings",
+                        "id": "settings"
+                      },
+                      {
+                        "port_id": "mesh_info",
+                        "id": "mesh_info"
+                      },
+                      {
+                        "port_id": "materials",
+                        "id": "materials"
+                      },
+                      {
+                        "port_id": "reference",
+                        "id": "reference"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "timing",
+                        "id": "timing"
+                      },
+                      {
+                        "port_id": "case",
+                        "id": "case"
+                      }
+                    ],
+                    "id": "timing"
+                  },
+                  "45": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Apply editable 4C tissue properties",
+                    "position": {
+                      "x": 1055,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "fourc_fragments.py",
+                      "run_policy": "always",
+                      "arguments": "[\"materials\", \"{output:materials}\", \"{input:parameters}\", \"{input:reference}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "parameters",
+                        "id": "parameters"
+                      },
+                      {
+                        "port_id": "reference",
+                        "id": "reference"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "materials",
+                        "id": "materials"
+                      }
+                    ],
+                    "id": "materials"
+                  }
+                },
+                "edges": {
+                  "8": {
+                    "source": {
+                      "node": "material",
+                      "port": "Output files"
+                    },
+                    "target": {
+                      "node": "material-file",
+                      "port": "Produced by"
+                    }
+                  },
+                  "42": {
+                    "source": {
+                      "node": "material-file",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "timing",
+                      "port": "materials"
+                    }
+                  },
+                  "44": {
+                    "source": {
+                      "node": "timing",
+                      "port": "timing"
+                    },
+                    "target": {
+                      "node": "timing-include",
+                      "port": "Produced by"
+                    }
+                  },
+                  "45": {
+                    "source": {
+                      "node": "timing",
+                      "port": "case"
+                    },
+                    "target": {
+                      "node": "case",
+                      "port": "Produced by"
+                    }
+                  },
+                  "46": {
+                    "source": {
+                      "node": "material-file",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "materials",
+                      "port": "parameters"
+                    }
+                  },
+                  "48": {
+                    "source": {
+                      "node": "materials",
+                      "port": "materials"
+                    },
+                    "target": {
+                      "node": "materials-include",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "50": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "4C execution and results",
+              "position": {
+                "x": 2707,
+                "y": 95
+              },
+              "id": "lung-solver",
+              "outputs": {
+                "Lung deformation time series": {
+                  "node": "series",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Mesh": {
+                  "node": "deck",
+                  "port": "mesh"
+                },
+                "Forcing": {
+                  "node": "deck",
+                  "port": "forcing"
+                },
+                "Timing": {
+                  "node": "deck",
+                  "port": "timing"
+                },
+                "Materials": {
+                  "node": "deck",
+                  "port": "materials"
+                },
+                "Case settings": {
+                  "node": "publish",
+                  "port": "case"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "12": {
+                    "kind": "registered",
+                    "type": "orchestrator::AtlasLungDeck",
+                    "name": "4C simulation parameters · native YAML",
+                    "position": {
+                      "x": 482,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "parameters": {
+                        "PROBLEM SIZE": {
+                          "DIM": "3"
+                        }
+                      },
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "mesh",
+                        "id": "mesh"
+                      },
+                      {
+                        "port_id": "forcing",
+                        "id": "forcing"
+                      },
+                      {
+                        "port_id": "timing",
+                        "id": "timing"
+                      },
+                      {
+                        "port_id": "materials",
+                        "id": "materials"
+                      }
+                    ],
+                    "id": "deck",
+                    "instance_ports": {
+                      "inputs": [
+                        {
+                          "name": "DIM",
+                          "port_id": "dim",
+                          "configuration_path": [
+                            "parameters",
+                            "PROBLEM SIZE",
+                            "DIM"
+                          ],
+                          "type": "int"
+                        }
+                      ]
+                    }
+                  },
+                  "13": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "4C simulation input",
+                    "position": {
+                      "x": 1076,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "lung.4C.yaml",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "deck-file"
+                  },
+                  "15": {
+                    "kind": "registered",
+                    "type": "orchestrator::FourC",
+                    "name": "4C · solve pulmonary deformation",
+                    "position": {
+                      "x": 1515,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "run_policy": "always"
+                    },
+                    "id": "solve"
+                  },
+                  "16": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Lung deformation time series",
+                    "position": {
+                      "x": 3346,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "lungs-tissue.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "series"
+                  },
+                  "25": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "4C native lung deformation series",
+                    "position": {
+                      "x": 2215,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "lung-structure.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "native-structure"
+                  },
+                  "26": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Align 4C results to simulation time",
+                    "position": {
+                      "x": 2792,
+                      "y": 112
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "pulmonary_atlas_stages.py",
+                      "arguments": "[\"publish\", \"{rundir}\", \"{input:native_series}\", \"{input:case}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "native_series",
+                        "id": "native_series"
+                      },
+                      {
+                        "port_id": "case",
+                        "id": "case"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "lung_pvd",
+                        "id": "lung_pvd"
+                      }
+                    ],
+                    "id": "publish"
+                  },
+                  "41": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Native 4C YAML template",
+                    "position": {
+                      "x": 0,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/solver-inputs/lung-4c-template.yaml",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "native-deck-template"
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "deck-file",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "solve",
+                      "port": "deck"
+                    }
+                  },
+                  "1": {
+                    "source": {
+                      "node": "solve",
+                      "port": "native_structure"
+                    },
+                    "target": {
+                      "node": "native-structure",
+                      "port": "Produced by"
+                    }
+                  },
+                  "2": {
+                    "source": {
+                      "node": "native-structure",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "publish",
+                      "port": "native_series"
+                    }
+                  },
+                  "3": {
+                    "source": {
+                      "node": "publish",
+                      "port": "lung_pvd"
+                    },
+                    "target": {
+                      "node": "series",
+                      "port": "Produced by"
+                    }
+                  },
+                  "4": {
+                    "source": {
+                      "node": "native-deck-template",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "deck",
+                      "port": "template"
+                    }
+                  },
+                  "5": {
+                    "source": {
+                      "node": "deck",
+                      "port": "Output files"
+                    },
+                    "target": {
+                      "node": "deck-file",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "51": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Solution preview",
+              "position": {
+                "x": 3297,
+                "y": 340.5
+              },
+              "id": "lung-visualization",
+              "outputs": {},
+              "inputs": {
+                "Series": {
+                  "node": "preview-solution",
+                  "port": "series"
+                },
+                "Surface": {
+                  "node": "preview-solution",
+                  "port": "surface"
+                },
+                "Volume": {
+                  "node": "preview-solution",
+                  "port": "volume"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "30": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lung-solution.pvsm template",
+                    "position": {
+                      "x": 0,
+                      "y": 113
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/preview-states/lung-solution.pvsm",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "scene-solution"
+                  },
+                  "31": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Render the 4C lung solution",
+                    "position": {
+                      "x": 514,
+                      "y": 1
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "render_paraview_state.py",
+                      "run_policy": "always",
+                      "arguments": "[\"{input:scene}\", \"last\", \"{output:image}\", \"--bind\", \"lungs-tissue.pvd\", \"{input:series}\", \"--bind\", \"lung-surfaces.vtp\", \"{input:surface}\", \"--bind\", \"lung-volume.vtu\", \"{input:volume}\", \"--save-state\", \"{output:state}\", \"--shared-data-root\", \"/app/shared-data\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "scene",
+                        "id": "scene"
+                      },
+                      {
+                        "port_id": "series",
+                        "id": "series"
+                      },
+                      {
+                        "port_id": "surface",
+                        "id": "surface"
+                      },
+                      {
+                        "port_id": "volume",
+                        "id": "volume"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "image",
+                        "id": "image"
+                      },
+                      {
+                        "port_id": "state",
+                        "id": "state"
+                      }
+                    ],
+                    "id": "preview-solution"
+                  },
+                  "32": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Lung deformation · PNG",
+                    "position": {
+                      "x": 1067,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "lung-solution.png",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "preview-solution-image"
+                  },
+                  "34": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Interactive lung animation · ParaView",
+                    "position": {
+                      "x": 1018,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "lung-animation.pvsm",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "preview-solution-state"
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "scene-solution",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "preview-solution",
+                      "port": "scene"
+                    }
+                  },
+                  "1": {
+                    "source": {
+                      "node": "preview-solution",
+                      "port": "image"
+                    },
+                    "target": {
+                      "node": "preview-solution-image",
+                      "port": "Produced by"
+                    }
+                  },
+                  "3": {
+                    "source": {
+                      "node": "preview-solution",
+                      "port": "state"
+                    },
+                    "target": {
+                      "node": "preview-solution-state",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "lung-segmentation",
+                "port": "Bilateral lung surface mesh"
+              },
+              "target": {
+                "node": "lung-meshing",
+                "port": "Input 1"
+              }
+            },
+            "1": {
+              "source": {
+                "node": "normal-deck-source",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "lung-meshing",
+                "port": "Reference"
+              }
+            },
+            "2": {
+              "source": {
+                "node": "lung-model-settings",
+                "port": "Lung case and sampling parameters"
+              },
+              "target": {
+                "node": "lung-forcing",
+                "port": "Case settings"
+              }
+            },
+            "3": {
+              "source": {
+                "node": "normal-deck-source",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "lung-forcing",
+                "port": "Normal pressure data"
+              }
+            },
+            "4": {
+              "source": {
+                "node": "lung-model-settings",
+                "port": "Lung case and sampling parameters"
+              },
+              "target": {
+                "node": "lung-solver",
+                "port": "Case settings"
+              }
+            },
+            "5": {
+              "source": {
+                "node": "lung-solver",
+                "port": "Lung deformation time series"
+              },
+              "target": {
+                "node": "lung-visualization",
+                "port": "Series"
+              }
+            },
+            "6": {
+              "source": {
+                "node": "lung-segmentation",
+                "port": "Bilateral lung surface mesh"
+              },
+              "target": {
+                "node": "lung-visualization",
+                "port": "Surface"
+              }
+            },
+            "7": {
+              "source": {
+                "node": "lung-meshing",
+                "port": "Lung volume mesh · inspect in ParaView"
+              },
+              "target": {
+                "node": "lung-visualization",
+                "port": "Volume"
+              }
+            },
+            "8": {
+              "source": {
+                "node": "lung-meshing",
+                "port": "Resolution and coupling metadata"
+              },
+              "target": {
+                "node": "lung-model-settings",
+                "port": "Mesh metadata"
+              }
+            },
+            "9": {
+              "source": {
+                "node": "normal-deck-source",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "lung-model-settings",
+                "port": "Reference"
+              }
+            },
+            "10": {
+              "source": {
+                "node": "normal-deck-source",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "lung-model-settings",
+                "port": "Reference · 2"
+              }
+            },
+            "11": {
+              "source": {
+                "node": "lung-meshing",
+                "port": "4C mesh and coupling · YAML"
+              },
+              "target": {
+                "node": "lung-solver",
+                "port": "Mesh"
+              }
+            },
+            "12": {
+              "source": {
+                "node": "lung-forcing",
+                "port": "4C pressure and ventilation · YAML"
+              },
+              "target": {
+                "node": "lung-solver",
+                "port": "Forcing"
+              }
+            },
+            "13": {
+              "source": {
+                "node": "lung-model-settings",
+                "port": "4C time integration · YAML"
+              },
+              "target": {
+                "node": "lung-solver",
+                "port": "Timing"
+              }
+            },
+            "14": {
+              "source": {
+                "node": "lung-model-settings",
+                "port": "4C material definitions · YAML"
+              },
+              "target": {
+                "node": "lung-solver",
+                "port": "Materials"
+              }
+            }
+          }
+        },
+        "outputs": {
+          "Lung sampling geometry": {
+            "node": "lung-meshing",
+            "port": "Output 1"
+          },
+          "Lung case settings": {
+            "node": "lung-model-settings",
+            "port": "Lung case and sampling parameters"
+          },
+          "4C lung solution": {
+            "node": "lung-solver",
+            "port": "Lung deformation time series"
+          }
+        },
+        "inputs": {
+          "iHeart case and time window": {
+            "node": "lung-forcing",
+            "port": "Simulation settings"
+          },
+          "iHeart CSV": {
+            "node": "lung-forcing",
+            "port": "iHeart CSV"
+          },
+          "4C deck settings": {
+            "node": "lung-model-settings",
+            "port": "Simulation settings"
+          }
+        }
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "simulation-settings.json",
+        "position": {
+          "x": -400,
+          "y": 150
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/simulation-settings.json",
+          "input_file": true,
+          "output_file": false,
+          "location": "workdir"
+        }
+      },
+      "2": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "mox-heart.csv",
+        "position": {
+          "x": -400,
+          "y": 300
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/mox-heart.csv",
+          "input_file": true,
+          "output_file": false,
+          "location": "workdir"
+        }
+      },
+      "3": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "id": "geometry",
+        "name": "Volume mesh and sampling geometry",
+        "position": {
+          "x": 1020,
+          "y": 420
+        },
+        "configuration": {
+          "path": "lung-geometry.json.gz",
+          "input_file": false,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "1",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "fourc-simulation",
+          "port": "4C deck settings"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "1",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "fourc-simulation",
+          "port": "iHeart case and time window"
+        }
+      },
+      "2": {
+        "source": {
+          "node": "2",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "fourc-simulation",
+          "port": "iHeart CSV"
+        }
+      },
+      "3": {
+        "source": {
+          "node": "fourc-simulation",
+          "port": "Lung sampling geometry"
+        },
+        "target": {
+          "node": "geometry",
+          "port": "Produced by"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.linked_interface.v1": "0",
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "dashboard",
+      "views": {
+        "dashboard": {
+          "name": "Lungs · 4C",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                },
+                {
+                  "id": "lung-animation.pvsm",
+                  "kind": "open_artifact",
+                  "source": {
+                    "node_path": [
+                      "fourc-simulation",
+                      "lung-visualization",
+                      "preview-solution"
+                    ],
+                    "name": "lung-animation.pvsm"
+                  }
+                },
+                {
+                  "kind": "open_artifact",
+                  "id": "lung-pvd",
+                  "label": "Open lung deformation (PVD)",
+                  "source": {
+                    "node_path": [
+                      "fourc-simulation",
+                      "lung-solver",
+                      "publish"
+                    ],
+                    "name": "lungs-tissue.pvd"
+                  }
+                },
+                {
+                  "id": "inputs",
+                  "kind": "inputs",
+                  "fields": [
+                    {
+                      "node_path": [
+                        "fourc-simulation",
+                        "lung-model-settings",
+                        "material"
+                      ],
+                      "configuration_path": [
+                        "parameters",
+                        "young_kpa"
+                      ],
+                      "label": "Lung tissue Young’s modulus (kPa)"
+                    },
+                    {
+                      "node_path": [
+                        "fourc-simulation",
+                        "lung-model-settings",
+                        "material"
+                      ],
+                      "configuration_path": [
+                        "parameters",
+                        "poisson_ratio"
+                      ],
+                      "label": "Lung tissue Poisson ratio"
+                    }
+                  ]
+                },
+                {
+                  "id": "open-4d-ct",
+                  "kind": "dashboard_link",
+                  "label": "4D CT lung animation",
+                  "view_id": "lungs-4d-ct"
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "prepared-video",
+                  "kind": "local_video",
+                  "path": "demo-media/lungs.mp4",
+                  "label": "Lungs · prerecorded preview"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "4C · lobe 5 volume",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/lungs-plot-1.csv",
+                  "label": "4C · lobe 5 volume",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Volume (mm³)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "4C · lobe 5 air pressure",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/lungs-plot-2.csv",
+                  "label": "4C · lobe 5 air pressure",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Pressure (kPa)"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "lungs-4d-ct": {
+          "name": "4D CT lung animation",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                },
+                {
+                  "id": "4d-ct-source",
+                  "kind": "text",
+                  "text": "4D CT recording of lung motion, airways and blood vessels. Student project shared by Buğrahan Temür. Local preview."
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "4d-ct",
+                  "label": "Whole-lung 4D CT",
+                  "kind": "local_video",
+                  "path": "demo-media/breathing_cycle_light.mp4"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "4C · lobe 5 volume",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/lungs-plot-1.csv",
+                  "label": "4C · lobe 5 volume",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Volume (mm³)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "4C · lobe 5 air pressure",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/lungs-plot-2.csv",
+                  "label": "4C · lobe 5 air pressure",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Pressure (kPa)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "FourC": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "FourC",
+            "default_value": "FourC",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "4C lung deformation · Docker 4C",
+            "default_value": "4C lung deformation · Docker 4C",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "binary": {
+            "value": "/opt/virtual-human/pulmonary-solver.sh",
+            "default_value": "/opt/virtual-human/pulmonary-solver.sh",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "inputs": {
+            "deck": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "outputs": {
+            "native_structure": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "lung-structure.pvd",
+                "default_value": "lung-structure.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "argv": {
+            "0": {
+              "value": "fourc",
+              "default_value": "fourc",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "1": {
+              "value": "{inputs.deck}",
+              "default_value": "{inputs.deck}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "environment": {
+            "FOURC_RANKS": {
+              "value": "4",
+              "default_value": "4",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Parameters": {
+        "AtlasLungMaterial": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "template": {
+            "value": "/app/shared-data/virtual-human/compute/atlas-pulmonary/lung-material-settings.json",
+            "default_value": "/app/shared-data/virtual-human/compute/atlas-pulmonary/lung-material-settings.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "filename": {
+            "value": "lung-material-settings.json",
+            "default_value": "lung-material-settings.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        },
+        "AtlasLungDeck": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "template": {
+            "value": "/app/shared-data/virtual-human/compute/atlas-pulmonary/solver-inputs/lung-4c-template.yaml",
+            "default_value": "/app/shared-data/virtual-human/compute/atlas-pulmonary/solver-inputs/lung-4c-template.yaml",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "filename": {
+            "value": "lung.4C.yaml",
+            "default_value": "lung.4C.yaml",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  }
+}

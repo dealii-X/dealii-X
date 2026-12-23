@@ -28,6 +28,7 @@ function fileIndex(node, direction, port) {
 }
 
 async function main() {
+  const { configurationExposures } = await import(path.join(desktop, 'protocol/workflow.mjs'))
   const parent = path.join(state, 'authoring-e2e')
   fs.mkdirSync(parent, { recursive: true })
   const trial = fs.mkdtempSync(path.join(parent, 'run-'))
@@ -261,10 +262,10 @@ async function main() {
               await page.getByRole('textbox', { name: 'Parameter name' }).fill(param)
               await button('Add').click()
             }
-            const selection = node.configuration_exposures?.exposures.find(
+            const selection = configurationExposures(node.instance_ports).find(
               exp => exp.type === 'selection' && exp.input && exp.path.join('.') === `parameters.${param}`)
             if (selection) {
-              await section.getByRole('button', { name: `Configure selection input for ${param}`, exact: true }).click()
+              await section.getByRole('button', { name: `Make a dropdown for ${param}`, exact: true }).click()
               const modal = page.locator('.modal-content').filter({ has: page.getByRole('heading', { name: 'Configure selection input' }) })
               await editChoices(modal, selection.choices, raw)
               await modal.getByRole('button', { name: 'Apply selection' }).click()
@@ -284,7 +285,7 @@ async function main() {
             } else issue(label, `file_${direction}s`, `No editor for ${name}`)
           }
         }
-        for (const exp of node.configuration_exposures?.exposures || []) {
+        for (const exp of configurationExposures(node.instance_ports)) {
           for (const direction of ['input', 'output']) {
             if (!exp[direction]) continue
             const check = page.getByRole('checkbox', {
@@ -293,7 +294,7 @@ async function main() {
             })
             if (await check.count()) {
               if (!(await check.isChecked())) await check.evaluate((el) => el.click())
-            } else issue(label, 'configuration_exposures', `No ${direction} switch for ${exp.path.join('.')}`)
+            } else issue(label, 'instance_ports', `No ${direction} switch for ${exp.path.join('.')}`)
           }
         }
         if (node.run_when) {
@@ -357,7 +358,7 @@ async function main() {
 
     function fileHandle(item, port, direction, registry) {
       const prefix = direction.slice(0, -1)
-      if (port.startsWith('parameter-')) return port
+      if (item.spec.instance_ports?.[direction]?.some(entry => entry.port_id === port)) return port
       if (item.ports) return item.ports[direction][port]
       const files = item.spec[`file_${direction}`] || []
       const index = fileIndex(item.spec, direction, port)
@@ -376,8 +377,7 @@ async function main() {
           .getAttribute('data-handleid', { timeout: 300 })
           .catch(() => undefined)
       }
-      const fixed = Object.keys(registry[item.spec.type]?.[direction] || {}).indexOf(port)
-      return fixed < 0 ? undefined : prefix + '-' + fixed
+      return Object.hasOwn(registry[item.spec.type]?.[direction] || {}, port) ? port : undefined
     }
 
     async function wire(edge, items, registry, prefix) {
@@ -468,7 +468,7 @@ async function main() {
           const idx = Object.values(current.group_bindings[direction]).findIndex(
             (x) => String(x.node) === ep.node && x.port === ep.port,
           )
-          if (idx >= 0) item.ports[direction][key] = direction.slice(0, -1) + '-' + idx
+          if (idx >= 0) item.ports[direction][key] = current.group_ports[direction][idx]
           else issue(item.label, key, 'Exposed socket missing from the saved group')
         }
       }
@@ -623,7 +623,7 @@ function compare(expected, actual, prefix, issue, checkPosition = false) {
         'choices',
         'value',
         'run_when',
-        'configuration_exposures',
+        'instance_ports',
         'parameter_bindings',
         'metadata',
       ]) {

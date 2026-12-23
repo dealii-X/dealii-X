@@ -1,0 +1,1308 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      },
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::ExaDGAlveolar": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "macroscopic": {
+            "type": "orchestrator::file",
+            "file_path": "output/cell_macroscopic_quantities.txt",
+            "name": "macroscopic · output/cell_macroscopic_quantities.txt"
+          }
+        }
+      },
+      "orchestrator::AlveolarDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Alveolar cell · ExaDG",
+        "position": {
+          "x": 3130,
+          "y": 530
+        },
+        "id": "alveolar-exadg",
+        "workflow": {
+          "nodes": {
+            "1": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "ExaDG alveolar cell mesh",
+              "position": {
+                "x": 629.5,
+                "y": 0
+              },
+              "configuration": {
+                "path": "atlas-pulmonary/solver-inputs/cell.msh",
+                "input_file": true,
+                "output_file": false,
+                "target": "auto",
+                "location": "workdir"
+              },
+              "id": "mesh"
+            },
+            "9": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "Alveolar cell deformation series",
+              "position": {
+                "x": 2239,
+                "y": 113
+              },
+              "configuration": {
+                "path": "alveolar-cell.pvd",
+                "input_file": false,
+                "output_file": true,
+                "target": "auto",
+                "location": "workdir",
+                "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+              },
+              "id": "alveolar-pvd"
+            },
+            "10": {
+              "kind": "registered",
+              "type": "orchestrator::RunPythonScript",
+              "id": "sample",
+              "name": "Sample deformation for the alveolar cell",
+              "position": {
+                "x": 0,
+                "y": 170.5
+              },
+              "configuration": {
+                "host": "compute",
+                "script": "pulmonary_atlas_stages.py",
+                "run_policy": "always",
+                "arguments": "[\"deformation\", \"{rundir}\", \"{input:input_1}\", \"{input:input_2}\", \"{input:input_3}\"]"
+              },
+              "file_inputs": [
+                {
+                  "port_id": "input_1",
+                  "id": "input_1"
+                },
+                {
+                  "port_id": "input_2",
+                  "id": "input_2"
+                },
+                {
+                  "port_id": "input_3",
+                  "id": "input_3"
+                }
+              ],
+              "file_outputs": [
+                {
+                  "port_id": "output_1",
+                  "id": "output_1"
+                }
+              ]
+            },
+            "11": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "alveolar-deformation",
+              "name": "Sampled lung deformation · JSON",
+              "position": {
+                "x": 595,
+                "y": 226.5
+              },
+              "configuration": {
+                "path": "alveolar-deformation.json",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "workdir",
+                "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+              }
+            },
+            "14": {
+              "kind": "group",
+              "id": "alveolar-parameters",
+              "name": "Deformation and ExaDG parameters",
+              "position": {
+                "x": 1144,
+                "y": 132.5
+              },
+              "inputs": {
+                "Mesh": {
+                  "node": "prepare",
+                  "port": "mesh"
+                },
+                "Deformation": {
+                  "node": "prepare",
+                  "port": "deformation"
+                },
+                "Mesh · 2": {
+                  "node": "solver-parameters",
+                  "port": "mesh"
+                }
+              },
+              "outputs": {
+                "ExaDG input parameters": {
+                  "node": "input",
+                  "port": "Read by"
+                },
+                "Imposed deformation history": {
+                  "node": "history",
+                  "port": "Read by"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "0": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "ExaDG alveolar parameter template",
+                    "position": {
+                      "x": 0,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "atlas-pulmonary/solver-inputs/alveolar.template.json",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    },
+                    "id": "template"
+                  },
+                  "2": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Convert sampled deformation to ExaDG case data",
+                    "position": {
+                      "x": 555,
+                      "y": 114
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "pulmonary_split.py",
+                      "arguments": "[\"prepare-exadg-case\", \"{rundir}\", \"{input:deformation}\", \"{input:template}\", \"{input:mesh}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "deformation",
+                        "id": "deformation"
+                      },
+                      {
+                        "port_id": "template",
+                        "id": "template"
+                      },
+                      {
+                        "port_id": "mesh",
+                        "id": "mesh"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "input",
+                        "id": "input"
+                      },
+                      {
+                        "port_id": "history",
+                        "id": "history"
+                      },
+                      {
+                        "port_id": "mesh_view",
+                        "id": "mesh_view"
+                      }
+                    ],
+                    "id": "prepare"
+                  },
+                  "3": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "ExaDG input parameters",
+                    "position": {
+                      "x": 2283,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "input.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "input"
+                  },
+                  "4": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Imposed deformation history",
+                    "position": {
+                      "x": 1277,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "deformation.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "history"
+                  },
+                  "5": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Alveolar cell mesh · inspect in ParaView",
+                    "position": {
+                      "x": 1221,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "alveolar-cell-mesh.vtu",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    },
+                    "id": "mesh-view"
+                  },
+                  "12": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "id": "case-template",
+                    "name": "ExaDG case template · JSON",
+                    "position": {
+                      "x": 1274.5,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "alveolar-case.template.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary-educational"
+                    }
+                  },
+                  "13": {
+                    "kind": "registered",
+                    "type": "orchestrator::AlveolarDeck",
+                    "id": "solver-parameters",
+                    "name": "ExaDG · Parameters",
+                    "position": {
+                      "x": 1839,
+                      "y": 396
+                    },
+                    "configuration": {
+                      "parameters": {
+                        "SpatialResolution": {
+                          "DegreeMin": "1",
+                          "DegreeMax": "1"
+                        },
+                        "Application": {
+                          "MaterialType": "OgdenAlveolarTissue"
+                        }
+                      }
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "mesh",
+                        "port_id": "mesh"
+                      }
+                    ]
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "template",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "prepare",
+                      "port": "template"
+                    }
+                  },
+                  "2": {
+                    "source": {
+                      "node": "prepare",
+                      "port": "input"
+                    },
+                    "target": {
+                      "node": "case-template",
+                      "port": "Produced by"
+                    }
+                  },
+                  "3": {
+                    "source": {
+                      "node": "prepare",
+                      "port": "history"
+                    },
+                    "target": {
+                      "node": "history",
+                      "port": "Produced by"
+                    }
+                  },
+                  "4": {
+                    "source": {
+                      "node": "prepare",
+                      "port": "mesh_view"
+                    },
+                    "target": {
+                      "node": "mesh-view",
+                      "port": "Produced by"
+                    }
+                  },
+                  "13": {
+                    "source": {
+                      "node": "case-template",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "solver-parameters",
+                      "port": "template"
+                    }
+                  },
+                  "15": {
+                    "source": {
+                      "node": "solver-parameters",
+                      "port": "Output files"
+                    },
+                    "target": {
+                      "node": "input",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "15": {
+              "kind": "group",
+              "id": "alveolar-solver",
+              "name": "ExaDG execution and results",
+              "position": {
+                "x": 1727,
+                "y": 57
+              },
+              "inputs": {
+                "Solver parameters": {
+                  "node": "solve",
+                  "port": "parameters"
+                },
+                "Mesh": {
+                  "node": "solve",
+                  "port": "mesh"
+                },
+                "Deformation history": {
+                  "node": "publish",
+                  "port": "history"
+                }
+              },
+              "outputs": {
+                "Alveolar pvd": {
+                  "node": "publish",
+                  "port": "alveolar_pvd"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "6": {
+                    "kind": "registered",
+                    "type": "orchestrator::ExaDGAlveolar",
+                    "name": "ExaDG · solve the alveolar cell",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "run_policy": "always"
+                    },
+                    "id": "solve"
+                  },
+                  "7": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "ExaDG macroscopic quantities",
+                    "position": {
+                      "x": 960,
+                      "y": 28
+                    },
+                    "configuration": {
+                      "path": "output/cell_macroscopic_quantities.txt",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "macro"
+                  },
+                  "8": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Verify deformation and align ExaDG fields",
+                    "position": {
+                      "x": 1481,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "pulmonary_split.py",
+                      "arguments": "[\"publish-exadg\", \"{rundir}\", \"{input:history}\", \"{input:macro}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "port_id": "history",
+                        "id": "history"
+                      },
+                      {
+                        "port_id": "macro",
+                        "id": "macro"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "port_id": "alveolar_pvd",
+                        "id": "alveolar_pvd"
+                      }
+                    ],
+                    "id": "publish"
+                  }
+                },
+                "edges": {
+                  "7": {
+                    "source": {
+                      "node": "solve",
+                      "port": "macroscopic"
+                    },
+                    "target": {
+                      "node": "macro",
+                      "port": "Produced by"
+                    }
+                  },
+                  "9": {
+                    "source": {
+                      "node": "macro",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "publish",
+                      "port": "macro"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "edges": {
+            "1": {
+              "source": {
+                "node": "mesh",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "alveolar-parameters",
+                "port": "Mesh"
+              }
+            },
+            "5": {
+              "source": {
+                "node": "alveolar-parameters",
+                "port": "ExaDG input parameters"
+              },
+              "target": {
+                "node": "alveolar-solver",
+                "port": "Solver parameters"
+              }
+            },
+            "6": {
+              "source": {
+                "node": "mesh",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "alveolar-solver",
+                "port": "Mesh"
+              }
+            },
+            "8": {
+              "source": {
+                "node": "alveolar-parameters",
+                "port": "Imposed deformation history"
+              },
+              "target": {
+                "node": "alveolar-solver",
+                "port": "Deformation history"
+              }
+            },
+            "10": {
+              "source": {
+                "node": "alveolar-solver",
+                "port": "Alveolar pvd"
+              },
+              "target": {
+                "node": "alveolar-pvd",
+                "port": "Produced by"
+              }
+            },
+            "11": {
+              "source": {
+                "node": "sample",
+                "port": "output_1"
+              },
+              "target": {
+                "node": "alveolar-deformation",
+                "port": "Produced by"
+              }
+            },
+            "12": {
+              "source": {
+                "node": "alveolar-deformation",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "alveolar-parameters",
+                "port": "Deformation"
+              }
+            },
+            "14": {
+              "source": {
+                "node": "mesh",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "alveolar-parameters",
+                "port": "Mesh · 2"
+              }
+            }
+          }
+        },
+        "outputs": {},
+        "inputs": {
+          "4C lung solution": {
+            "node": "sample",
+            "port": "input_1"
+          },
+          "Lung sampling geometry": {
+            "node": "sample",
+            "port": "input_2"
+          },
+          "Lung case settings": {
+            "node": "sample",
+            "port": "input_3"
+          }
+        }
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "id": "standalone-lung-input-1",
+        "name": "lungs-tissue.pvd",
+        "position": {
+          "x": -400,
+          "y": 0
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/lungs/lungs-tissue.pvd",
+          "input_file": true,
+          "output_file": false,
+          "location": "workdir"
+        }
+      },
+      "2": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "id": "standalone-lung-input-2",
+        "name": "lung-geometry.json.gz",
+        "position": {
+          "x": -400,
+          "y": 220
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/lungs/lung-geometry.json.gz",
+          "input_file": true,
+          "output_file": false,
+          "location": "workdir"
+        }
+      },
+      "3": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "id": "standalone-lung-input-3",
+        "name": "lung-case.json",
+        "position": {
+          "x": -400,
+          "y": 440
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/lungs/lung-case.json",
+          "input_file": true,
+          "output_file": false,
+          "location": "workdir"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "standalone-lung-input-1",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "alveolar-exadg",
+          "port": "4C lung solution"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "standalone-lung-input-2",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "alveolar-exadg",
+          "port": "Lung sampling geometry"
+        }
+      },
+      "2": {
+        "source": {
+          "node": "standalone-lung-input-3",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "alveolar-exadg",
+          "port": "Lung case settings"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.linked_interface.v1": "0",
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "alveolar",
+      "views": {
+        "alveolar": {
+          "name": "Alveolar cell",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                },
+                {
+                  "id": "mesh",
+                  "kind": "open_artifact",
+                  "label": "Open alveolar mesh (VTU)",
+                  "source": {
+                    "node_path": [
+                      "alveolar-exadg",
+                      "alveolar-parameters",
+                      "prepare"
+                    ],
+                    "name": "alveolar-cell-mesh.vtu"
+                  }
+                },
+                {
+                  "id": "cell",
+                  "kind": "open_artifact",
+                  "label": "Open ExaDG results (PVD)",
+                  "source": {
+                    "node_path": [
+                      "alveolar-exadg",
+                      "alveolar-solver",
+                      "publish"
+                    ],
+                    "name": "alveolar-cell.pvd"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "prepared-video",
+                  "kind": "local_video",
+                  "path": "demo-media/inflation_side_by_side.mp4",
+                  "label": "Alveolar cell · inflation side by side · prerecorded preview"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "Alveolar deformation · volume ratio J",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/alveolar-cell-plot-1.csv",
+                  "label": "Alveolar deformation · volume ratio J",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Volume ratio J"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "Alveolar solid stress · mean normal components",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/alveolar-cell-plot-2.csv",
+                  "label": "Alveolar solid stress · mean normal components",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Mean Piola stress (Pa)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "compute-exadg": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/srun",
+              "default_value": "/usr/bin/srun",
+              "documentation": "",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]"
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "ExaDGAlveolar": {
+          "target": {
+            "value": "compute-exadg",
+            "default_value": "compute-exadg",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "node_id": {
+            "value": "ExaDGAlveolar",
+            "default_value": "ExaDGAlveolar",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "ExaDG alveolar cell",
+            "default_value": "ExaDG alveolar cell",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "binary": {
+            "value": "/opt/virtual-human/solve-alveolar-slurm.sh",
+            "default_value": "/opt/virtual-human/solve-alveolar-slurm.sh",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "inputs": {
+            "parameters": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "mesh": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "outputs": {
+            "macroscopic": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "output/cell_macroscopic_quantities.txt",
+                "default_value": "output/cell_macroscopic_quantities.txt",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "argv": {
+            "0": {
+              "value": "{inputs.parameters}",
+              "default_value": "{inputs.parameters}",
+              "documentation": "",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]"
+            },
+            "1": {
+              "value": "{inputs.mesh}",
+              "default_value": "{inputs.mesh}",
+              "documentation": "",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]"
+            }
+          },
+          "environment": {
+            "SLURM_MPI_TYPE": {
+              "value": "pmix",
+              "default_value": "pmix",
+              "documentation": "",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]"
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "documentation": "",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]"
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "documentation": "",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]"
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "documentation": "",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]"
+            }
+          },
+          "mpi_enabled": {
+            "value": "true",
+            "default_value": "true",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "mpi_processes": {
+            "value": "2",
+            "default_value": "2",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          }
+        }
+      },
+      "Parameters": {
+        "AlveolarDeck": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "filename": {
+            "value": "input.json",
+            "default_value": "input.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "template": {
+            "value": "/app/shared-data/virtual-human/compute/atlas-pulmonary/solver-inputs/alveolar.template.json",
+            "default_value": "/app/shared-data/virtual-human/compute/atlas-pulmonary/solver-inputs/alveolar.template.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  }
+}

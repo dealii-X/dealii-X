@@ -1,0 +1,1854 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "double": {
+        "inputs": {
+          "value": {
+            "type": "double",
+            "configuration_path": [
+              "value"
+            ],
+            "name": "value"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "double",
+            "name": "self"
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      },
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::MetricFlowXNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "terminals": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "terminals"
+          },
+          "waveform": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "waveform"
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "orchestrator::file",
+            "file_path": "output/zav.pvd",
+            "name": "result · output/zav.pvd"
+          }
+        }
+      },
+      "orchestrator::ImmersXLiverNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "vascular_manifest": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "vascular_manifest"
+          },
+          "inflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inflow"
+          },
+          "ivc_pressure": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "ivc_pressure"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::BrainCoralCpp": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "inputs": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inputs"
+          },
+          "workflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "workflow"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::AtlasLungMaterial": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::AtlasLungDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::FourC": {
+        "inputs": {
+          "deck": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "deck"
+          }
+        },
+        "outputs": {
+          "native_structure": {
+            "type": "orchestrator::file",
+            "file_path": "lung-structure.pvd",
+            "name": "native_structure · lung-structure.pvd"
+          }
+        }
+      },
+      "orchestrator::AlveolarDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::ExaDGAlveolar": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "macroscopic": {
+            "type": "orchestrator::file",
+            "file_path": "output/cell_macroscopic_quantities.txt",
+            "name": "macroscopic · output/cell_macroscopic_quantities.txt"
+          }
+        }
+      },
+      "orchestrator::PerivascularExaBrain": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "forcing": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "forcing"
+          },
+          "reference": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "reference"
+          },
+          "selection": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "selection"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "series": {
+            "type": "orchestrator::file",
+            "name": "series"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Systemic · detailed Z-Anatomy",
+        "position": {
+          "x": 1820,
+          "y": -430
+        },
+        "id": "circulation",
+        "workflow": {
+          "nodes": {
+            "0": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Anatomy and aortic inflow",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "id": "systemic-inputs",
+              "outputs": {
+                "Systemic anatomy · network.vtk": {
+                  "node": "5",
+                  "port": "Read by"
+                },
+                "Terminal connections": {
+                  "node": "6",
+                  "port": "Read by"
+                },
+                "Calibrated MetricFlowX parameter template": {
+                  "node": "8",
+                  "port": "Read by"
+                },
+                "Atlas selection and time window": {
+                  "node": "9",
+                  "port": "Read by"
+                },
+                "Aortic inflow in SI units": {
+                  "node": "10",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Simulation settings": {
+                  "node": "1",
+                  "port": "settings"
+                },
+                "iHeart CSV": {
+                  "node": "2",
+                  "port": "heart"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "1": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Select calibrated Z-Anatomy",
+                    "position": {
+                      "x": 0,
+                      "y": 283
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "systemic_stages.py",
+                      "arguments": "[\"anatomy\", \"{rundir}\", \"{input:settings}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "settings",
+                        "port_id": "settings"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "mesh",
+                        "port_id": "mesh"
+                      },
+                      {
+                        "id": "terminals",
+                        "port_id": "terminals"
+                      },
+                      {
+                        "id": "template",
+                        "port_id": "template"
+                      },
+                      {
+                        "id": "atlas",
+                        "port_id": "atlas"
+                      }
+                    ]
+                  },
+                  "2": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Extract signed aortic inflow",
+                    "position": {
+                      "x": 1114,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "systemic_stages.py",
+                      "arguments": "[\"inflow\", \"{rundir}\", \"{input:atlas}\", \"{input:heart}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "atlas",
+                        "port_id": "atlas"
+                      },
+                      {
+                        "id": "heart",
+                        "port_id": "heart"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "waveform",
+                        "port_id": "waveform"
+                      }
+                    ]
+                  },
+                  "5": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Systemic anatomy · network.vtk",
+                    "position": {
+                      "x": 528.5,
+                      "y": 706
+                    },
+                    "configuration": {
+                      "path": "network.vtk",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/systemic-explicit/inputs"
+                    }
+                  },
+                  "6": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Terminal connections",
+                    "position": {
+                      "x": 582.5,
+                      "y": 480
+                    },
+                    "configuration": {
+                      "path": "terminal_connections.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/systemic-explicit/inputs"
+                    }
+                  },
+                  "8": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Calibrated MetricFlowX parameter template",
+                    "position": {
+                      "x": 500,
+                      "y": 254
+                    },
+                    "configuration": {
+                      "path": "base.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/systemic-explicit/inputs"
+                    }
+                  },
+                  "9": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Atlas selection and time window",
+                    "position": {
+                      "x": 541,
+                      "y": 28
+                    },
+                    "configuration": {
+                      "path": "atlas-selection.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/systemic-explicit/inputs"
+                    }
+                  },
+                  "10": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Aortic inflow in SI units",
+                    "position": {
+                      "x": 1619,
+                      "y": 28
+                    },
+                    "configuration": {
+                      "path": "inflow.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/systemic-explicit/forcing"
+                    }
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "1",
+                      "port": "mesh"
+                    },
+                    "target": {
+                      "node": "5",
+                      "port": "Produced by"
+                    }
+                  },
+                  "1": {
+                    "source": {
+                      "node": "1",
+                      "port": "terminals"
+                    },
+                    "target": {
+                      "node": "6",
+                      "port": "Produced by"
+                    }
+                  },
+                  "2": {
+                    "source": {
+                      "node": "1",
+                      "port": "template"
+                    },
+                    "target": {
+                      "node": "8",
+                      "port": "Produced by"
+                    }
+                  },
+                  "3": {
+                    "source": {
+                      "node": "1",
+                      "port": "atlas"
+                    },
+                    "target": {
+                      "node": "9",
+                      "port": "Produced by"
+                    }
+                  },
+                  "4": {
+                    "source": {
+                      "node": "2",
+                      "port": "waveform"
+                    },
+                    "target": {
+                      "node": "10",
+                      "port": "Produced by"
+                    }
+                  },
+                  "5": {
+                    "source": {
+                      "node": "9",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "2",
+                      "port": "atlas"
+                    }
+                  }
+                }
+              }
+            },
+            "7": {
+              "kind": "registered",
+              "type": "orchestrator::MetricFlowXNative",
+              "name": "MetricFlowX · solve systemic circulation",
+              "position": {
+                "x": 1545,
+                "y": 173.5
+              },
+              "configuration": {
+                "mpi_enabled": "false"
+              }
+            },
+            "12": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "Native MetricFlowX fields",
+              "position": {
+                "x": 2137,
+                "y": 257.5
+              },
+              "configuration": {
+                "path": "output/zav.pvd",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "workdir",
+                "workdir_collection": "z-anatomy-paper/systemic-explicit/native"
+              }
+            },
+            "13": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "MetricFlowX parameters",
+              "position": {
+                "x": 800,
+                "y": 263
+              },
+              "id": "systemic-parameters",
+              "outputs": {
+                "MetricFlowX parameters · systemic.prm": {
+                  "node": "11",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Atlas": {
+                  "node": "3",
+                  "port": "atlas"
+                },
+                "Template": {
+                  "node": "3",
+                  "port": "template"
+                },
+                "Mesh": {
+                  "node": "23",
+                  "port": "mesh"
+                },
+                "Terminals": {
+                  "node": "23",
+                  "port": "terminals"
+                },
+                "Waveform": {
+                  "node": "23",
+                  "port": "waveform"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "3": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Resolve case time and atlas settings",
+                    "position": {
+                      "x": 0,
+                      "y": 84
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "systemic_stages.py",
+                      "arguments": "[\"deck-template\", \"{rundir}\", \"{input:atlas}\", \"{input:template}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "atlas",
+                        "port_id": "atlas"
+                      },
+                      {
+                        "id": "template",
+                        "port_id": "template"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "case_template",
+                        "port_id": "case_template"
+                      }
+                    ]
+                  },
+                  "11": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "MetricFlowX parameters · systemic.prm",
+                    "position": {
+                      "x": 1666,
+                      "y": 112
+                    },
+                    "configuration": {
+                      "path": "systemic.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/systemic-explicit/parameters"
+                    }
+                  },
+                  "22": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Case-specific MetricFlowX template",
+                    "position": {
+                      "x": 576,
+                      "y": 112
+                    },
+                    "configuration": {
+                      "path": "systemic-case-template.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    }
+                  },
+                  "23": {
+                    "kind": "registered",
+                    "type": "orchestrator::Parameters",
+                    "name": "MetricFlowX solver parameters",
+                    "position": {
+                      "x": 1139,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "parameters": {
+                        "MetricFlowSystem<1, 3>": {
+                          "Vtk file path for mesh input": "{input:mesh}",
+                          "Terminal connections CSV file": "{input:terminals}",
+                          "Inflow CSV file": "{input:waveform}",
+                          "Write flow regime diagnostics": "false",
+                          "IDA parameters": {
+                            "Initial time": "0"
+                          }
+                        }
+                      }
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "mesh",
+                        "port_id": "mesh"
+                      },
+                      {
+                        "id": "terminals",
+                        "port_id": "terminals"
+                      },
+                      {
+                        "id": "waveform",
+                        "port_id": "waveform"
+                      }
+                    ]
+                  }
+                },
+                "edges": {
+                  "5": {
+                    "source": {
+                      "node": "23",
+                      "port": "Output files"
+                    },
+                    "target": {
+                      "node": "11",
+                      "port": "Produced by"
+                    }
+                  },
+                  "28": {
+                    "source": {
+                      "node": "3",
+                      "port": "case_template"
+                    },
+                    "target": {
+                      "node": "22",
+                      "port": "Produced by"
+                    }
+                  },
+                  "29": {
+                    "source": {
+                      "node": "22",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "23",
+                      "port": "template"
+                    }
+                  }
+                }
+              }
+            },
+            "14": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "Systemic circulation · absolute time",
+              "position": {
+                "x": 3144,
+                "y": 154
+              },
+              "configuration": {
+                "path": "z-anatomy-systemic.pvd",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "workdir",
+                "workdir_collection": "z-anatomy-paper/cardiosystemic"
+              }
+            },
+            "18": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "Systemic circulation · PNG",
+              "position": {
+                "x": 4167,
+                "y": 154
+              },
+              "configuration": {
+                "path": "systemic-preview.png",
+                "input_file": false,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "24": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Port sampling and outputs",
+              "position": {
+                "x": 2650,
+                "y": 70
+              },
+              "id": "systemic-probes",
+              "outputs": {
+                "Series": {
+                  "node": "4",
+                  "port": "series"
+                },
+                "Systemic port samples": {
+                  "node": "4",
+                  "port": "ports"
+                }
+              },
+              "inputs": {
+                "Atlas": {
+                  "node": "4",
+                  "port": "atlas"
+                },
+                "Mesh": {
+                  "node": "4",
+                  "port": "mesh"
+                },
+                "Native solution": {
+                  "node": "4",
+                  "port": "result"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "4": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Extract configured systemic probes",
+                    "position": {
+                      "x": 1507,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "systemic_stages.py",
+                      "arguments": "[\"sample\", \"{rundir}\", \"{input:atlas}\", \"{input:mesh}\", \"{input:result}\", \"--probe-settings\", \"{input:probe_settings}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "atlas",
+                        "port_id": "atlas"
+                      },
+                      {
+                        "id": "mesh",
+                        "port_id": "mesh"
+                      },
+                      {
+                        "id": "result",
+                        "port_id": "result"
+                      },
+                      {
+                        "id": "probe_settings",
+                        "port_id": "probe_settings"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "ports",
+                        "port_id": "ports"
+                      },
+                      {
+                        "id": "series",
+                        "port_id": "series"
+                      },
+                      {
+                        "id": "receipt",
+                        "port_id": "receipt"
+                      }
+                    ]
+                  },
+                  "15": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Systemic execution record",
+                    "position": {
+                      "x": 2065,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "cardiosystemic-execution.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/cardiosystemic"
+                    }
+                  },
+                  "19": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Systemic probe definitions · template",
+                    "position": {
+                      "x": 0,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "postprocessing/systemic-probes.json",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    }
+                  },
+                  "20": {
+                    "kind": "registered",
+                    "type": "orchestrator::Parameters",
+                    "name": "Systemic probe settings",
+                    "position": {
+                      "x": 574,
+                      "y": 112
+                    },
+                    "configuration": {}
+                  },
+                  "21": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Systemic-probes.json",
+                    "position": {
+                      "x": 1050,
+                      "y": 140
+                    },
+                    "configuration": {
+                      "path": "systemic-probes.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    }
+                  }
+                },
+                "edges": {
+                  "8": {
+                    "source": {
+                      "node": "4",
+                      "port": "receipt"
+                    },
+                    "target": {
+                      "node": "15",
+                      "port": "Produced by"
+                    }
+                  },
+                  "25": {
+                    "source": {
+                      "node": "19",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "20",
+                      "port": "template"
+                    }
+                  },
+                  "26": {
+                    "source": {
+                      "node": "20",
+                      "port": "Output files"
+                    },
+                    "target": {
+                      "node": "21",
+                      "port": "Produced by"
+                    }
+                  },
+                  "27": {
+                    "source": {
+                      "node": "21",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "4",
+                      "port": "probe_settings"
+                    }
+                  }
+                }
+              }
+            },
+            "25": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "ParaView preview",
+              "position": {
+                "x": 3736,
+                "y": 154
+              },
+              "id": "systemic-preview",
+              "outputs": {
+                "Image": {
+                  "node": "17",
+                  "port": "image"
+                }
+              },
+              "inputs": {
+                "Series": {
+                  "node": "17",
+                  "port": "series"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "16": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "ParaView state · systemic circulation",
+                    "position": {
+                      "x": 0,
+                      "y": 28
+                    },
+                    "configuration": {
+                      "path": "postprocessing/systemic.pvsm",
+                      "input_file": true,
+                      "output_file": false,
+                      "target": "auto",
+                      "location": "workdir"
+                    }
+                  },
+                  "17": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Render systemic pressure and vessel radius",
+                    "position": {
+                      "x": 571,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "render_paraview_state.py",
+                      "run_policy": "always",
+                      "arguments": "[\"{input:state}\", \"last\", \"{output:image}\", \"--bind\", \"z-anatomy-systemic.pvd\", \"{input:series}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "state",
+                        "port_id": "state"
+                      },
+                      {
+                        "id": "series",
+                        "port_id": "series"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "image",
+                        "port_id": "image"
+                      }
+                    ]
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "16",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "17",
+                      "port": "state"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "7",
+                "port": "result"
+              },
+              "target": {
+                "node": "12",
+                "port": "Produced by"
+              }
+            },
+            "1": {
+              "source": {
+                "node": "systemic-probes",
+                "port": "Series"
+              },
+              "target": {
+                "node": "14",
+                "port": "Produced by"
+              }
+            },
+            "2": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Atlas selection and time window"
+              },
+              "target": {
+                "node": "systemic-parameters",
+                "port": "Atlas"
+              }
+            },
+            "3": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Calibrated MetricFlowX parameter template"
+              },
+              "target": {
+                "node": "systemic-parameters",
+                "port": "Template"
+              }
+            },
+            "4": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Systemic anatomy · network.vtk"
+              },
+              "target": {
+                "node": "systemic-parameters",
+                "port": "Mesh"
+              }
+            },
+            "5": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Terminal connections"
+              },
+              "target": {
+                "node": "systemic-parameters",
+                "port": "Terminals"
+              }
+            },
+            "6": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Aortic inflow in SI units"
+              },
+              "target": {
+                "node": "systemic-parameters",
+                "port": "Waveform"
+              }
+            },
+            "7": {
+              "source": {
+                "node": "systemic-parameters",
+                "port": "MetricFlowX parameters · systemic.prm"
+              },
+              "target": {
+                "node": "7",
+                "port": "parameters"
+              }
+            },
+            "8": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Systemic anatomy · network.vtk"
+              },
+              "target": {
+                "node": "7",
+                "port": "mesh"
+              }
+            },
+            "9": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Terminal connections"
+              },
+              "target": {
+                "node": "7",
+                "port": "terminals"
+              }
+            },
+            "10": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Aortic inflow in SI units"
+              },
+              "target": {
+                "node": "7",
+                "port": "waveform"
+              }
+            },
+            "11": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Atlas selection and time window"
+              },
+              "target": {
+                "node": "systemic-probes",
+                "port": "Atlas"
+              }
+            },
+            "12": {
+              "source": {
+                "node": "systemic-inputs",
+                "port": "Systemic anatomy · network.vtk"
+              },
+              "target": {
+                "node": "systemic-probes",
+                "port": "Mesh"
+              }
+            },
+            "13": {
+              "source": {
+                "node": "12",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "systemic-probes",
+                "port": "Native solution"
+              }
+            },
+            "14": {
+              "source": {
+                "node": "14",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "systemic-preview",
+                "port": "Series"
+              }
+            },
+            "15": {
+              "source": {
+                "node": "systemic-preview",
+                "port": "Image"
+              },
+              "target": {
+                "node": "18",
+                "port": "Produced by"
+              }
+            }
+          }
+        },
+        "outputs": {
+          "circulation-simulation:7:output_1": {
+            "node": "systemic-probes",
+            "port": "Systemic port samples"
+          }
+        },
+        "inputs": {
+          "circulation-simulation:7:input_1": {
+            "node": "systemic-inputs",
+            "port": "Simulation settings"
+          },
+          "iHeart CSV": {
+            "node": "systemic-inputs",
+            "port": "iHeart CSV"
+          }
+        }
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "simulation-settings.json",
+        "position": {
+          "x": -400,
+          "y": 150
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/simulation-settings.json",
+          "input_file": "true",
+          "output_file": "false",
+          "location": "workdir"
+        }
+      },
+      "2": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "mox-heart.csv",
+        "position": {
+          "x": -400,
+          "y": 300
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/mox-heart.csv",
+          "input_file": "true",
+          "output_file": "false",
+          "location": "workdir"
+        }
+      },
+      "3": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "downstream.csv",
+        "position": {
+          "x": 500,
+          "y": 0
+        },
+        "configuration": {
+          "path": "downstream.csv",
+          "input_file": "false",
+          "output_file": "true",
+          "location": "workdir",
+          "workdir_collection": "z-anatomy-paper/cardiosystemic"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "1",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "circulation",
+          "port": "circulation-simulation:7:input_1"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "2",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "circulation",
+          "port": "iHeart CSV"
+        }
+      },
+      "2": {
+        "source": {
+          "node": "circulation",
+          "port": "circulation-simulation:7:output_1"
+        },
+        "target": {
+          "node": "3",
+          "port": "Produced by"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.linked_interface.v1": "0",
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "circulation",
+      "views": {
+        "circulation": {
+          "name": "Systemic circulation",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                },
+                {
+                  "id": "anatomy-pvd",
+                  "kind": "open_artifact",
+                  "label": "Open systemic flow (PVD)",
+                  "source": {
+                    "node_path": [
+                      "circulation",
+                      "systemic-probes",
+                      "4"
+                    ],
+                    "name": "z-anatomy-systemic.pvd"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "prepared-video",
+                  "kind": "local_video",
+                  "path": "demo-media/heart-and-upper-circulation-skeleton.mp4",
+                  "label": "Heart, upper-body circulation and skeleton"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "Aortic inflow",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/systemic-circulation-plot-1.csv",
+                  "label": "Aortic inflow",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Flow (m³/s)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "Arterial pressure · probe 1630",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/systemic-circulation-plot-2.csv",
+                  "label": "Arterial pressure · probe 1630",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Pressure (Pa)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "MetricFlowXNative": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "MetricFlowXNative",
+            "default_value": "MetricFlowXNative",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "MetricFlowX",
+            "default_value": "MetricFlowX",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "binary": {
+            "value": "/opt/metric-flow-x/bin/blood_flow",
+            "default_value": "/opt/metric-flow-x/bin/blood_flow",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "inputs": {
+            "parameters": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "mesh": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "terminals": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "waveform": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "outputs": {
+            "result": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "output/zav.pvd",
+                "default_value": "output/zav.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "argv": {
+            "0": {
+              "value": "{inputs.parameters}",
+              "default_value": "{inputs.parameters}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Parameters": {
+        "Parameters": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "filename": {
+            "value": "simulation.json",
+            "default_value": "simulation.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "template": {
+            "value": "/opt/virtual-human/demo-settings.json",
+            "default_value": "/opt/virtual-human/demo-settings.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  }
+}
