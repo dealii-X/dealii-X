@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Emit the canonical Platform #277 graph and its Compose execution profile."""
+"""Emit a Coral workflow and its Compose execution profile."""
 
 import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
-from urllib.parse import quote
+from pathlib import Path
 
 from paper_assets import CASE_IDS
 from demo_runtime import SIZES, REQUIRED
@@ -20,7 +19,6 @@ ENV = dict(OMPI_ALLOW_RUN_AS_ROOT="1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM="1",
            OMPI_MCA_rmaps_base_oversubscribe="1", OMP_NUM_THREADS="1",
            OPENBLAS_NUM_THREADS="1", DEAL_II_NUM_THREADS="1")
 BRAIN_MODES = ["archived", "run with CORAL"]
-INPUT_REFERENCE = re.compile(r"\{(?:input|input_dir):([^{}]+)\}")
 ORGANS = (
     ("heart", "Heart · MOX iHEART", -1, 0),
     ("circulation", "Systemic · detailed Z-Anatomy", 1, 0),
@@ -60,19 +58,20 @@ def signature(inputs, outputs):
     }
 
 
-PROGRAM = signature(
-    [("Input files", FILE, {"max_connections": None})],
-    [("Output files", FILE, {})],
-)
+PROGRAM = signature([], [])
 PROGRAM["dynamic_ports"] = {
-    "inputs": {"type": FILE, "label": "Input file", "binding": "path", "replace": ["Input files"]},
-    "outputs": {"type": FILE, "label": "Output file", "binding": "path", "replace": ["Output files"]},
+    "inputs": {"type": FILE, "label": "Input file", "binding": "alias"},
+    "outputs": {"type": FILE, "label": "Output file", "binding": "alias"},
 }
 REMOTE = signature([("Produced by", FILE, {})], [("Read by", FILE, {})])
 
 
+def file_alias(path):
+    return re.sub(r"[^a-zA-Z0-9_]", "_", path)
+
+
 def input_file(path):
-    return f"{{input:{path}}}"
+    return f"{{input:{file_alias(path)}}}"
 
 
 class Network:
@@ -118,27 +117,42 @@ class Network:
     def number(self, name, x, y, value):
         key = str(len(self.nodes))
         self.nodes[key] = dict(kind="registered", type="double", name=name,
-                               position={"x": 350 * x, "y": 120 * y}, value=value)
+                               position={"x": 350 * x, "y": 120 * y},
+                               configuration={"value": value, "output_value": "{value}"})
         self.locations[key] = ()
-        self.registry.setdefault("double", signature([], [("self", "double", {})]))
+        self.registry.setdefault("double", signature(
+            [("value", "double", {"configuration_path": ["value"]})], [("self", "double", {})],
+        ))
         return key
 
     def bind_selection(self, key, target, field):
         selection = self.nodes[key]
         node = self.nodes[target]
-        node["configuration"].setdefault("parameters", {})[field] = selection["value"]
-        path = ["parameters", field]
-        node.setdefault("configuration_exposures", {"exposures": []})["exposures"].append({
-            "path": path, "type": "selection", "choices": selection["choices"],
-            "input": True, "output": False,
-        })
-        handle = quote(json.dumps(path, separators=(",", ":")), safe="")
-        self.edge(key, "Selected value", target, f"parameter-input-{handle}")
+        configuration = node["configuration"]
+        if node["type"] == TYPE + "Parameters":
+            configuration = configuration.setdefault("parameters", {})
+        configuration[field] = selection["value"]
+        self.bind_parameter(key, "Selected value", target, field, "selection", choices=selection["choices"])
+
+    def bind_parameter(self, source, port, target, field, kind, **settings):
+        inputs = self.nodes[target].setdefault("instance_ports", {}).setdefault("inputs", [])
+        path = ["parameters", field] if self.nodes[target]["type"] == TYPE + "Parameters" else [field]
+        inputs.append(dict(port_id=field, name=field, type=kind, configuration_path=path, **settings))
+        self.edge(source, port, target, field)
+
+    def parameters(self, name, organ, phase, x=0, y=0):
+        self.registry.setdefault(TYPE + "Parameters", signature(
+            [("template", FILE, {"min_connections": 0, "max_connections": 1}),
+             ("schema", FILE, {"min_connections": 0, "max_connections": 1})],
+            [("Output files", FILE, {"max_connections": 1})],
+        ))
+        return self.node("Parameters", name, x, y, organ, phase=phase)
 
     def stage(self, key, label, x, y, binary, args, *, organ, host="compute", ranks=1,
               display_name=None, section=None, phase="simulation"):
         target = dict(binary=binary, target=host, node_id=key, display_name=display_name or label,
-                      environment=ENV, argv=dict(enumerate(args)), dependency_ports="false")
+                      environment=ENV, argv=dict(enumerate(args)), dependency_ports="false",
+                      instance_file_ports="true")
         if self.targets.setdefault(section or key, target) != target:
             raise ValueError(f"Conflicting executable settings for {section or key}")
         self.registry[TYPE + key] = PROGRAM
@@ -158,26 +172,34 @@ class Network:
         for consumer in consumers:
             scope = common_scope(scope, self.locations[consumer])
         producer = self.nodes[source]
+        parameters = producer["type"] == TYPE + "Parameters"
         if producer["type"] == TYPE + PYTHON:
             collection = json.loads(producer["configuration"]["arguments"])[0]
         else:
             collection = producer["type"].removeprefix(TYPE).lower()
         artifact = self.node(self.file_node, label or path, x, y, scope[0] if scope else None,
                              path=path, input_file=bool(consumers), output_file=True,
-                             target="auto", location="workdir",
-                             workdir_collection="z-anatomy-paper/" + collection)
+                             target="auto", location="rundir" if parameters else "workdir")
+        if not parameters:
+            self.nodes[artifact]["configuration"]["workdir_collection"] = "z-anatomy-paper/" + collection
         self.locations[artifact] = scope
-        self.edge(source, "Output files", artifact, "Produced by")
+        port = "Output files" if parameters else self.file_port(source, "outputs", path)
+        self.edge(source, port, artifact, "Produced by")
         for consumer in consumers:
-            self.edge(artifact, "Read by", consumer, "Input files")
+            self.edge(artifact, "Read by", consumer, self.file_port(consumer, "inputs", path))
         return artifact
+
+    def file_port(self, key, side, path):
+        ports = self.nodes[key].setdefault("file_" + side, [])
+        alias = file_alias(path)
+        ports.append({"id": alias, "port_id": alias})
+        return alias
 
     def grouped_workflow(self):
         root = {"nodes": {}, "edges": {}}
         scopes = {(): root}
         groups = {}
         locations = self.locations
-        self.assign_file_ports()
 
         def add_group(path, label, x, y):
             group = dict(kind="group", id="-".join(path), name=label, position={"x": x, "y": y},
@@ -223,31 +245,6 @@ class Network:
 
         return root
 
-    def assign_file_ports(self):
-        file_inputs = {}
-        for edge in self.edges.values():
-            if edge["target"]["port"] == "Input files":
-                file_inputs.setdefault(edge["target"]["node"], []).append(edge["source"]["node"])
-        executable_arguments = {
-            TYPE + target["node_id"]: target.get("argv", {}).values()
-            for target in self.targets.values()
-        }
-        for key, sources in file_inputs.items():
-            node = self.nodes[key]
-            args = node["configuration"].get("arguments")
-            args = json.loads(args) if args else executable_arguments[node["type"]]
-            paths = [self.nodes[source]["configuration"]["path"] for source in sources]
-            # Keep argument order, followed by files read through a solver deck.
-            order = dict.fromkeys(path for arg in args for path in INPUT_REFERENCE.findall(arg))
-            order.update(dict.fromkeys(paths))
-            node["file_inputs"] = [{"port_id": f"input-file-{i}", "path": path}
-                                   for i, path in enumerate(order, 1)]
-        for edge in self.edges.values():
-            if edge["target"]["port"] == "Input files":
-                path = self.nodes[edge["source"]["node"]]["configuration"]["path"]
-                ordered = self.nodes[edge["target"]["node"]]["file_inputs"]
-                edge["target"]["port"] = next(port["port_id"] for port in ordered if port["path"] == path)
-
 
 def host(address, directory):
     settings = dict(address=address, display_name="", ssh={"user": "root", "identity_file": "/run/tutorial-ssh/id_ed25519",
@@ -282,8 +279,10 @@ def paper_replay(output):
     network = Network()
     py, solver, file = network.python, network.stage, network.file
     selection = network.selection("MOX pressure profile", -3, 0, None, None, CASE_IDS, CASE_IDS[0])
-    mox = py("Verify recorded MOX inputs", 0, 0, "mox", "{parameters_file}", organ="heart", phase="data")
-    network.bind_selection(selection, mox, "condition")
+    settings = network.parameters("MOX settings", "heart", "data", -2)
+    network.bind_selection(selection, settings, "condition")
+    mox = py("Verify recorded MOX inputs", 0, 0, "mox", input_file("mox-settings.json"), organ="heart", phase="data")
+    file("mox-settings.json", settings, [mox], -1, 0)
     file("mox-history.csv", mox, [], 2, 0)
     file("mox-circulatory-parameters.csv", mox, [], 2, 1)
 
@@ -305,8 +304,9 @@ def paper_replay(output):
                       input_file("systemic.json"), organ="brain")
     brain_mode = network.selection("Whole-brain execution", 0, 3, "brain", "inputs",
                                    BRAIN_MODES, BRAIN_MODES[0])
+    network.targets[PYTHON]["config"] = {"brain_mode": BRAIN_MODES[0]}
     network.bind_selection(brain_mode, brain_inputs, "brain_mode")
-    network.nodes[brain_inputs]["run_when"] = {"path": ["parameters", "brain_mode"], "equals": BRAIN_MODES[1]}
+    network.nodes[brain_inputs]["run_when"] = {"path": ["brain_mode"], "equals": BRAIN_MODES[1]}
 
     file("systemic.json", systemic, [liver, brain, whole_brain, brain_inputs], 1, 0,
          label="Detailed circulation provenance")
@@ -353,20 +353,15 @@ def executable_demo(output, native_assets=None):
 
     condition = network.selection("MOX pressure profile", -3, -2, None, None, CASE_IDS, CASE_IDS[0])
     size = network.selection("Simulation size", -3, 0, None, None, SIZES, "tiny")
-    window = stage("Simulation window in seconds", "request", "{parameters_file}", organ="heart")
+    window = network.parameters("Simulation window in seconds", "heart", "simulation")
     network.bind_selection(condition, window, "condition")
     network.bind_selection(size, window, "size")
     request = network.nodes[window]
     for key, label, y, value in (("start_s", "Start time (s)", 2, "0.10"),
                                  ("end_s", "End time (s)", 4, "0.105")):
         control = network.number(label, -3, y, value)
-        path = ["parameters", key]
         request["configuration"]["parameters"][key] = value
-        request["configuration_exposures"]["exposures"].append({
-            "path": path, "type": "double", "input": True, "output": False,
-        })
-        handle = quote(json.dumps(path, separators=(",", ":")), safe="")
-        network.edge(control, "self", window, f"parameter-input-{handle}")
+        network.bind_parameter(control, "self", window, key, "double")
 
     settings = input_file("demo-request.json")
     ports = input_file("downstream.csv")
@@ -390,12 +385,11 @@ def executable_demo(output, native_assets=None):
 
 
 def write_profile(output, network, native_assets=None):
-    for target in network.targets.values():
-        target["legacy_file_ports"] = "true"
     configuration = {
         "runs_directory": f"{ROOT}/virtual-human/records",
         "Hosts": {"compute": host("coral-ssh-slurm", "compute")},
         "Executables": network.targets,
+        "Parameters": {"Parameters": {"target": "compute", "dependency_ports": "false"}},
     }
     if native_assets is not None:
         workspace = output.resolve()
@@ -415,7 +409,7 @@ def write_profile(output, network, native_assets=None):
                 target["environment"][name] = os.environ[name]
     profile = {"backend": {"id": "orchestrator"}, "configuration": record(configuration)}
     graph = {"version": 1, "registry": "orchestrator", "registries": {"orchestrator": network.registry},
-             "workflow": network.grouped_workflow()}
+             "workflow": network.grouped_workflow(), "backend_configuration": profile}
     write_generated_workflow(output, graph)
     (output / "backend.config.json").write_text(json.dumps(profile, indent=2, ensure_ascii=False) + "\n")
 

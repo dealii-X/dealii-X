@@ -1,0 +1,1479 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "name": "Produced by",
+            "type": "orchestrator::file"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "name": "Read by",
+            "type": "orchestrator::file"
+          }
+        }
+      },
+      "orchestrator::RunPythonScript": {
+        "inputs": {},
+        "outputs": {},
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        }
+      },
+      "orchestrator::Selection": {
+        "inputs": {},
+        "outputs": {
+          "Selected value": {
+            "name": "Selected value",
+            "type": "selection",
+            "choices": [
+              "normal_pressure",
+              "severe_hypertension",
+              "archived",
+              "run with CORAL",
+              "tiny",
+              "small",
+              "medium",
+              "large",
+              "exascale"
+            ]
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "inputs": {
+          "template": {
+            "name": "template",
+            "type": "orchestrator::file",
+            "min_connections": 0,
+            "max_connections": 1
+          },
+          "schema": {
+            "name": "schema",
+            "type": "orchestrator::file",
+            "min_connections": 0,
+            "max_connections": 1
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "name": "Output files",
+            "type": "orchestrator::file",
+            "max_connections": 1
+          }
+        }
+      },
+      "double": {
+        "inputs": {
+          "value": {
+            "name": "value",
+            "type": "double",
+            "configuration_path": [
+              "value"
+            ]
+          }
+        },
+        "outputs": {
+          "self": {
+            "name": "self",
+            "type": "double"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "25": {
+        "kind": "group",
+        "id": "heart",
+        "name": "Heart · MOX forcing",
+        "position": {
+          "x": -350,
+          "y": 0
+        },
+        "workflow": {
+          "nodes": {
+            "31": {
+              "kind": "group",
+              "id": "heart-simulation",
+              "name": "Simulation",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "2": {
+                    "kind": "registered",
+                    "type": "orchestrator::Parameters",
+                    "name": "Simulation window in seconds",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "parameters": {
+                        "condition": "normal_pressure",
+                        "size": "tiny",
+                        "start_s": "0.10",
+                        "end_s": "0.105"
+                      }
+                    },
+                    "instance_ports": {
+                      "inputs": [
+                        {
+                          "port_id": "condition",
+                          "name": "condition",
+                          "type": "selection",
+                          "configuration_path": [
+                            "parameters",
+                            "condition"
+                          ],
+                          "choices": [
+                            "normal_pressure",
+                            "severe_hypertension"
+                          ]
+                        },
+                        {
+                          "port_id": "size",
+                          "name": "size",
+                          "type": "selection",
+                          "configuration_path": [
+                            "parameters",
+                            "size"
+                          ],
+                          "choices": [
+                            "tiny",
+                            "small",
+                            "medium",
+                            "large",
+                            "exascale"
+                          ]
+                        },
+                        {
+                          "port_id": "start_s",
+                          "name": "start_s",
+                          "type": "double",
+                          "configuration_path": [
+                            "parameters",
+                            "start_s"
+                          ]
+                        },
+                        {
+                          "port_id": "end_s",
+                          "name": "end_s",
+                          "type": "double",
+                          "configuration_path": [
+                            "parameters",
+                            "end_s"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "edges": {}
+              },
+              "inputs": {
+                "2:condition": {
+                  "node": "2",
+                  "port": "condition"
+                },
+                "2:size": {
+                  "node": "2",
+                  "port": "size"
+                },
+                "2:start_s": {
+                  "node": "2",
+                  "port": "start_s"
+                },
+                "2:end_s": {
+                  "node": "2",
+                  "port": "end_s"
+                }
+              },
+              "outputs": {
+                "2:Output files": {
+                  "node": "2",
+                  "port": "Output files"
+                }
+              }
+            },
+            "32": {
+              "kind": "group",
+              "id": "heart-results",
+              "name": "Native results",
+              "position": {
+                "x": 360,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "12": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "mox-heart.csv",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "mox-heart.csv",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/cardiosystemic"
+                    }
+                  }
+                },
+                "edges": {}
+              },
+              "inputs": {
+                "12:Produced by": {
+                  "node": "12",
+                  "port": "Produced by"
+                }
+              },
+              "outputs": {}
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "heart-simulation:2:condition": {
+            "node": "heart-simulation",
+            "port": "2:condition"
+          },
+          "heart-simulation:2:size": {
+            "node": "heart-simulation",
+            "port": "2:size"
+          },
+          "heart-simulation:2:start_s": {
+            "node": "heart-simulation",
+            "port": "2:start_s"
+          },
+          "heart-simulation:2:end_s": {
+            "node": "heart-simulation",
+            "port": "2:end_s"
+          },
+          "heart-results:12:Produced by": {
+            "node": "heart-results",
+            "port": "12:Produced by"
+          }
+        },
+        "outputs": {
+          "heart-simulation:2:Output files": {
+            "node": "heart-simulation",
+            "port": "2:Output files"
+          }
+        }
+      },
+      "26": {
+        "kind": "group",
+        "id": "circulation",
+        "name": "Systemic · Z-Anatomy",
+        "position": {
+          "x": 350,
+          "y": 0
+        },
+        "workflow": {
+          "nodes": {
+            "33": {
+              "kind": "group",
+              "id": "circulation-simulation",
+              "name": "Simulation",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "5": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Solve Z-Anatomy circulation with MOX forcing",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "demo_runtime.py",
+                      "arguments": "[\"cardiosystemic\", \"{rundir}\", \"{input:demo_request_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "demo_request_json",
+                        "port_id": "demo_request_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "downstream_csv",
+                        "port_id": "downstream_csv"
+                      },
+                      {
+                        "id": "z_anatomy_systemic_pvd",
+                        "port_id": "z_anatomy_systemic_pvd"
+                      },
+                      {
+                        "id": "mox_heart_csv",
+                        "port_id": "mox_heart_csv"
+                      },
+                      {
+                        "id": "cardiosystemic_execution_json",
+                        "port_id": "cardiosystemic_execution_json"
+                      }
+                    ]
+                  },
+                  "11": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "z-anatomy-systemic.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "z-anatomy-systemic.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/cardiosystemic"
+                    }
+                  },
+                  "13": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "cardiosystemic-execution.json",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "cardiosystemic-execution.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/cardiosystemic"
+                    }
+                  }
+                },
+                "edges": {
+                  "12": {
+                    "source": {
+                      "node": "5",
+                      "port": "z_anatomy_systemic_pvd"
+                    },
+                    "target": {
+                      "node": "11",
+                      "port": "Produced by"
+                    }
+                  },
+                  "14": {
+                    "source": {
+                      "node": "5",
+                      "port": "cardiosystemic_execution_json"
+                    },
+                    "target": {
+                      "node": "13",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "5:demo_request_json": {
+                  "node": "5",
+                  "port": "demo_request_json"
+                }
+              },
+              "outputs": {
+                "5:downstream_csv": {
+                  "node": "5",
+                  "port": "downstream_csv"
+                },
+                "5:mox_heart_csv": {
+                  "node": "5",
+                  "port": "mox_heart_csv"
+                }
+              }
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "circulation-simulation:5:demo_request_json": {
+            "node": "circulation-simulation",
+            "port": "5:demo_request_json"
+          }
+        },
+        "outputs": {
+          "circulation-simulation:5:downstream_csv": {
+            "node": "circulation-simulation",
+            "port": "5:downstream_csv"
+          },
+          "circulation-simulation:5:mox_heart_csv": {
+            "node": "circulation-simulation",
+            "port": "5:mox_heart_csv"
+          }
+        }
+      },
+      "27": {
+        "kind": "group",
+        "id": "liver",
+        "name": "Liver · ImmersX",
+        "position": {
+          "x": 1050,
+          "y": -240
+        },
+        "workflow": {
+          "nodes": {
+            "34": {
+              "kind": "group",
+              "id": "liver-simulation",
+              "name": "Simulation",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "6": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Solve coupled ImmersX–MetricFlowX liver",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "demo_runtime.py",
+                      "arguments": "[\"liver\", \"{rundir}\", \"{input:demo_request_json}\", \"{input:downstream_csv}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "demo_request_json",
+                        "port_id": "demo_request_json"
+                      },
+                      {
+                        "id": "downstream_csv",
+                        "port_id": "downstream_csv"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "liver_solid_pvd",
+                        "port_id": "liver_solid_pvd"
+                      },
+                      {
+                        "id": "liver_flow_pvd",
+                        "port_id": "liver_flow_pvd"
+                      },
+                      {
+                        "id": "liver_pressure_jump_pvd",
+                        "port_id": "liver_pressure_jump_pvd"
+                      },
+                      {
+                        "id": "liver_execution_json",
+                        "port_id": "liver_execution_json"
+                      }
+                    ]
+                  },
+                  "14": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-solid.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "liver-solid.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    }
+                  },
+                  "15": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-flow.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "liver-flow.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    }
+                  },
+                  "16": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-pressure-jump.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "liver-pressure-jump.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    }
+                  },
+                  "17": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-execution.json",
+                    "position": {
+                      "x": 700,
+                      "y": 480
+                    },
+                    "configuration": {
+                      "path": "liver-execution.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    }
+                  }
+                },
+                "edges": {
+                  "15": {
+                    "source": {
+                      "node": "6",
+                      "port": "liver_solid_pvd"
+                    },
+                    "target": {
+                      "node": "14",
+                      "port": "Produced by"
+                    }
+                  },
+                  "16": {
+                    "source": {
+                      "node": "6",
+                      "port": "liver_flow_pvd"
+                    },
+                    "target": {
+                      "node": "15",
+                      "port": "Produced by"
+                    }
+                  },
+                  "17": {
+                    "source": {
+                      "node": "6",
+                      "port": "liver_pressure_jump_pvd"
+                    },
+                    "target": {
+                      "node": "16",
+                      "port": "Produced by"
+                    }
+                  },
+                  "18": {
+                    "source": {
+                      "node": "6",
+                      "port": "liver_execution_json"
+                    },
+                    "target": {
+                      "node": "17",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "6:demo_request_json": {
+                  "node": "6",
+                  "port": "demo_request_json"
+                },
+                "6:downstream_csv": {
+                  "node": "6",
+                  "port": "downstream_csv"
+                }
+              },
+              "outputs": {}
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "liver-simulation:6:demo_request_json": {
+            "node": "liver-simulation",
+            "port": "6:demo_request_json"
+          },
+          "liver-simulation:6:downstream_csv": {
+            "node": "liver-simulation",
+            "port": "6:downstream_csv"
+          }
+        },
+        "outputs": {}
+      },
+      "28": {
+        "kind": "group",
+        "id": "brain",
+        "name": "Brain · CORAL / ImmersX",
+        "position": {
+          "x": 1050,
+          "y": 0
+        },
+        "workflow": {
+          "nodes": {
+            "35": {
+              "kind": "group",
+              "id": "brain-simulation",
+              "name": "Simulation",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "7": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Solve regional brain with CORAL and ImmersX",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "demo_runtime.py",
+                      "arguments": "[\"brain\", \"{rundir}\", \"{input:demo_request_json}\", \"{input:downstream_csv}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "demo_request_json",
+                        "port_id": "demo_request_json"
+                      },
+                      {
+                        "id": "downstream_csv",
+                        "port_id": "downstream_csv"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "brain_solid_pvd",
+                        "port_id": "brain_solid_pvd"
+                      },
+                      {
+                        "id": "brain_flow_pvd",
+                        "port_id": "brain_flow_pvd"
+                      },
+                      {
+                        "id": "brain_pressure_jump_pvd",
+                        "port_id": "brain_pressure_jump_pvd"
+                      },
+                      {
+                        "id": "brain_execution_json",
+                        "port_id": "brain_execution_json"
+                      }
+                    ]
+                  },
+                  "18": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-solid.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "brain-solid.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    }
+                  },
+                  "19": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-flow.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "brain-flow.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    }
+                  },
+                  "20": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-pressure-jump.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "brain-pressure-jump.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    }
+                  },
+                  "21": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-execution.json",
+                    "position": {
+                      "x": 700,
+                      "y": 480
+                    },
+                    "configuration": {
+                      "path": "brain-execution.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    }
+                  }
+                },
+                "edges": {
+                  "19": {
+                    "source": {
+                      "node": "7",
+                      "port": "brain_solid_pvd"
+                    },
+                    "target": {
+                      "node": "18",
+                      "port": "Produced by"
+                    }
+                  },
+                  "20": {
+                    "source": {
+                      "node": "7",
+                      "port": "brain_flow_pvd"
+                    },
+                    "target": {
+                      "node": "19",
+                      "port": "Produced by"
+                    }
+                  },
+                  "21": {
+                    "source": {
+                      "node": "7",
+                      "port": "brain_pressure_jump_pvd"
+                    },
+                    "target": {
+                      "node": "20",
+                      "port": "Produced by"
+                    }
+                  },
+                  "22": {
+                    "source": {
+                      "node": "7",
+                      "port": "brain_execution_json"
+                    },
+                    "target": {
+                      "node": "21",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "7:demo_request_json": {
+                  "node": "7",
+                  "port": "demo_request_json"
+                },
+                "7:downstream_csv": {
+                  "node": "7",
+                  "port": "downstream_csv"
+                }
+              },
+              "outputs": {}
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "brain-simulation:7:demo_request_json": {
+            "node": "brain-simulation",
+            "port": "7:demo_request_json"
+          },
+          "brain-simulation:7:downstream_csv": {
+            "node": "brain-simulation",
+            "port": "7:downstream_csv"
+          }
+        },
+        "outputs": {}
+      },
+      "29": {
+        "kind": "group",
+        "id": "fourc",
+        "name": "Lungs · 4C bilateral Z-Anatomy",
+        "position": {
+          "x": 350,
+          "y": 240
+        },
+        "workflow": {
+          "nodes": {
+            "36": {
+              "kind": "group",
+              "id": "fourc-simulation",
+              "name": "Simulation",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "8": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Solve lung and alveolar wall with 4C and ExaDG",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "demo_runtime.py",
+                      "arguments": "[\"pulmonary\", \"{rundir}\", \"{input:demo_request_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "demo_request_json",
+                        "port_id": "demo_request_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "lungs_tissue_pvd",
+                        "port_id": "lungs_tissue_pvd"
+                      },
+                      {
+                        "id": "alveolar_cell_pvd",
+                        "port_id": "alveolar_cell_pvd"
+                      },
+                      {
+                        "id": "pulmonary_execution_json",
+                        "port_id": "pulmonary_execution_json"
+                      }
+                    ]
+                  },
+                  "22": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lungs-tissue.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "lungs-tissue.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary"
+                    }
+                  },
+                  "24": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "pulmonary-execution.json",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "pulmonary-execution.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary"
+                    }
+                  }
+                },
+                "edges": {
+                  "23": {
+                    "source": {
+                      "node": "8",
+                      "port": "lungs_tissue_pvd"
+                    },
+                    "target": {
+                      "node": "22",
+                      "port": "Produced by"
+                    }
+                  },
+                  "25": {
+                    "source": {
+                      "node": "8",
+                      "port": "pulmonary_execution_json"
+                    },
+                    "target": {
+                      "node": "24",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "8:demo_request_json": {
+                  "node": "8",
+                  "port": "demo_request_json"
+                }
+              },
+              "outputs": {
+                "8:alveolar_cell_pvd": {
+                  "node": "8",
+                  "port": "alveolar_cell_pvd"
+                }
+              }
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "fourc-simulation:8:demo_request_json": {
+            "node": "fourc-simulation",
+            "port": "8:demo_request_json"
+          }
+        },
+        "outputs": {
+          "fourc-simulation:8:alveolar_cell_pvd": {
+            "node": "fourc-simulation",
+            "port": "8:alveolar_cell_pvd"
+          }
+        }
+      },
+      "30": {
+        "kind": "group",
+        "id": "alveoli",
+        "name": "Alveolar cell · ExaDG",
+        "position": {
+          "x": 1050,
+          "y": 240
+        },
+        "workflow": {
+          "nodes": {
+            "37": {
+              "kind": "group",
+              "id": "alveoli-results",
+              "name": "Native results",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "23": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "alveolar-cell.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "alveolar-cell.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/pulmonary"
+                    }
+                  }
+                },
+                "edges": {}
+              },
+              "inputs": {
+                "23:Produced by": {
+                  "node": "23",
+                  "port": "Produced by"
+                }
+              },
+              "outputs": {}
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "alveoli-results:23:Produced by": {
+            "node": "alveoli-results",
+            "port": "23:Produced by"
+          }
+        },
+        "outputs": {}
+      },
+      "0": {
+        "kind": "registered",
+        "type": "orchestrator::Selection",
+        "name": "MOX pressure profile",
+        "position": {
+          "x": -1050,
+          "y": -240
+        },
+        "choices": [
+          "normal_pressure",
+          "severe_hypertension"
+        ],
+        "value": "normal_pressure"
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::Selection",
+        "name": "Simulation size",
+        "position": {
+          "x": -1050,
+          "y": 0
+        },
+        "choices": [
+          "tiny",
+          "small",
+          "medium",
+          "large",
+          "exascale"
+        ],
+        "value": "tiny"
+      },
+      "3": {
+        "kind": "registered",
+        "type": "double",
+        "name": "Start time (s)",
+        "position": {
+          "x": -1050,
+          "y": 240
+        },
+        "configuration": {
+          "value": "0.10",
+          "output_value": "{value}"
+        }
+      },
+      "4": {
+        "kind": "registered",
+        "type": "double",
+        "name": "End time (s)",
+        "position": {
+          "x": -1050,
+          "y": 480
+        },
+        "configuration": {
+          "value": "0.105",
+          "output_value": "{value}"
+        }
+      },
+      "9": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "MOX case, size and time window",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "configuration": {
+          "path": "demo-request.json",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "rundir"
+        }
+      },
+      "10": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "Computed hepatic and cerebral ports",
+        "position": {
+          "x": 350,
+          "y": 0
+        },
+        "configuration": {
+          "path": "downstream.csv",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "z-anatomy-paper/cardiosystemic"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "0",
+          "port": "Selected value"
+        },
+        "target": {
+          "node": "heart",
+          "port": "heart-simulation:2:condition"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "1",
+          "port": "Selected value"
+        },
+        "target": {
+          "node": "heart",
+          "port": "heart-simulation:2:size"
+        }
+      },
+      "2": {
+        "source": {
+          "node": "3",
+          "port": "self"
+        },
+        "target": {
+          "node": "heart",
+          "port": "heart-simulation:2:start_s"
+        }
+      },
+      "3": {
+        "source": {
+          "node": "4",
+          "port": "self"
+        },
+        "target": {
+          "node": "heart",
+          "port": "heart-simulation:2:end_s"
+        }
+      },
+      "4": {
+        "source": {
+          "node": "heart",
+          "port": "heart-simulation:2:Output files"
+        },
+        "target": {
+          "node": "9",
+          "port": "Produced by"
+        }
+      },
+      "5": {
+        "source": {
+          "node": "9",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "circulation",
+          "port": "circulation-simulation:5:demo_request_json"
+        }
+      },
+      "6": {
+        "source": {
+          "node": "9",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "liver",
+          "port": "liver-simulation:6:demo_request_json"
+        }
+      },
+      "7": {
+        "source": {
+          "node": "9",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-simulation:7:demo_request_json"
+        }
+      },
+      "8": {
+        "source": {
+          "node": "9",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "fourc",
+          "port": "fourc-simulation:8:demo_request_json"
+        }
+      },
+      "9": {
+        "source": {
+          "node": "circulation",
+          "port": "circulation-simulation:5:downstream_csv"
+        },
+        "target": {
+          "node": "10",
+          "port": "Produced by"
+        }
+      },
+      "10": {
+        "source": {
+          "node": "10",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "liver",
+          "port": "liver-simulation:6:downstream_csv"
+        }
+      },
+      "11": {
+        "source": {
+          "node": "10",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-simulation:7:downstream_csv"
+        }
+      },
+      "13": {
+        "source": {
+          "node": "circulation",
+          "port": "circulation-simulation:5:mox_heart_csv"
+        },
+        "target": {
+          "node": "heart",
+          "port": "heart-results:12:Produced by"
+        }
+      },
+      "24": {
+        "source": {
+          "node": "fourc",
+          "port": "fourc-simulation:8:alveolar_cell_pvd"
+        },
+        "target": {
+          "node": "alveoli",
+          "port": "alveoli-results:23:Produced by"
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      },
+      "Parameters": {
+        "Parameters": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  }
+}
