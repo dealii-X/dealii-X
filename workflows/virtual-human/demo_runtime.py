@@ -55,6 +55,36 @@ def member(root, relative):
     return path
 
 
+def replay_iheart(output, request, assets):
+    from extract_csv_columns import read_selected, window_records
+
+    source = assets / 'cardiosystemic' / request['size'] / request['condition'] / 'heart-record.csv'
+    with source.open(newline='') as stream:
+        columns = next(csv.reader(stream))
+    records = window_records(
+        read_selected(source, set(columns)), columns, 'time',
+        request['start_s'], request['end_s'], False,
+    )
+    with (output / 'mox-heart.csv').open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, columns, lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(records)
+
+
+def iheart_signal(path, request, column):
+    from extract_csv_columns import finite_number, read_selected
+
+    signal = [
+        (finite_number(row['time']), finite_number(row[column]))
+        for row in read_selected(path, {'time', column})
+    ]
+    times = [time for time, _ in signal]
+    if (len(times) < 2 or times[0] != request['start_s'] or times[-1] != request['end_s']
+            or any(left >= right for left, right in zip(times, times[1:]))):
+        raise ValueError(f'{path}: iHeart trace does not cover the requested time window')
+    return signal
+
+
 def align_pvd(source, destination, bounds, start, end):
     tree = ET.parse(source)
     rows = list(tree.iter('DataSet'))
@@ -153,6 +183,9 @@ def main():
     choice = cmds.add_parser('request')
     choice.add_argument('output', type=Path)
     choice.add_argument('parameters', type=Path)
+    iheart = cmds.add_parser('iheart')
+    iheart.add_argument('output', type=Path)
+    iheart.add_argument('settings', type=Path)
     mount = cmds.add_parser('mounts')
     mount.add_argument('output', type=Path)
     brain = mount.add_mutually_exclusive_group()
@@ -167,6 +200,8 @@ def main():
     args = parser.parse_args()
     if args.action == 'mounts':
         mounts(args.assets.resolve(strict=True), args.output, args.brain_source, args.brain_image)
+    elif args.action == 'iheart':
+        replay_iheart(args.output, configuration(args.settings), args.assets.resolve(strict=True))
     elif args.action == 'request':
         save(args.output / 'demo-request.json', configuration(args.parameters))
     else:

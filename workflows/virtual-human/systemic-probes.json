@@ -1,0 +1,28 @@
+{
+  "probes": {
+    "hepatic_artery_flow_m3_s": {
+      "location": "hepatic_artery",
+      "quantity": "flow_m3_s"
+    },
+    "hepatic_ivc_cranial_pressure_Pa": {
+      "location": "hepatic_ivc_cranial",
+      "quantity": "pressure_Pa"
+    },
+    "m1_proximal_flow_m3_s": {
+      "location": "m1_proximal",
+      "quantity": "flow_m3_s"
+    },
+    "m1_proximal_area_m2": {
+      "location": "m1_proximal",
+      "quantity": "area_m2"
+    },
+    "m1_distal_area_m2": {
+      "location": "m1_distal",
+      "quantity": "area_m2"
+    },
+    "external_jugular_pressure_Pa": {
+      "location": "external_jugular",
+      "quantity": "pressure_Pa"
+    }
+  }
+}

@@ -8,6 +8,7 @@ if [[ -z ${VH_CORAL_EXECUTABLE:-} && ! -x "$coral" ]]; then
 fi
 plugin=${VH_BRAIN_CORAL_PLUGIN:-/opt/virtual-human-brain/lib/libvirtual_human_brain_coral.so}
 parameters=$(realpath "${1:?Supply the checked brain PRM}")
+native_graph=$(realpath "${2:-$workflow/brain-coral.network.json}")
 
 if [[ ! -x "$coral" || ! -r "$plugin" ]]; then
   printf 'The CORAL runtime or coupled ImmersX brain plugin is missing: %s %s\n' "$coral" "$plugin" >&2
@@ -22,4 +23,4 @@ if ! ln -s "$parameters" brain-coral.prm 2>/dev/null; then
     exit 2
   fi
 fi
-exec "$coral" -p "$plugin" run "$workflow/brain-coral.network.json" --touch-dir status
+exec "$coral" -p "$plugin" run "$native_graph" --touch-dir status
