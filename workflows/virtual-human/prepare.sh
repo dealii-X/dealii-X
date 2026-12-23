@@ -22,6 +22,7 @@ fi
 workflow_mode=${VH_WORKFLOW_MODE:-demo}
 case "$workflow_mode" in
   demo)
+    "$workflow/fetch-demo-media.sh"
     if [[ -n ${VH_BRAIN_RUNTIME_IMAGE:-} ]]; then
       brain_context=(--brain-image "$VH_BRAIN_RUNTIME_IMAGE")
     elif [[ -z ${VH_BRAIN_APP_DIR:-} ]]; then

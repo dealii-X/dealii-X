@@ -68,7 +68,7 @@ def install(destination, catalog, archive=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path)
-    parser.add_argument('--catalog', choices=('demo-assets', 'brain-driver'), default='demo-assets')
+    parser.add_argument('--catalog', choices=('demo-assets', 'brain-driver', 'demo-media'), default='demo-assets')
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--archive', type=Path, help='Use a previously downloaded copy')
     source.add_argument('--verify-only', action='store_true', help='Verify an existing extracted dataset directory')
