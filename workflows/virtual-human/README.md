@@ -1,5 +1,45 @@
 # Virtual Human · Z-Anatomy
 
+## Quickstart
+
+1. **Start Coral.** With Docker running and Docker Compose installed, run
+   one of these commands from the repository root.
+
+   For the browser desktop, run the following command and open the URL
+   printed by the launcher (usually [http://127.0.0.1:6081](http://127.0.0.1:6081)).
+
+   ```sh
+   ./workflows/virtual-human/start-remote.sh
+   ```
+
+   For native Electron, install Git, Node.js with npm, Python 3, `jq`,
+   `curl` and `ssh-keygen`, then run
+
+   ```sh
+   ./workflows/virtual-human/start.sh
+   ```
+
+   Both launchers download and verify the demo data and [dashboard previews](#dashboard-previews)
+   automatically. The first launch may also download about 1.52 GB of solver archives.
+
+2. **Open the eight-organ master.** In Coral, choose **Import / Export → Import Graph**.
+   The launcher prints the path to the executable demo. For the master, select
+   the file that matches your desktop.
+
+   | Desktop | Master file |
+   | --- | --- |
+   | Browser | `/opt/virtual-human/networks/virtual-human-explicit-pipelines.network.json` |
+   | Native Electron, relative to the repository root | `workflows/virtual-human/networks/virtual-human-explicit-pipelines.network.json` |
+
+3. **Explore the dashboard.** Select **Dashboard** and choose an organ such
+   as **Heart** or **Lungs** to see its plots and videos. You can view the
+   previews immediately. Running the full master requires [additional worker data and runtimes](#extended-model-requirements).
+
+**To run a first simulation**, import the [executable demo](#executable-demo)
+using the path printed after `Network:` by the launcher. Keep the default
+`tiny` size and the 0.100–0.105 s window. Choose **Run → Validate graph**,
+then **Run → Run new job** once validation succeeds.
+
 ## Saved workflows
 
 Open one of these files in Coral with **Import Graph**. Native Electron can
@@ -18,8 +58,8 @@ alveolar cell, cardiomyocyte and perivascular space.
 
 ### Dashboard previews
 
-Before opening or copying the master, run this command from the repository
-root. The demo launcher also runs it during preparation.
+To fetch the previews without starting the stack, run this command from
+the repository root before opening or copying the master.
 
 ```sh
 ./workflows/virtual-human/fetch-demo-media.sh
@@ -36,6 +76,8 @@ Run the script again to verify an installed copy. Use `--verify-only` to
 require an existing installation or `--archive /path/to/virtual-human-demo-media-v1.tar.gz`
 for offline installation. If files have changed, move the existing directory
 aside before reinstalling.
+
+### Extended model requirements
 
 Running the extended model requires a provisioned Virtual Human worker.
 In addition to the v5 datasets, the worker uses atlas geometry, meshing
