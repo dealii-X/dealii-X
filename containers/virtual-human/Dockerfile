@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 ARG EXECUTION_IMAGE=ghcr.io/dealii-x/dealii-x:main
 ARG PLATFORM_IMAGE=ghcr.io/dealii-x/dealii-x/dealiix-platform:platform-pr277-8d982c0-compatible
-ARG PLATFORM_REV=11439282111b3874caeaa44daade15766eaefc25
-ARG PLATFORM_UI_REV=11439282111b3874caeaa44daade15766eaefc25
+ARG PLATFORM_REV=3cc2d88a10920c83237a66a61199facdfd58748f
+ARG PLATFORM_UI_REV=3cc2d88a10920c83237a66a61199facdfd58748f
 
 FROM ${EXECUTION_IMAGE} AS execution
 USER root
