@@ -26,7 +26,7 @@
 [submodule "tools/coral"]
 	path = tools/coral
 	url = https://github.com/2listic/coral.git
-	branch = python-contract-desktop
+	branch = main
 [submodule "applications/lungs/4C"]
 	path = applications/lungs/4C
 	url = git@github.com:4C-multiphysics/4C.git
