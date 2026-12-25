@@ -202,7 +202,8 @@ class Network:
         locations = self.locations
 
         def add_group(path, label, x, y):
-            group = dict(kind="group", id="-".join(path), name=label, position={"x": x, "y": y},
+            group = dict(kind="group", type="coral::Network", id="-".join(path), name=label,
+                         position={"x": x, "y": y},
                          workflow={"nodes": {}, "edges": {}}, inputs={}, outputs={})
             scopes[path[:-1]]["nodes"][str(len(self.nodes) + len(groups))] = group
             groups[path] = group

@@ -27,7 +27,7 @@ async function verify(tmp) {
     stdin: {
       resolveDir: coral,
       contents: [
-        'electron/utils/linkedWorkflows.ts', 'protocol/workflow.mjs',
+        'electron/utils/linkedWorkflows.ts', 'protocol/workflow.mjs', 'protocol/linkedWorkflows.ts',
         'src/lib/dashboard/layout.ts', 'src/lib/dashboard/templates.ts',
         'src/lib/dashboard/references.ts',
       ].map(file => `export * from './${file}'`).join('\n'),
@@ -35,11 +35,24 @@ async function verify(tmp) {
     platform: 'node', bundle: true, outfile: bundle,
   })
   const editor = require(bundle)
-  const read = file => check(JSON.parse(fs.readFileSync(file, 'utf8')))
+  const read = file => {
+    const document = JSON.parse(fs.readFileSync(file, 'utf8'))
+    editor.assertCurrentPortFormat(document)
+    return check(document)
+  }
+  const native = JSON.parse(fs.readFileSync(path.join(__dirname, 'brain-coral.network.json'), 'utf8'))
+  editor.assertCurrentPortFormat(native)
+  const validateNative = validator('network')
+  assert.ok(validateNative(native), JSON.stringify(validateNative.errors))
+  console.log('brain-coral.network.json validated against the native network schema')
+
   const master = path.join(directory, 'virtual-human-explicit-pipelines.network.json')
   const files = Object.values(read(master).workflow.nodes)
     .filter(node => node.link).map(node => path.resolve(directory, node.link.path))
-  assert.equal(new Set(files).size, 8)
+  const children = path.join(directory, 'explicit-pipelines')
+  const organs = fs.readdirSync(children).filter(name => name.endsWith('.network.json'))
+  assert.equal(files.length, 8)
+  assert.deepEqual([...files].sort(), organs.map(name => path.join(children, name)).sort())
   const dashboards = new Set([...files, master])
   files.push(master)
   for (const mode of ['demo', 'paper']) {
@@ -52,12 +65,37 @@ async function verify(tmp) {
     assert.deepEqual(read(file), read(path.join(output, path.basename(file))), file)
     files.push(file)
   }
+  files.push(path.join(__dirname, 'coral-examples.json'))
   for (const file of files) {
     const origin = { directory: path.dirname(file), fileName: path.basename(file) }
-    const document = await editor.resolveWorkflowLinks(read(file), origin, check)
+    const original = read(file)
+    const source = await editor.resolveWorkflowLinks(original, origin, check)
+    const definitions = editor.editorDefinitions(source, {})
+    const opened = editor.openWorkflow(source, definitions, true).network
+    const before = editor.flattenGroups(opened.workflow, definitions)
+    const saved = editor.saveWorkflow({ ...opened, [editor.editorSource]: source }, definitions)
+    saved.workflow = editor.compactWorkflow(saved.workflow, link => link.path)
+    if (original.backend_configuration) saved.backend_configuration = original.backend_configuration
+
+    // Children precede their master so the second import reads the saved copies.
+    const copy = path.join(tmp, 'saved', path.relative(__dirname, file))
+    fs.mkdirSync(path.dirname(copy), { recursive: true })
+    fs.writeFileSync(copy, JSON.stringify(saved))
+    const snapshot = read(copy)
+    assert.equal(snapshot.registry, original.registry, origin.fileName)
+    assert.deepEqual(snapshot.workflow, original.workflow, origin.fileName)
+    assert.deepEqual(snapshot.extensions, original.extensions, origin.fileName)
+    const document = await editor.resolveWorkflowLinks(snapshot, {
+      directory: path.dirname(copy), fileName: origin.fileName,
+    }, check)
     const registry = editor.editorDefinitions(document, {})
     const { network } = editor.openWorkflow(document, registry, true)
     const graph = editor.flattenGroups(network.workflow, registry)
+    assert.deepEqual(graph.edges, before.edges, origin.fileName)
+    assert.deepEqual(Object.keys(graph.nodes), Object.keys(before.nodes), origin.fileName)
+    const execution = editor.executionWorkflow(document)
+    editor.assertCurrentPortFormat(execution)
+    check(execution)
     const dashboard = document.extensions?.[dashboardKey]
     if (dashboards.has(file)) assert.ok(dashboard, file)
     if (dashboard) {

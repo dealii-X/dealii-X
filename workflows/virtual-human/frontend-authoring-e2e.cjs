@@ -28,7 +28,7 @@ function fileIndex(node, direction, port) {
 }
 
 async function main() {
-  const { configurationExposures } = await import(path.join(desktop, 'protocol/workflow.mjs'))
+  const { assertCurrentPortFormat, configurationExposures } = await import(path.join(desktop, 'protocol/workflow.mjs'))
   const parent = path.join(state, 'authoring-e2e')
   fs.mkdirSync(parent, { recursive: true })
   const trial = fs.mkdtempSync(path.join(parent, 'run-'))
@@ -534,6 +534,8 @@ async function main() {
     await menu('Import / Export', 'Download Graph')
     await expect.poll(() => fs.existsSync(reopenedPath)).toBe(true)
     const reopened = JSON.parse(fs.readFileSync(reopenedPath))
+    assertCurrentPortFormat(actual)
+    assertCurrentPortFormat(reopened)
     const roundTrip = []
     compare(actual.workflow, reopened.workflow, '', (...difference) => roundTrip.push(difference), true)
     for (const [label, field, reason] of roundTrip) issue(label, 'reopen.' + field, reason)
@@ -624,7 +626,7 @@ function compare(expected, actual, prefix, issue, checkPosition = false) {
         'value',
         'run_when',
         'instance_ports',
-        'parameter_bindings',
+        'parameter_resource',
         'metadata',
       ]) {
         if ((key in n || (key === 'run_when' && key in m)) && !isDeepStrictEqual(n[key], m[key]))

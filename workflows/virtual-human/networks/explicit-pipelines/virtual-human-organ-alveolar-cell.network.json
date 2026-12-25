@@ -190,6 +190,7 @@
             },
             "14": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "alveolar-parameters",
               "name": "Deformation and ExaDG parameters",
               "position": {
@@ -449,6 +450,7 @@
             },
             "15": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "alveolar-solver",
               "name": "ExaDG execution and results",
               "position": {

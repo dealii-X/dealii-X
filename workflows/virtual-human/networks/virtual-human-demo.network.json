@@ -99,6 +99,7 @@
     "nodes": {
       "25": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "heart",
         "name": "Heart · MOX forcing",
         "position": {
@@ -109,6 +110,7 @@
           "nodes": {
             "31": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "heart-simulation",
               "name": "Simulation",
               "position": {
@@ -215,6 +217,7 @@
             },
             "32": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "heart-results",
               "name": "Native results",
               "position": {
@@ -285,6 +288,7 @@
       },
       "26": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "circulation",
         "name": "Systemic · Z-Anatomy",
         "position": {
@@ -295,6 +299,7 @@
           "nodes": {
             "33": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "circulation-simulation",
               "name": "Simulation",
               "position": {
@@ -439,6 +444,7 @@
       },
       "27": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "liver",
         "name": "Liver · ImmersX",
         "position": {
@@ -449,6 +455,7 @@
           "nodes": {
             "34": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "liver-simulation",
               "name": "Simulation",
               "position": {
@@ -641,6 +648,7 @@
       },
       "28": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "brain",
         "name": "Brain · CORAL / ImmersX",
         "position": {
@@ -651,6 +659,7 @@
           "nodes": {
             "35": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "brain-simulation",
               "name": "Simulation",
               "position": {
@@ -843,6 +852,7 @@
       },
       "29": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "fourc",
         "name": "Lungs · 4C bilateral Z-Anatomy",
         "position": {
@@ -853,6 +863,7 @@
           "nodes": {
             "36": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "fourc-simulation",
               "name": "Simulation",
               "position": {
@@ -985,6 +996,7 @@
       },
       "30": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "alveoli",
         "name": "Alveolar cell · ExaDG",
         "position": {
@@ -995,6 +1007,7 @@
           "nodes": {
             "37": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "alveoli-results",
               "name": "Native results",
               "position": {

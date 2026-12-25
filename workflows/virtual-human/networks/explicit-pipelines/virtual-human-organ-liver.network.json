@@ -164,6 +164,7 @@
             },
             "22": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "liver-anatomy",
               "name": "Anatomy and vascular model",
               "position": {
@@ -363,6 +364,7 @@
             },
             "23": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "liver-boundary",
               "name": "Boundary conditions",
               "position": {
@@ -490,6 +492,7 @@
             },
             "24": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "liver-parameters",
               "name": "Solver parameters",
               "position": {
@@ -682,6 +685,7 @@
             },
             "25": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "liver-results",
               "name": "Results",
               "position": {

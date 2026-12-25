@@ -317,9 +317,16 @@ The coupled brain solve needs an HPC-class worker and the exact CCO archive unde
 
 With the dashboard previews, pinned Coral submodule and its npm dependencies installed, check
 the saved workflows from the repository root. This command regenerates the
-demo and replay in a temporary directory, compares both to their snapshots,
-opens every graph through the editor code and checks the dashboards and
-local media references. It runs without a worker or solver.
+demo and replay in a temporary directory and compares both to their snapshots.
+It saves and reopens the eight organ workflows, their master, the demo, the
+replay and the Coral examples with the pinned editor. It checks named ports,
+group bindings, links, dashboard references and local media. It also checks
+the native brain graph against Coral’s network schema. No solver runs.
+
+For older local copies, follow the
+[pre-release v1 migration guide](https://github.com/2listic/coral/blob/11439282111b3874caeaa44daade15766eaefc25/docs/migrate-v1-ports.md)
+in the pinned checkout. Keep linked files together and migrate the children
+before their master.
 
 ```sh
 node workflows/virtual-human/check-networks.cjs

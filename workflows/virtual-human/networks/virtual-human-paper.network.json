@@ -98,6 +98,7 @@
     "nodes": {
       "50": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "heart",
         "name": "Heart · MOX iHEART",
         "position": {
@@ -108,6 +109,7 @@
           "nodes": {
             "56": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "heart-data",
               "name": "Data and provenance",
               "position": {
@@ -307,6 +309,7 @@
       },
       "51": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "circulation",
         "name": "Systemic · detailed Z-Anatomy",
         "position": {
@@ -317,6 +320,7 @@
           "nodes": {
             "57": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "circulation-results",
               "name": "Native results",
               "position": {
@@ -604,6 +608,7 @@
       },
       "52": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "liver",
         "name": "Liver · ImmersX",
         "position": {
@@ -614,6 +619,7 @@
           "nodes": {
             "58": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "liver-results",
               "name": "Native results",
               "position": {
@@ -794,6 +800,7 @@
       },
       "53": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "brain",
         "name": "Brain · ExaBrain M1 and ImmersX",
         "position": {
@@ -804,6 +811,7 @@
           "nodes": {
             "59": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "brain-inputs",
               "name": "Input preparation",
               "position": {
@@ -936,6 +944,7 @@
             },
             "60": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "brain-simulation",
               "name": "Simulation",
               "position": {
@@ -1073,6 +1082,7 @@
             },
             "61": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "brain-results",
               "name": "Native results",
               "position": {
@@ -1450,6 +1460,7 @@
       },
       "54": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "fourc",
         "name": "Lungs · 4C bilateral Z-Anatomy",
         "position": {
@@ -1460,6 +1471,7 @@
           "nodes": {
             "62": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "fourc-results",
               "name": "Native results",
               "position": {
@@ -1654,6 +1666,7 @@
       },
       "55": {
         "kind": "group",
+        "type": "coral::Network",
         "id": "alveoli",
         "name": "Alveolar cell · ExaDG",
         "position": {
@@ -1664,6 +1677,7 @@
           "nodes": {
             "63": {
               "kind": "group",
+              "type": "coral::Network",
               "id": "alveoli-results",
               "name": "Native results",
               "position": {
