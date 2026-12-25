@@ -36,12 +36,12 @@ services:
       - ./.dealiix-tutorial/shared-data:/deploy/data
 
   dealiix-platform:
-    image: ghcr.io/2listic/dealiix-platform:${DEALIIX_PLATFORM_TAG:-main}
+    image: ghcr.io/2listic/coral:${DEALIIX_PLATFORM_TAG:-main}
     ports:
       - '127.0.0.1:${PLATFORM_PORT:-6080}:6080'
     volumes:
       - ./.dealiix-tutorial/ssh:/run/tutorial-ssh:ro
-      - ./.dealiix-tutorial/platform-userdata:/var/lib/dealiix-platform
+      - ./.dealiix-tutorial/platform-userdata:/var/lib/coral
       - tutorial-examples:/opt/dealiix/immersx/coral/examples:ro
     depends_on:
       prepare-examples:

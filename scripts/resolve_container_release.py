@@ -61,6 +61,11 @@ def stable_tag(repository, auth, allow_unprefixed):
         if match:
             releases.append((tuple(map(int, match.groups())), tag))
 
+    # The coral package contained the C++ runtime before the desktop moved here.
+    if repository == "2listic/coral":
+        releases = [item for item in releases if item[0] >= (2, 0, 0)]
+        if not releases:
+            raise ValueError("Coral desktop requires a stable v2.0.0 or newer image")
     if not releases:
         raise ValueError("no published stable version tag")
     return max(releases)[1]
