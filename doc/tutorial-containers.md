@@ -22,6 +22,12 @@ service, Coral Visualizer, and Coral. The execution service builds from
 the published ImmersX `main` image, which supplies coral-cpp, MetricFlowX, and the
 ImmersX plugins. The C++ SDK is published at `ghcr.io/2listic/coral-cpp`.
 
+The desktop service pulls `ghcr.io/2listic/coral:main` and mounts
+`.dealiix-tutorial/platform-userdata` at `/var/lib/coral`. Set
+`DEALIIX_PLATFORM_TAG` to select another desktop build. Stable deployments
+require Coral v2.0.0 or later. Older version tags in this package contain
+the C++ runtime.
+
 For a stable deployment, check out the dealii-X release tag and download
 `compose.release.json` from the `dealii-x-compose-<tag>` artifact of that
 tag's **Tutorial Compose** workflow. Put it in the repository root and run:
@@ -53,7 +59,7 @@ If the platform image has no configured remote target, use these settings:
 | Host and port | `coral-ssh-slurm`, `22` |
 | Username and SSH key | `root`, `/run/tutorial-ssh/id_ed25519` |
 | Coral command | `/usr/local/bin/coral-cpp-release` |
-| 2D plugin | `/opt/dealiix/immersx/Release/lib/immersx/coral/libcoral_backend_immersx_2.so` |
+| 2D plugin | `/opt/immersx/lib/immersx/coral/libcoral_backend_immersx_2.so` |
 | Work directory | `/app/shared-data` |
 | MPI launcher | `srun` |
 | Visualizer URL | `http://coral-visualizer:8080` |
@@ -85,11 +91,11 @@ the Compose file can also be regenerated using
 In GitHub, open **Actions → Special Docker images → Run workflow**. Select
 `main` as the workflow branch, enter an image tag such as `solver-demo`,
 and set the five dependency inputs. Each accepts a branch name, commit SHA,
-or Git tag. The defaults are `main` for Coral, MetricFlowX, Platform and
+or Git tag. The defaults are `main` for coral-cpp, MetricFlowX, Coral and
 Coral Visualizer, and `master` for ImmersX.
 
 The workflow resolves the five inputs to commit SHAs once for both
-architectures. It builds Coral and MetricFlowX from the selected sources
+architectures. It builds coral-cpp and MetricFlowX from the selected sources
 and passes their images to the ImmersX build. Choose mutually compatible
 revisions with the Dockerfiles used by the tutorial stack. In particular,
 the ImmersX Dockerfile must accept `CORAL_IMAGE` and `METRIC_FLOW_X_IMAGE`.
