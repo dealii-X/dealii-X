@@ -1,0 +1,2063 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "double": {
+        "inputs": {
+          "value": {
+            "type": "double",
+            "configuration_path": [
+              "value"
+            ],
+            "name": "value"
+          }
+        },
+        "outputs": {
+          "self": {
+            "type": "double",
+            "name": "self"
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      },
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::MetricFlowXNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "terminals": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "terminals"
+          },
+          "waveform": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "waveform"
+          }
+        },
+        "outputs": {
+          "result": {
+            "type": "orchestrator::file",
+            "file_path": "output/zav.pvd",
+            "name": "result · output/zav.pvd"
+          }
+        }
+      },
+      "orchestrator::ImmersXLiverNative": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          },
+          "vascular_manifest": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "vascular_manifest"
+          },
+          "inflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inflow"
+          },
+          "ivc_pressure": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "ivc_pressure"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::BrainCoralCpp": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "inputs": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "inputs"
+          },
+          "workflow": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "workflow"
+          }
+        },
+        "outputs": {
+          "solid": {
+            "type": "orchestrator::file",
+            "file_path": "solid/solid.pvd",
+            "name": "solid · solid/solid.pvd"
+          },
+          "flow": {
+            "type": "orchestrator::file",
+            "file_path": "flow/flow.pvd",
+            "name": "flow · flow/flow.pvd"
+          },
+          "pressure_jump": {
+            "type": "orchestrator::file",
+            "file_path": "flow/pressure_jump.pvd",
+            "name": "pressure_jump · flow/pressure_jump.pvd"
+          }
+        }
+      },
+      "orchestrator::AtlasLungMaterial": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::AtlasLungDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::FourC": {
+        "inputs": {
+          "deck": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "deck"
+          }
+        },
+        "outputs": {
+          "native_structure": {
+            "type": "orchestrator::file",
+            "file_path": "lung-structure.pvd",
+            "name": "native_structure · lung-structure.pvd"
+          }
+        }
+      },
+      "orchestrator::AlveolarDeck": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::ExaDGAlveolar": {
+        "inputs": {
+          "parameters": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "parameters"
+          },
+          "mesh": {
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "name": "mesh"
+          }
+        },
+        "outputs": {
+          "macroscopic": {
+            "type": "orchestrator::file",
+            "file_path": "output/cell_macroscopic_quantities.txt",
+            "name": "macroscopic · output/cell_macroscopic_quantities.txt"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Brain · CORAL / ImmersX",
+        "position": {
+          "x": 3130,
+          "y": 100
+        },
+        "id": "brain",
+        "outputs": {},
+        "inputs": {
+          "brain-simulation:9:input_1": {
+            "node": "brain-anatomy",
+            "port": "Simulation settings"
+          },
+          "brain-simulation:9:input_2": {
+            "node": "brain-boundary",
+            "port": "Systemic port samples"
+          }
+        },
+        "workflow": {
+          "nodes": {
+            "11": {
+              "kind": "registered",
+              "type": "orchestrator::BrainCoralCpp",
+              "name": "Coral C++ · ImmersX–MetricFlowX",
+              "position": {
+                "x": 2007,
+                "y": 135.5
+              },
+              "configuration": {
+                "run_policy": "always"
+              },
+              "id": "solve"
+            },
+            "22": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Anatomy and tissue model",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "id": "brain-anatomy",
+              "outputs": {
+                "Regional tissue anatomy · VTK": {
+                  "node": "anatomy",
+                  "port": "Read by"
+                },
+                "Regional material coefficients": {
+                  "node": "materials",
+                  "port": "Read by"
+                },
+                "Base solver deck · PRM": {
+                  "node": "template",
+                  "port": "Read by"
+                },
+                "Atlas and CCO network · size and MPI ranks": {
+                  "node": "manifest",
+                  "port": "Read by"
+                },
+                "Coral C++ workflow · ImmersX–MetricFlowX": {
+                  "node": "native_graph",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Simulation settings": {
+                  "node": "atlas",
+                  "port": "settings"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "0": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Select atlas, materials and vascular network",
+                    "position": {
+                      "x": 0,
+                      "y": 340
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "brain_stages.py",
+                      "run_policy": "always",
+                      "arguments": "[\"atlas\", \"{rundir}\", \"{input:settings}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "settings",
+                        "port_id": "settings"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "anatomy",
+                        "port_id": "anatomy"
+                      },
+                      {
+                        "id": "materials",
+                        "port_id": "materials"
+                      },
+                      {
+                        "id": "template",
+                        "port_id": "template"
+                      },
+                      {
+                        "id": "manifest",
+                        "port_id": "manifest"
+                      },
+                      {
+                        "id": "native_graph",
+                        "port_id": "native_graph"
+                      }
+                    ],
+                    "id": "atlas"
+                  },
+                  "1": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Regional tissue anatomy · VTK",
+                    "position": {
+                      "x": 657,
+                      "y": 904
+                    },
+                    "configuration": {
+                      "path": "brain-anatomy.vtk",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "anatomy"
+                  },
+                  "2": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Regional material coefficients",
+                    "position": {
+                      "x": 675,
+                      "y": 678
+                    },
+                    "configuration": {
+                      "path": "brain-regional-materials.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "materials"
+                  },
+                  "3": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Base solver deck · PRM",
+                    "position": {
+                      "x": 698.5,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "brain-base.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "template"
+                  },
+                  "4": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Atlas and CCO network · size and MPI ranks",
+                    "position": {
+                      "x": 621,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "brain-inputs.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "manifest"
+                  },
+                  "5": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Coral C++ workflow · ImmersX–MetricFlowX",
+                    "position": {
+                      "x": 621.5,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "brain-coral.network.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "native_graph"
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "atlas",
+                      "port": "anatomy"
+                    },
+                    "target": {
+                      "node": "anatomy",
+                      "port": "Produced by"
+                    }
+                  },
+                  "1": {
+                    "source": {
+                      "node": "atlas",
+                      "port": "materials"
+                    },
+                    "target": {
+                      "node": "materials",
+                      "port": "Produced by"
+                    }
+                  },
+                  "2": {
+                    "source": {
+                      "node": "atlas",
+                      "port": "template"
+                    },
+                    "target": {
+                      "node": "template",
+                      "port": "Produced by"
+                    }
+                  },
+                  "3": {
+                    "source": {
+                      "node": "atlas",
+                      "port": "manifest"
+                    },
+                    "target": {
+                      "node": "manifest",
+                      "port": "Produced by"
+                    }
+                  },
+                  "4": {
+                    "source": {
+                      "node": "atlas",
+                      "port": "native_graph"
+                    },
+                    "target": {
+                      "node": "native_graph",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "23": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Boundary conditions",
+              "position": {
+                "x": 811,
+                "y": 426.5
+              },
+              "id": "brain-boundary",
+              "outputs": {
+                "Jugular outlet pressure · CSV": {
+                  "node": "jugular",
+                  "port": "Read by"
+                },
+                "M1 inlet flow · CSV": {
+                  "node": "m1",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Manifest": {
+                  "node": "forcing",
+                  "port": "manifest"
+                },
+                "Systemic port samples": {
+                  "node": "forcing",
+                  "port": "ports"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "6": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Extract M1 flow and jugular pressure",
+                    "position": {
+                      "x": 0,
+                      "y": 57
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "extract_csv_columns.py",
+                      "run_policy": "always",
+                      "arguments": "[\"{input:ports}\",\"{output:m1}\",\"--column\",\"time_s\",\"--column\",\"m1_proximal_flow_m3_s=flow_m3_s\",\"--also\",\"{output:jugular}\",\"time_s\",\"external_jugular_pressure_Pa=pressure_Pa\",\"--window-from\",\"{input:manifest}\",\"start_s\",\"end_s\",\"--time-column\",\"time_s\",\"--rebase-time\",\"--scale-from\",\"m1_proximal_flow_m3_s\",\"{input:manifest}\",\"atlas.m1_flow_scale\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "manifest",
+                        "port_id": "manifest"
+                      },
+                      {
+                        "id": "ports",
+                        "port_id": "ports"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "m1",
+                        "port_id": "m1"
+                      },
+                      {
+                        "id": "jugular",
+                        "port_id": "jugular"
+                      }
+                    ],
+                    "id": "forcing"
+                  },
+                  "7": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "M1 inlet flow · CSV",
+                    "position": {
+                      "x": 604,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "inflow-M1.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "m1"
+                  },
+                  "8": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Jugular outlet pressure · CSV",
+                    "position": {
+                      "x": 565,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "outflow-jugular.csv",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "jugular"
+                  }
+                },
+                "edges": {
+                  "6": {
+                    "source": {
+                      "node": "forcing",
+                      "port": "m1"
+                    },
+                    "target": {
+                      "node": "m1",
+                      "port": "Produced by"
+                    }
+                  },
+                  "7": {
+                    "source": {
+                      "node": "forcing",
+                      "port": "jugular"
+                    },
+                    "target": {
+                      "node": "jugular",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "24": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Solver parameters",
+              "position": {
+                "x": 1401,
+                "y": 225
+              },
+              "id": "brain-parameters",
+              "outputs": {
+                "Brain solver parameters · PRM": {
+                  "node": "prm",
+                  "port": "Read by"
+                }
+              },
+              "inputs": {
+                "Manifest": {
+                  "node": "deck",
+                  "port": "manifest"
+                },
+                "Materials": {
+                  "node": "deck",
+                  "port": "materials"
+                },
+                "Template": {
+                  "node": "deck",
+                  "port": "template"
+                },
+                "Jugular pressure": {
+                  "node": "deck",
+                  "port": "jugular"
+                },
+                "Anatomy": {
+                  "node": "solver-parameters",
+                  "port": "anatomy"
+                },
+                "M1 flow": {
+                  "node": "solver-parameters",
+                  "port": "m1"
+                },
+                "Jugular pressure · 2": {
+                  "node": "solver-parameters",
+                  "port": "jugular"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "9": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Derive the case-specific PRM template",
+                    "position": {
+                      "x": 0,
+                      "y": 28
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "brain_stages.py",
+                      "run_policy": "always",
+                      "arguments": "[\"parameter-template\",\"{rundir}\",\"{input:manifest}\",\"{input:materials}\",\"{input:template}\",\"{input:jugular}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "manifest",
+                        "port_id": "manifest"
+                      },
+                      {
+                        "id": "materials",
+                        "port_id": "materials"
+                      },
+                      {
+                        "id": "template",
+                        "port_id": "template"
+                      },
+                      {
+                        "id": "jugular",
+                        "port_id": "jugular"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "prm",
+                        "port_id": "prm"
+                      }
+                    ],
+                    "id": "deck"
+                  },
+                  "10": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Brain solver parameters · PRM",
+                    "position": {
+                      "x": 1547,
+                      "y": 112
+                    },
+                    "configuration": {
+                      "path": "brain-coral.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "prm"
+                  },
+                  "20": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Derived case template · PRM",
+                    "position": {
+                      "x": 578,
+                      "y": 112
+                    },
+                    "configuration": {
+                      "path": "brain-case-template.prm",
+                      "input_file": true,
+                      "output_file": true,
+                      "location": "rundir",
+                      "target": "auto"
+                    },
+                    "id": "runtime-template"
+                  },
+                  "21": {
+                    "kind": "registered",
+                    "type": "orchestrator::Parameters",
+                    "name": "Brain · Parameters",
+                    "position": {
+                      "x": 1087,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "parameters": {
+                        "Elastodynamics": {
+                          "FE degree": "1",
+                          "Material properties": {
+                            "GM": {
+                              "Lame mu": "2133"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "anatomy",
+                        "port_id": "anatomy"
+                      },
+                      {
+                        "id": "m1",
+                        "port_id": "m1"
+                      },
+                      {
+                        "id": "jugular",
+                        "port_id": "jugular"
+                      }
+                    ],
+                    "id": "solver-parameters"
+                  }
+                },
+                "edges": {
+                  "0": {
+                    "source": {
+                      "node": "deck",
+                      "port": "prm"
+                    },
+                    "target": {
+                      "node": "runtime-template",
+                      "port": "Produced by"
+                    }
+                  },
+                  "1": {
+                    "source": {
+                      "node": "runtime-template",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "solver-parameters",
+                      "port": "template"
+                    }
+                  },
+                  "2": {
+                    "source": {
+                      "node": "solver-parameters",
+                      "port": "Output files"
+                    },
+                    "target": {
+                      "node": "prm",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            },
+            "25": {
+              "kind": "group",
+              "type": "coral::Network",
+              "name": "Results",
+              "position": {
+                "x": 2773,
+                "y": 74
+              },
+              "id": "brain-results",
+              "outputs": {},
+              "inputs": {
+                "Solid frames · PVD": {
+                  "node": "native_solid",
+                  "port": "Produced by"
+                },
+                "Vascular frames · PVD": {
+                  "node": "native_flow",
+                  "port": "Produced by"
+                },
+                "Pressure jump frames · PVD": {
+                  "node": "native_pressure_jump",
+                  "port": "Produced by"
+                },
+                "Manifest": {
+                  "node": "publish",
+                  "port": "manifest"
+                }
+              },
+              "workflow": {
+                "nodes": {
+                  "12": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Solid frames · PVD",
+                    "position": {
+                      "x": 36,
+                      "y": 565
+                    },
+                    "configuration": {
+                      "path": "solid/solid.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "native_solid"
+                  },
+                  "13": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Vascular frames · PVD",
+                    "position": {
+                      "x": 22.5,
+                      "y": 339
+                    },
+                    "configuration": {
+                      "path": "flow/flow.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "native_flow"
+                  },
+                  "14": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Pressure jump frames · PVD",
+                    "position": {
+                      "x": 0,
+                      "y": 113
+                    },
+                    "configuration": {
+                      "path": "flow/pressure_jump.pvd",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    },
+                    "id": "native_pressure_jump"
+                  },
+                  "15": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Align result series to the MOX clock",
+                    "position": {
+                      "x": 534,
+                      "y": 171
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "brain_stages.py",
+                      "run_policy": "always",
+                      "arguments": "[\"publish\", \"{rundir}\", \"{input:manifest}\", \"{input:solid}\", \"{input:flow}\", \"{input:pressure_jump}\"]"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "manifest",
+                        "port_id": "manifest"
+                      },
+                      {
+                        "id": "solid",
+                        "port_id": "solid"
+                      },
+                      {
+                        "id": "flow",
+                        "port_id": "flow"
+                      },
+                      {
+                        "id": "pressure_jump",
+                        "port_id": "pressure_jump"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "brain_solid",
+                        "port_id": "brain_solid"
+                      },
+                      {
+                        "id": "brain_flow",
+                        "port_id": "brain_flow"
+                      },
+                      {
+                        "id": "brain_pressure_jump",
+                        "port_id": "brain_pressure_jump"
+                      },
+                      {
+                        "id": "brain_execution",
+                        "port_id": "brain_execution"
+                      }
+                    ],
+                    "id": "publish"
+                  },
+                  "16": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Brain solid · PVD",
+                    "position": {
+                      "x": 1251.5,
+                      "y": 678
+                    },
+                    "configuration": {
+                      "path": "brain-solid.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    },
+                    "id": "brain_solid"
+                  },
+                  "17": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Brain flow · PVD",
+                    "position": {
+                      "x": 1254,
+                      "y": 452
+                    },
+                    "configuration": {
+                      "path": "brain-flow.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    },
+                    "id": "brain_flow"
+                  },
+                  "18": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Brain pressure jump · PVD",
+                    "position": {
+                      "x": 1215,
+                      "y": 226
+                    },
+                    "configuration": {
+                      "path": "brain-pressure-jump.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    },
+                    "id": "brain_pressure_jump"
+                  },
+                  "19": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "Brain execution receipt",
+                    "position": {
+                      "x": 1242,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "brain-execution.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    },
+                    "id": "brain_execution"
+                  }
+                },
+                "edges": {
+                  "22": {
+                    "source": {
+                      "node": "native_solid",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "publish",
+                      "port": "solid"
+                    }
+                  },
+                  "23": {
+                    "source": {
+                      "node": "native_flow",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "publish",
+                      "port": "flow"
+                    }
+                  },
+                  "24": {
+                    "source": {
+                      "node": "native_pressure_jump",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "publish",
+                      "port": "pressure_jump"
+                    }
+                  },
+                  "25": {
+                    "source": {
+                      "node": "publish",
+                      "port": "brain_solid"
+                    },
+                    "target": {
+                      "node": "brain_solid",
+                      "port": "Produced by"
+                    }
+                  },
+                  "26": {
+                    "source": {
+                      "node": "publish",
+                      "port": "brain_flow"
+                    },
+                    "target": {
+                      "node": "brain_flow",
+                      "port": "Produced by"
+                    }
+                  },
+                  "27": {
+                    "source": {
+                      "node": "publish",
+                      "port": "brain_pressure_jump"
+                    },
+                    "target": {
+                      "node": "brain_pressure_jump",
+                      "port": "Produced by"
+                    }
+                  },
+                  "28": {
+                    "source": {
+                      "node": "publish",
+                      "port": "brain_execution"
+                    },
+                    "target": {
+                      "node": "brain_execution",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "brain-anatomy",
+                "port": "Atlas and CCO network · size and MPI ranks"
+              },
+              "target": {
+                "node": "brain-boundary",
+                "port": "Manifest"
+              }
+            },
+            "1": {
+              "source": {
+                "node": "brain-anatomy",
+                "port": "Atlas and CCO network · size and MPI ranks"
+              },
+              "target": {
+                "node": "brain-parameters",
+                "port": "Manifest"
+              }
+            },
+            "2": {
+              "source": {
+                "node": "brain-anatomy",
+                "port": "Regional material coefficients"
+              },
+              "target": {
+                "node": "brain-parameters",
+                "port": "Materials"
+              }
+            },
+            "3": {
+              "source": {
+                "node": "brain-anatomy",
+                "port": "Base solver deck · PRM"
+              },
+              "target": {
+                "node": "brain-parameters",
+                "port": "Template"
+              }
+            },
+            "4": {
+              "source": {
+                "node": "brain-boundary",
+                "port": "Jugular outlet pressure · CSV"
+              },
+              "target": {
+                "node": "brain-parameters",
+                "port": "Jugular pressure"
+              }
+            },
+            "5": {
+              "source": {
+                "node": "brain-anatomy",
+                "port": "Regional tissue anatomy · VTK"
+              },
+              "target": {
+                "node": "brain-parameters",
+                "port": "Anatomy"
+              }
+            },
+            "6": {
+              "source": {
+                "node": "brain-parameters",
+                "port": "Brain solver parameters · PRM"
+              },
+              "target": {
+                "node": "solve",
+                "port": "parameters"
+              }
+            },
+            "7": {
+              "source": {
+                "node": "brain-anatomy",
+                "port": "Atlas and CCO network · size and MPI ranks"
+              },
+              "target": {
+                "node": "solve",
+                "port": "inputs"
+              }
+            },
+            "8": {
+              "source": {
+                "node": "brain-anatomy",
+                "port": "Coral C++ workflow · ImmersX–MetricFlowX"
+              },
+              "target": {
+                "node": "solve",
+                "port": "workflow"
+              }
+            },
+            "9": {
+              "source": {
+                "node": "solve",
+                "port": "solid"
+              },
+              "target": {
+                "node": "brain-results",
+                "port": "Solid frames · PVD"
+              }
+            },
+            "10": {
+              "source": {
+                "node": "solve",
+                "port": "flow"
+              },
+              "target": {
+                "node": "brain-results",
+                "port": "Vascular frames · PVD"
+              }
+            },
+            "11": {
+              "source": {
+                "node": "solve",
+                "port": "pressure_jump"
+              },
+              "target": {
+                "node": "brain-results",
+                "port": "Pressure jump frames · PVD"
+              }
+            },
+            "12": {
+              "source": {
+                "node": "brain-anatomy",
+                "port": "Atlas and CCO network · size and MPI ranks"
+              },
+              "target": {
+                "node": "brain-results",
+                "port": "Manifest"
+              }
+            },
+            "13": {
+              "source": {
+                "node": "brain-boundary",
+                "port": "M1 inlet flow · CSV"
+              },
+              "target": {
+                "node": "brain-parameters",
+                "port": "M1 flow"
+              }
+            },
+            "14": {
+              "source": {
+                "node": "brain-boundary",
+                "port": "Jugular outlet pressure · CSV"
+              },
+              "target": {
+                "node": "brain-parameters",
+                "port": "Jugular pressure · 2"
+              }
+            }
+          }
+        }
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "simulation-settings.json",
+        "position": {
+          "x": -400,
+          "y": 150
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/simulation-settings.json",
+          "input_file": "true",
+          "output_file": "false",
+          "location": "workdir"
+        }
+      },
+      "2": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "downstream.csv",
+        "position": {
+          "x": -400,
+          "y": 300
+        },
+        "configuration": {
+          "path": "standalone-inputs/normal-tiny/downstream.csv",
+          "input_file": "true",
+          "output_file": "false",
+          "location": "workdir"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "1",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-simulation:9:input_1"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "2",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-simulation:9:input_2"
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.linked_interface.v1": "0",
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "brain",
+      "views": {
+        "brain": {
+          "name": "Brain",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                },
+                {
+                  "id": "mesh",
+                  "kind": "open_artifact",
+                  "label": "Open brain anatomy (VTK)",
+                  "source": {
+                    "node_path": [
+                      "brain",
+                      "brain-anatomy",
+                      "atlas"
+                    ],
+                    "name": "brain-anatomy.vtk"
+                  }
+                },
+                {
+                  "id": "flow",
+                  "kind": "open_artifact",
+                  "label": "Open brain flow (PVD)",
+                  "source": {
+                    "node_path": [
+                      "brain",
+                      "brain-results",
+                      "publish"
+                    ],
+                    "name": "brain-flow.pvd"
+                  }
+                },
+                {
+                  "id": "solid",
+                  "kind": "open_artifact",
+                  "label": "Open brain deformation (PVD)",
+                  "source": {
+                    "node_path": [
+                      "brain",
+                      "brain-results",
+                      "publish"
+                    ],
+                    "name": "brain-solid.pvd"
+                  }
+                },
+                {
+                  "id": "pressure",
+                  "kind": "open_artifact",
+                  "label": "Open pressure jump (PVD)",
+                  "source": {
+                    "node_path": [
+                      "brain",
+                      "brain-results",
+                      "publish"
+                    ],
+                    "name": "brain-pressure-jump.pvd"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "prepared-video",
+                  "kind": "local_video",
+                  "path": "demo-media/brain.mp4",
+                  "label": "Brain · prerecorded preview"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "Proximal M1 inflow",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/brain-plot-1.csv",
+                  "label": "Proximal M1 inflow",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Flow (m³/s)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "External jugular pressure",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/brain-plot-2.csv",
+                  "label": "External jugular pressure",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Pressure (Pa)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "BrainCoralCpp": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "BrainCoralCpp",
+            "default_value": "BrainCoralCpp",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Coral C++ · ImmersX–MetricFlowX",
+            "default_value": "Coral C++ · ImmersX–MetricFlowX",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "binary": {
+            "value": "/bin/bash",
+            "default_value": "/bin/bash",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi_enabled": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "argv": {
+            "0": {
+              "value": "/opt/virtual-human/run-brain-native.sh",
+              "default_value": "/opt/virtual-human/run-brain-native.sh",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "1": {
+              "value": "{inputs.parameters}",
+              "default_value": "{inputs.parameters}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "2": {
+              "value": "{inputs.inputs}",
+              "default_value": "{inputs.inputs}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "3": {
+              "value": "{inputs.workflow}",
+              "default_value": "{inputs.workflow}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "inputs": {
+            "parameters": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "inputs": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "workflow": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "outputs": {
+            "solid": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "solid/solid.pvd",
+                "default_value": "solid/solid.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "flow": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "flow/flow.pvd",
+                "default_value": "flow/flow.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "pressure_jump": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "flow/pressure_jump.pvd",
+                "default_value": "flow/pressure_jump.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "environment": {
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "ExaBrain": {
+          "node_id": {
+            "value": "ExaBrain",
+            "default_value": "ExaBrain",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "binary": {
+            "value": "/opt/virtual-human/solve-exabrain.sh",
+            "default_value": "/opt/virtual-human/solve-exabrain.sh",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "display_name": {
+            "value": "ExaBrain · dealii Slurm",
+            "default_value": "ExaBrain · dealii Slurm",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "mpi_enabled": {
+            "value": "true",
+            "default_value": "true",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "mpi_processes": {
+            "value": "1",
+            "default_value": "1",
+            "documentation": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]"
+          },
+          "environment": {
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "inputs": {
+            "parameters": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "documentation": "",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]"
+              }
+            }
+          },
+          "argv": {
+            "0": {
+              "value": "{inputs.parameters}",
+              "default_value": "{inputs.parameters}",
+              "documentation": "",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]"
+            }
+          }
+        }
+      },
+      "Parameters": {
+        "Parameters": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "filename": {
+            "value": "simulation.json",
+            "default_value": "simulation.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "template": {
+            "value": "/opt/virtual-human/demo-settings.json",
+            "default_value": "/opt/virtual-human/demo-settings.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  }
+}

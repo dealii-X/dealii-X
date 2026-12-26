@@ -68,7 +68,7 @@ Run **Validate & Sync**, then open an example from
 `/opt/dealiix/immersx/coral/examples`. VTK output in the shared work directory
 is visible to Coral Visualizer under `/deploy/data`.
 
-The Platform publication and end-to-end checks are tracked in
+The Coral publication and end-to-end checks are tracked in
 [Coral #259](https://github.com/2listic/coral/issues/259).
 Native ARM64 Visualizer publication is tracked in
 [Visualizer #47](https://github.com/2listic/coral-visualizer/issues/47).

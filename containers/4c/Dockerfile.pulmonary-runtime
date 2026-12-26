@@ -1,0 +1,11 @@
+# syntax=docker/dockerfile:1
+ARG FOURC_BASE_IMAGE=dealiix/vh-fourc-base:85375f4
+FROM ${FOURC_BASE_IMAGE}
+
+USER root
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-server \
+    && rm -f /etc/ssh/ssh_host_* \
+    && rm -rf /var/lib/apt/lists/* \
+    && test -x /usr/local/bin/4C \
+    && test -x /usr/bin/mpirun

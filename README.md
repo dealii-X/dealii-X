@@ -26,3 +26,6 @@ Main entry points:
 
 The [tutorial container guide](doc/tutorial-containers.md) explains how to
 start the stack with Compose and select development or release image tags.
+
+Follow the [Virtual Human quickstart](workflows/virtual-human/README.md#quickstart)
+to launch Coral, explore the eight-organ dashboard or run the demo.

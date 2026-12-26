@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "plugin": {"MPI": {"enabled": true, "max_num_threads": 1}},
+  "workflow": {
+    "nodes": {
+      "0": {
+        "type": "std::string",
+        "value": "brain-coral.prm",
+        "position": {"x": 0, "y": 0},
+        "qualified_id": "detailed_z_anatomy_brain_parameters"
+      },
+      "1": {
+        "type": "ImmersX::BrainMetricFlowXElastodynamics",
+        "position": {"x": 350, "y": 0},
+        "qualified_id": "construct_coupled_brain"
+      },
+      "2": {
+        "type": "ImmersX::BrainMetricFlowXElastodynamics::run",
+        "position": {"x": 700, "y": 0},
+        "qualified_id": "run_coupled_brain"
+      }
+    },
+    "edges": {
+      "0": {"source": 0, "source_output": 0, "target": 1, "target_input": 0},
+      "1": {"source": 1, "source_output": 0, "target": 2, "target_input": 0}
+    }
+  }
+}

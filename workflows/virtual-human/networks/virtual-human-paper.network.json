@@ -1,0 +1,2351 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "name": "Produced by",
+            "type": "orchestrator::file"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "name": "Read by",
+            "type": "orchestrator::file"
+          }
+        }
+      },
+      "orchestrator::RunPythonScript": {
+        "inputs": {},
+        "outputs": {},
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        }
+      },
+      "orchestrator::Selection": {
+        "inputs": {},
+        "outputs": {
+          "Selected value": {
+            "name": "Selected value",
+            "type": "selection",
+            "choices": [
+              "normal_pressure",
+              "severe_hypertension",
+              "archived",
+              "run with CORAL",
+              "tiny",
+              "small",
+              "medium",
+              "large",
+              "exascale"
+            ]
+          }
+        }
+      },
+      "orchestrator::Parameters": {
+        "inputs": {
+          "template": {
+            "name": "template",
+            "type": "orchestrator::file",
+            "min_connections": 0,
+            "max_connections": 1
+          },
+          "schema": {
+            "name": "schema",
+            "type": "orchestrator::file",
+            "min_connections": 0,
+            "max_connections": 1
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "name": "Output files",
+            "type": "orchestrator::file",
+            "max_connections": 1
+          }
+        }
+      },
+      "orchestrator::BrainCoral": {
+        "inputs": {},
+        "outputs": {},
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "50": {
+        "kind": "group",
+        "type": "coral::Network",
+        "id": "heart",
+        "name": "Heart · MOX iHEART",
+        "position": {
+          "x": -350,
+          "y": 0
+        },
+        "workflow": {
+          "nodes": {
+            "56": {
+              "kind": "group",
+              "type": "coral::Network",
+              "id": "heart-data",
+              "name": "Data and provenance",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "1": {
+                    "kind": "registered",
+                    "type": "orchestrator::Parameters",
+                    "name": "MOX settings",
+                    "position": {
+                      "x": -700,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "parameters": {
+                        "condition": "normal_pressure"
+                      }
+                    },
+                    "instance_ports": {
+                      "inputs": [
+                        {
+                          "port_id": "condition",
+                          "name": "condition",
+                          "type": "selection",
+                          "configuration_path": [
+                            "parameters",
+                            "condition"
+                          ],
+                          "choices": [
+                            "normal_pressure",
+                            "severe_hypertension"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "2": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Verify recorded MOX inputs",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "paper_assets.py",
+                      "arguments": "[\"mox\", \"{rundir}\", \"{input:mox_settings_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "mox_settings_json",
+                        "port_id": "mox_settings_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "mox_history_csv",
+                        "port_id": "mox_history_csv"
+                      },
+                      {
+                        "id": "mox_circulatory_parameters_csv",
+                        "port_id": "mox_circulatory_parameters_csv"
+                      },
+                      {
+                        "id": "mox_json",
+                        "port_id": "mox_json"
+                      }
+                    ]
+                  },
+                  "3": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "mox-settings.json",
+                    "position": {
+                      "x": -350,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "mox-settings.json",
+                      "input_file": true,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "rundir"
+                    }
+                  },
+                  "4": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "mox-history.csv",
+                    "position": {
+                      "x": 700,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "mox-history.csv",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/mox"
+                    }
+                  },
+                  "5": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "mox-circulatory-parameters.csv",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "mox-circulatory-parameters.csv",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/mox"
+                    }
+                  }
+                },
+                "edges": {
+                  "1": {
+                    "source": {
+                      "node": "1",
+                      "port": "Output files"
+                    },
+                    "target": {
+                      "node": "3",
+                      "port": "Produced by"
+                    }
+                  },
+                  "2": {
+                    "source": {
+                      "node": "3",
+                      "port": "Read by"
+                    },
+                    "target": {
+                      "node": "2",
+                      "port": "mox_settings_json"
+                    }
+                  },
+                  "3": {
+                    "source": {
+                      "node": "2",
+                      "port": "mox_history_csv"
+                    },
+                    "target": {
+                      "node": "4",
+                      "port": "Produced by"
+                    }
+                  },
+                  "4": {
+                    "source": {
+                      "node": "2",
+                      "port": "mox_circulatory_parameters_csv"
+                    },
+                    "target": {
+                      "node": "5",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "1:condition": {
+                  "node": "1",
+                  "port": "condition"
+                }
+              },
+              "outputs": {
+                "2:mox_json": {
+                  "node": "2",
+                  "port": "mox_json"
+                }
+              }
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "heart-data:1:condition": {
+            "node": "heart-data",
+            "port": "1:condition"
+          }
+        },
+        "outputs": {
+          "heart-data:2:mox_json": {
+            "node": "heart-data",
+            "port": "2:mox_json"
+          }
+        }
+      },
+      "51": {
+        "kind": "group",
+        "type": "coral::Network",
+        "id": "circulation",
+        "name": "Systemic · detailed Z-Anatomy",
+        "position": {
+          "x": 350,
+          "y": 0
+        },
+        "workflow": {
+          "nodes": {
+            "57": {
+              "kind": "group",
+              "type": "coral::Network",
+              "id": "circulation-results",
+              "name": "Native results",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "6": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Read the MOX-calibrated 540-bed circulation",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "paper_assets.py",
+                      "arguments": "[\"circulation\", \"{rundir}\", \"{input:mox_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "mox_json",
+                        "port_id": "mox_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "systemic_json",
+                        "port_id": "systemic_json"
+                      },
+                      {
+                        "id": "z_anatomy_systemic_pvd",
+                        "port_id": "z_anatomy_systemic_pvd"
+                      },
+                      {
+                        "id": "waveform_validation_json",
+                        "port_id": "waveform_validation_json"
+                      },
+                      {
+                        "id": "network_vtk",
+                        "port_id": "network_vtk"
+                      },
+                      {
+                        "id": "terminal_connections_csv",
+                        "port_id": "terminal_connections_csv"
+                      },
+                      {
+                        "id": "case_prm",
+                        "port_id": "case_prm"
+                      },
+                      {
+                        "id": "downstream_csv",
+                        "port_id": "downstream_csv"
+                      },
+                      {
+                        "id": "ports_provenance_json",
+                        "port_id": "ports_provenance_json"
+                      }
+                    ]
+                  },
+                  "16": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "z-anatomy-systemic.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "z-anatomy-systemic.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/circulation"
+                    }
+                  },
+                  "17": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "waveform-validation.json",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "waveform-validation.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/circulation"
+                    }
+                  },
+                  "18": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "network.vtk",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "network.vtk",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/circulation"
+                    }
+                  },
+                  "19": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "terminal_connections.csv",
+                    "position": {
+                      "x": 700,
+                      "y": 480
+                    },
+                    "configuration": {
+                      "path": "terminal_connections.csv",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/circulation"
+                    }
+                  },
+                  "20": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "case.prm",
+                    "position": {
+                      "x": 700,
+                      "y": 600
+                    },
+                    "configuration": {
+                      "path": "case.prm",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/circulation"
+                    }
+                  },
+                  "21": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "downstream.csv",
+                    "position": {
+                      "x": 700,
+                      "y": 720
+                    },
+                    "configuration": {
+                      "path": "downstream.csv",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/circulation"
+                    }
+                  },
+                  "22": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "ports-provenance.json",
+                    "position": {
+                      "x": 700,
+                      "y": 840
+                    },
+                    "configuration": {
+                      "path": "ports-provenance.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/circulation"
+                    }
+                  }
+                },
+                "edges": {
+                  "14": {
+                    "source": {
+                      "node": "6",
+                      "port": "z_anatomy_systemic_pvd"
+                    },
+                    "target": {
+                      "node": "16",
+                      "port": "Produced by"
+                    }
+                  },
+                  "15": {
+                    "source": {
+                      "node": "6",
+                      "port": "waveform_validation_json"
+                    },
+                    "target": {
+                      "node": "17",
+                      "port": "Produced by"
+                    }
+                  },
+                  "16": {
+                    "source": {
+                      "node": "6",
+                      "port": "network_vtk"
+                    },
+                    "target": {
+                      "node": "18",
+                      "port": "Produced by"
+                    }
+                  },
+                  "17": {
+                    "source": {
+                      "node": "6",
+                      "port": "terminal_connections_csv"
+                    },
+                    "target": {
+                      "node": "19",
+                      "port": "Produced by"
+                    }
+                  },
+                  "18": {
+                    "source": {
+                      "node": "6",
+                      "port": "case_prm"
+                    },
+                    "target": {
+                      "node": "20",
+                      "port": "Produced by"
+                    }
+                  },
+                  "19": {
+                    "source": {
+                      "node": "6",
+                      "port": "downstream_csv"
+                    },
+                    "target": {
+                      "node": "21",
+                      "port": "Produced by"
+                    }
+                  },
+                  "20": {
+                    "source": {
+                      "node": "6",
+                      "port": "ports_provenance_json"
+                    },
+                    "target": {
+                      "node": "22",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "6:mox_json": {
+                  "node": "6",
+                  "port": "mox_json"
+                }
+              },
+              "outputs": {
+                "6:systemic_json": {
+                  "node": "6",
+                  "port": "systemic_json"
+                }
+              }
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "circulation-results:6:mox_json": {
+            "node": "circulation-results",
+            "port": "6:mox_json"
+          }
+        },
+        "outputs": {
+          "circulation-results:6:systemic_json": {
+            "node": "circulation-results",
+            "port": "6:systemic_json"
+          }
+        }
+      },
+      "52": {
+        "kind": "group",
+        "type": "coral::Network",
+        "id": "liver",
+        "name": "Liver · ImmersX",
+        "position": {
+          "x": 1050,
+          "y": -240
+        },
+        "workflow": {
+          "nodes": {
+            "58": {
+              "kind": "group",
+              "type": "coral::Network",
+              "id": "liver-results",
+              "name": "Native results",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "10": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Read native liver results",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "paper_assets.py",
+                      "arguments": "[\"liver\", \"{rundir}\", \"{input:systemic_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "systemic_json",
+                        "port_id": "systemic_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "liver_solid_pvd",
+                        "port_id": "liver_solid_pvd"
+                      },
+                      {
+                        "id": "liver_flow_pvd",
+                        "port_id": "liver_flow_pvd"
+                      },
+                      {
+                        "id": "liver_pressure_jump_pvd",
+                        "port_id": "liver_pressure_jump_pvd"
+                      },
+                      {
+                        "id": "liver_results_json",
+                        "port_id": "liver_results_json"
+                      }
+                    ]
+                  },
+                  "23": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-solid.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "liver-solid.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    }
+                  },
+                  "24": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-flow.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "liver-flow.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    }
+                  },
+                  "25": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-pressure-jump.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "liver-pressure-jump.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    }
+                  },
+                  "26": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "liver-results.json",
+                    "position": {
+                      "x": 700,
+                      "y": 480
+                    },
+                    "configuration": {
+                      "path": "liver-results.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/liver"
+                    }
+                  }
+                },
+                "edges": {
+                  "21": {
+                    "source": {
+                      "node": "10",
+                      "port": "liver_solid_pvd"
+                    },
+                    "target": {
+                      "node": "23",
+                      "port": "Produced by"
+                    }
+                  },
+                  "22": {
+                    "source": {
+                      "node": "10",
+                      "port": "liver_flow_pvd"
+                    },
+                    "target": {
+                      "node": "24",
+                      "port": "Produced by"
+                    }
+                  },
+                  "23": {
+                    "source": {
+                      "node": "10",
+                      "port": "liver_pressure_jump_pvd"
+                    },
+                    "target": {
+                      "node": "25",
+                      "port": "Produced by"
+                    }
+                  },
+                  "24": {
+                    "source": {
+                      "node": "10",
+                      "port": "liver_results_json"
+                    },
+                    "target": {
+                      "node": "26",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "10:systemic_json": {
+                  "node": "10",
+                  "port": "systemic_json"
+                }
+              },
+              "outputs": {}
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "liver-results:10:systemic_json": {
+            "node": "liver-results",
+            "port": "10:systemic_json"
+          }
+        },
+        "outputs": {}
+      },
+      "53": {
+        "kind": "group",
+        "type": "coral::Network",
+        "id": "brain",
+        "name": "Brain · ExaBrain M1 and ImmersX",
+        "position": {
+          "x": 1050,
+          "y": 0
+        },
+        "workflow": {
+          "nodes": {
+            "59": {
+              "kind": "group",
+              "type": "coral::Network",
+              "id": "brain-inputs",
+              "name": "Input preparation",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "13": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Prepare detailed-network brain inputs for CORAL",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "paper_assets.py",
+                      "arguments": "[\"brain-parameters\", \"{rundir}\", \"{input:systemic_json}\"]",
+                      "run_policy": "always",
+                      "brain_mode": "archived"
+                    },
+                    "instance_ports": {
+                      "inputs": [
+                        {
+                          "port_id": "brain_mode",
+                          "name": "brain_mode",
+                          "type": "selection",
+                          "configuration_path": [
+                            "brain_mode"
+                          ],
+                          "choices": [
+                            "archived",
+                            "run with CORAL"
+                          ]
+                        }
+                      ]
+                    },
+                    "run_when": {
+                      "path": [
+                        "brain_mode"
+                      ],
+                      "equals": "run with CORAL"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "systemic_json",
+                        "port_id": "systemic_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "brain_coral_prm",
+                        "port_id": "brain_coral_prm"
+                      },
+                      {
+                        "id": "brain_coral_inputs_json",
+                        "port_id": "brain_coral_inputs_json"
+                      }
+                    ]
+                  },
+                  "14": {
+                    "kind": "registered",
+                    "type": "orchestrator::Selection",
+                    "name": "Whole-brain execution",
+                    "position": {
+                      "x": 0,
+                      "y": 360
+                    },
+                    "choices": [
+                      "archived",
+                      "run with CORAL"
+                    ],
+                    "value": "archived"
+                  },
+                  "46": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-coral-inputs.json",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "brain-coral-inputs.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain-parameters"
+                    }
+                  }
+                },
+                "edges": {
+                  "8": {
+                    "source": {
+                      "node": "14",
+                      "port": "Selected value"
+                    },
+                    "target": {
+                      "node": "13",
+                      "port": "brain_mode"
+                    }
+                  },
+                  "45": {
+                    "source": {
+                      "node": "13",
+                      "port": "brain_coral_inputs_json"
+                    },
+                    "target": {
+                      "node": "46",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "13:systemic_json": {
+                  "node": "13",
+                  "port": "systemic_json"
+                }
+              },
+              "outputs": {
+                "13:brain_coral_prm": {
+                  "node": "13",
+                  "port": "brain_coral_prm"
+                }
+              }
+            },
+            "60": {
+              "kind": "group",
+              "type": "coral::Network",
+              "id": "brain-simulation",
+              "name": "Simulation",
+              "position": {
+                "x": 360,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "44": {
+                    "kind": "registered",
+                    "type": "orchestrator::BrainCoral",
+                    "name": "CORAL · ImmersX MetricFlowX elastodynamics",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "mpi_enabled": true,
+                      "mpi_processes": 8,
+                      "run_policy": "if_missing"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "brain_coral_prm",
+                        "port_id": "brain_coral_prm"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "solid_solid_pvd",
+                        "port_id": "solid_solid_pvd"
+                      },
+                      {
+                        "id": "flow_flow_pvd",
+                        "port_id": "flow_flow_pvd"
+                      },
+                      {
+                        "id": "flow_pressure_jump_pvd",
+                        "port_id": "flow_pressure_jump_pvd"
+                      }
+                    ]
+                  },
+                  "47": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "solid/solid.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "solid/solid.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/braincoral"
+                    }
+                  },
+                  "48": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "flow/flow.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "flow/flow.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/braincoral"
+                    }
+                  },
+                  "49": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "flow/pressure_jump.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "flow/pressure_jump.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/braincoral"
+                    }
+                  }
+                },
+                "edges": {
+                  "46": {
+                    "source": {
+                      "node": "44",
+                      "port": "solid_solid_pvd"
+                    },
+                    "target": {
+                      "node": "47",
+                      "port": "Produced by"
+                    }
+                  },
+                  "47": {
+                    "source": {
+                      "node": "44",
+                      "port": "flow_flow_pvd"
+                    },
+                    "target": {
+                      "node": "48",
+                      "port": "Produced by"
+                    }
+                  },
+                  "48": {
+                    "source": {
+                      "node": "44",
+                      "port": "flow_pressure_jump_pvd"
+                    },
+                    "target": {
+                      "node": "49",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "44:brain_coral_prm": {
+                  "node": "44",
+                  "port": "brain_coral_prm"
+                }
+              },
+              "outputs": {}
+            },
+            "61": {
+              "kind": "group",
+              "type": "coral::Network",
+              "id": "brain-results",
+              "name": "Native results",
+              "position": {
+                "x": 720,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "11": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Read native ExaBrain M1 results",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "paper_assets.py",
+                      "arguments": "[\"brain\", \"{rundir}\", \"{input:systemic_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "systemic_json",
+                        "port_id": "systemic_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "exa_brain_pvd",
+                        "port_id": "exa_brain_pvd"
+                      },
+                      {
+                        "id": "brain_results_json",
+                        "port_id": "brain_results_json"
+                      }
+                    ]
+                  },
+                  "12": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Read native whole-brain results",
+                    "position": {
+                      "x": 0,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "paper_assets.py",
+                      "arguments": "[\"brain-immersx\", \"{rundir}\", \"{input:systemic_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "systemic_json",
+                        "port_id": "systemic_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "brain_solid_pvd",
+                        "port_id": "brain_solid_pvd"
+                      },
+                      {
+                        "id": "brain_flow_pvd",
+                        "port_id": "brain_flow_pvd"
+                      },
+                      {
+                        "id": "brain_pressure_jump_pvd",
+                        "port_id": "brain_pressure_jump_pvd"
+                      },
+                      {
+                        "id": "brain_immersx_results_json",
+                        "port_id": "brain_immersx_results_json"
+                      },
+                      {
+                        "id": "brain_material_mesh_vtk",
+                        "port_id": "brain_material_mesh_vtk"
+                      },
+                      {
+                        "id": "brain_materials_json",
+                        "port_id": "brain_materials_json"
+                      }
+                    ]
+                  },
+                  "27": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "exa-brain.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "path": "exa-brain.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    }
+                  },
+                  "28": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-results.json",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "brain-results.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain"
+                    }
+                  },
+                  "29": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-solid.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "brain-solid.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain-immersx"
+                    }
+                  },
+                  "30": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-flow.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "brain-flow.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain-immersx"
+                    }
+                  },
+                  "31": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-pressure-jump.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 480
+                    },
+                    "configuration": {
+                      "path": "brain-pressure-jump.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain-immersx"
+                    }
+                  },
+                  "32": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-immersx-results.json",
+                    "position": {
+                      "x": 700,
+                      "y": 600
+                    },
+                    "configuration": {
+                      "path": "brain-immersx-results.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain-immersx"
+                    }
+                  },
+                  "33": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-material-mesh.vtk",
+                    "position": {
+                      "x": 700,
+                      "y": 720
+                    },
+                    "configuration": {
+                      "path": "brain-material-mesh.vtk",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain-immersx"
+                    }
+                  },
+                  "34": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "brain-materials.json",
+                    "position": {
+                      "x": 700,
+                      "y": 840
+                    },
+                    "configuration": {
+                      "path": "brain-materials.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/brain-immersx"
+                    }
+                  }
+                },
+                "edges": {
+                  "25": {
+                    "source": {
+                      "node": "11",
+                      "port": "exa_brain_pvd"
+                    },
+                    "target": {
+                      "node": "27",
+                      "port": "Produced by"
+                    }
+                  },
+                  "26": {
+                    "source": {
+                      "node": "11",
+                      "port": "brain_results_json"
+                    },
+                    "target": {
+                      "node": "28",
+                      "port": "Produced by"
+                    }
+                  },
+                  "27": {
+                    "source": {
+                      "node": "12",
+                      "port": "brain_solid_pvd"
+                    },
+                    "target": {
+                      "node": "29",
+                      "port": "Produced by"
+                    }
+                  },
+                  "28": {
+                    "source": {
+                      "node": "12",
+                      "port": "brain_flow_pvd"
+                    },
+                    "target": {
+                      "node": "30",
+                      "port": "Produced by"
+                    }
+                  },
+                  "29": {
+                    "source": {
+                      "node": "12",
+                      "port": "brain_pressure_jump_pvd"
+                    },
+                    "target": {
+                      "node": "31",
+                      "port": "Produced by"
+                    }
+                  },
+                  "30": {
+                    "source": {
+                      "node": "12",
+                      "port": "brain_immersx_results_json"
+                    },
+                    "target": {
+                      "node": "32",
+                      "port": "Produced by"
+                    }
+                  },
+                  "31": {
+                    "source": {
+                      "node": "12",
+                      "port": "brain_material_mesh_vtk"
+                    },
+                    "target": {
+                      "node": "33",
+                      "port": "Produced by"
+                    }
+                  },
+                  "32": {
+                    "source": {
+                      "node": "12",
+                      "port": "brain_materials_json"
+                    },
+                    "target": {
+                      "node": "34",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "11:systemic_json": {
+                  "node": "11",
+                  "port": "systemic_json"
+                },
+                "12:systemic_json": {
+                  "node": "12",
+                  "port": "systemic_json"
+                }
+              },
+              "outputs": {}
+            },
+            "45": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "name": "brain-coral.prm",
+              "position": {
+                "x": 0,
+                "y": 520
+              },
+              "configuration": {
+                "path": "brain-coral.prm",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "workdir",
+                "workdir_collection": "z-anatomy-paper/brain-parameters"
+              }
+            }
+          },
+          "edges": {
+            "43": {
+              "source": {
+                "node": "brain-inputs",
+                "port": "13:brain_coral_prm"
+              },
+              "target": {
+                "node": "45",
+                "port": "Produced by"
+              }
+            },
+            "44": {
+              "source": {
+                "node": "45",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "brain-simulation",
+                "port": "44:brain_coral_prm"
+              }
+            }
+          }
+        },
+        "inputs": {
+          "brain-results:11:systemic_json": {
+            "node": "brain-results",
+            "port": "11:systemic_json"
+          },
+          "brain-results:12:systemic_json": {
+            "node": "brain-results",
+            "port": "12:systemic_json"
+          },
+          "brain-inputs:13:systemic_json": {
+            "node": "brain-inputs",
+            "port": "13:systemic_json"
+          }
+        },
+        "outputs": {}
+      },
+      "54": {
+        "kind": "group",
+        "type": "coral::Network",
+        "id": "fourc",
+        "name": "Lungs · 4C bilateral Z-Anatomy",
+        "position": {
+          "x": 350,
+          "y": 240
+        },
+        "workflow": {
+          "nodes": {
+            "62": {
+              "kind": "group",
+              "type": "coral::Network",
+              "id": "fourc-results",
+              "name": "Native results",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "7": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Read native 4C lung results",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "paper_assets.py",
+                      "arguments": "[\"lungs\", \"{rundir}\", \"{input:mox_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "mox_json",
+                        "port_id": "mox_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "lung_results_json",
+                        "port_id": "lung_results_json"
+                      },
+                      {
+                        "id": "lungs_tissue_pvd",
+                        "port_id": "lungs_tissue_pvd"
+                      },
+                      {
+                        "id": "lungs_networks_pvd",
+                        "port_id": "lungs_networks_pvd"
+                      },
+                      {
+                        "id": "root_series_csv",
+                        "port_id": "root_series_csv"
+                      },
+                      {
+                        "id": "lobe_volume_csv",
+                        "port_id": "lobe_volume_csv"
+                      }
+                    ]
+                  },
+                  "36": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lungs-tissue.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "lungs-tissue.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/lungs"
+                    }
+                  },
+                  "37": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lungs-networks.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "lungs-networks.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/lungs"
+                    }
+                  },
+                  "38": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "root-series.csv",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "root-series.csv",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/lungs"
+                    }
+                  },
+                  "39": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "lobe-volume.csv",
+                    "position": {
+                      "x": 700,
+                      "y": 480
+                    },
+                    "configuration": {
+                      "path": "lobe-volume.csv",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/lungs"
+                    }
+                  }
+                },
+                "edges": {
+                  "35": {
+                    "source": {
+                      "node": "7",
+                      "port": "lungs_tissue_pvd"
+                    },
+                    "target": {
+                      "node": "36",
+                      "port": "Produced by"
+                    }
+                  },
+                  "36": {
+                    "source": {
+                      "node": "7",
+                      "port": "lungs_networks_pvd"
+                    },
+                    "target": {
+                      "node": "37",
+                      "port": "Produced by"
+                    }
+                  },
+                  "37": {
+                    "source": {
+                      "node": "7",
+                      "port": "root_series_csv"
+                    },
+                    "target": {
+                      "node": "38",
+                      "port": "Produced by"
+                    }
+                  },
+                  "38": {
+                    "source": {
+                      "node": "7",
+                      "port": "lobe_volume_csv"
+                    },
+                    "target": {
+                      "node": "39",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "7:mox_json": {
+                  "node": "7",
+                  "port": "mox_json"
+                }
+              },
+              "outputs": {
+                "7:lung_results_json": {
+                  "node": "7",
+                  "port": "lung_results_json"
+                }
+              }
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "fourc-results:7:mox_json": {
+            "node": "fourc-results",
+            "port": "7:mox_json"
+          }
+        },
+        "outputs": {
+          "fourc-results:7:lung_results_json": {
+            "node": "fourc-results",
+            "port": "7:lung_results_json"
+          }
+        }
+      },
+      "55": {
+        "kind": "group",
+        "type": "coral::Network",
+        "id": "alveoli",
+        "name": "Alveolar cell · ExaDG",
+        "position": {
+          "x": 1050,
+          "y": 240
+        },
+        "workflow": {
+          "nodes": {
+            "63": {
+              "kind": "group",
+              "type": "coral::Network",
+              "id": "alveoli-results",
+              "name": "Native results",
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "workflow": {
+                "nodes": {
+                  "8": {
+                    "kind": "registered",
+                    "type": "orchestrator::RunPythonScript",
+                    "name": "Read native alveolar replay",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "configuration": {
+                      "host": "compute",
+                      "script": "paper_assets.py",
+                      "arguments": "[\"alveoli\", \"{rundir}\", \"{input:lung_results_json}\"]",
+                      "run_policy": "always"
+                    },
+                    "file_inputs": [
+                      {
+                        "id": "lung_results_json",
+                        "port_id": "lung_results_json"
+                      }
+                    ],
+                    "file_outputs": [
+                      {
+                        "id": "alveolar_cell_pvd",
+                        "port_id": "alveolar_cell_pvd"
+                      },
+                      {
+                        "id": "alveolar_deformation_csv",
+                        "port_id": "alveolar_deformation_csv"
+                      },
+                      {
+                        "id": "alveolar_quantities_txt",
+                        "port_id": "alveolar_quantities_txt"
+                      },
+                      {
+                        "id": "alveolar_results_json",
+                        "port_id": "alveolar_results_json"
+                      }
+                    ]
+                  },
+                  "40": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "alveolar-cell.pvd",
+                    "position": {
+                      "x": 700,
+                      "y": 120
+                    },
+                    "configuration": {
+                      "path": "alveolar-cell.pvd",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/alveoli"
+                    }
+                  },
+                  "41": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "alveolar-deformation.csv",
+                    "position": {
+                      "x": 700,
+                      "y": 240
+                    },
+                    "configuration": {
+                      "path": "alveolar-deformation.csv",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/alveoli"
+                    }
+                  },
+                  "42": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "alveolar-quantities.txt",
+                    "position": {
+                      "x": 700,
+                      "y": 360
+                    },
+                    "configuration": {
+                      "path": "alveolar-quantities.txt",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/alveoli"
+                    }
+                  },
+                  "43": {
+                    "kind": "registered",
+                    "type": "orchestrator::RemoteFile",
+                    "name": "alveolar-results.json",
+                    "position": {
+                      "x": 700,
+                      "y": 480
+                    },
+                    "configuration": {
+                      "path": "alveolar-results.json",
+                      "input_file": false,
+                      "output_file": true,
+                      "target": "auto",
+                      "location": "workdir",
+                      "workdir_collection": "z-anatomy-paper/alveoli"
+                    }
+                  }
+                },
+                "edges": {
+                  "39": {
+                    "source": {
+                      "node": "8",
+                      "port": "alveolar_cell_pvd"
+                    },
+                    "target": {
+                      "node": "40",
+                      "port": "Produced by"
+                    }
+                  },
+                  "40": {
+                    "source": {
+                      "node": "8",
+                      "port": "alveolar_deformation_csv"
+                    },
+                    "target": {
+                      "node": "41",
+                      "port": "Produced by"
+                    }
+                  },
+                  "41": {
+                    "source": {
+                      "node": "8",
+                      "port": "alveolar_quantities_txt"
+                    },
+                    "target": {
+                      "node": "42",
+                      "port": "Produced by"
+                    }
+                  },
+                  "42": {
+                    "source": {
+                      "node": "8",
+                      "port": "alveolar_results_json"
+                    },
+                    "target": {
+                      "node": "43",
+                      "port": "Produced by"
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "8:lung_results_json": {
+                  "node": "8",
+                  "port": "lung_results_json"
+                }
+              },
+              "outputs": {}
+            }
+          },
+          "edges": {}
+        },
+        "inputs": {
+          "alveoli-results:8:lung_results_json": {
+            "node": "alveoli-results",
+            "port": "8:lung_results_json"
+          }
+        },
+        "outputs": {}
+      },
+      "0": {
+        "kind": "registered",
+        "type": "orchestrator::Selection",
+        "name": "MOX pressure profile",
+        "position": {
+          "x": -1050,
+          "y": 0
+        },
+        "choices": [
+          "normal_pressure",
+          "severe_hypertension"
+        ],
+        "value": "normal_pressure"
+      },
+      "9": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "Selected MOX campaign",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "configuration": {
+          "path": "mox.json",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "z-anatomy-paper/mox"
+        }
+      },
+      "15": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "Detailed circulation provenance",
+        "position": {
+          "x": 350,
+          "y": 0
+        },
+        "configuration": {
+          "path": "systemic.json",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "z-anatomy-paper/circulation"
+        }
+      },
+      "35": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "name": "Bilateral 4C deformation provenance",
+        "position": {
+          "x": 700,
+          "y": 0
+        },
+        "configuration": {
+          "path": "lung-results.json",
+          "input_file": true,
+          "output_file": true,
+          "target": "auto",
+          "location": "workdir",
+          "workdir_collection": "z-anatomy-paper/lungs"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "0",
+          "port": "Selected value"
+        },
+        "target": {
+          "node": "heart",
+          "port": "heart-data:1:condition"
+        }
+      },
+      "5": {
+        "source": {
+          "node": "heart",
+          "port": "heart-data:2:mox_json"
+        },
+        "target": {
+          "node": "9",
+          "port": "Produced by"
+        }
+      },
+      "6": {
+        "source": {
+          "node": "9",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "circulation",
+          "port": "circulation-results:6:mox_json"
+        }
+      },
+      "7": {
+        "source": {
+          "node": "9",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "fourc",
+          "port": "fourc-results:7:mox_json"
+        }
+      },
+      "9": {
+        "source": {
+          "node": "circulation",
+          "port": "circulation-results:6:systemic_json"
+        },
+        "target": {
+          "node": "15",
+          "port": "Produced by"
+        }
+      },
+      "10": {
+        "source": {
+          "node": "15",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "liver",
+          "port": "liver-results:10:systemic_json"
+        }
+      },
+      "11": {
+        "source": {
+          "node": "15",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-results:11:systemic_json"
+        }
+      },
+      "12": {
+        "source": {
+          "node": "15",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-results:12:systemic_json"
+        }
+      },
+      "13": {
+        "source": {
+          "node": "15",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "brain",
+          "port": "brain-inputs:13:systemic_json"
+        }
+      },
+      "33": {
+        "source": {
+          "node": "fourc",
+          "port": "fourc-results:7:lung_results_json"
+        },
+        "target": {
+          "node": "35",
+          "port": "Produced by"
+        }
+      },
+      "34": {
+        "source": {
+          "node": "35",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "alveoli",
+          "port": "alveoli-results:8:lung_results_json"
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "config": {
+            "brain_mode": {
+              "value": "archived",
+              "default_value": "archived",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "BrainCoral": {
+          "binary": {
+            "value": "/bin/bash",
+            "default_value": "/bin/bash",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "BrainCoral",
+            "default_value": "BrainCoral",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "CORAL brain",
+            "default_value": "CORAL brain",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "argv": {
+            "0": {
+              "value": "/opt/virtual-human/solve-brain-coral.sh",
+              "default_value": "/opt/virtual-human/solve-brain-coral.sh",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "1": {
+              "value": "{input:brain_coral_prm}",
+              "default_value": "{input:brain_coral_prm}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "instance_file_ports": {
+            "value": "true",
+            "default_value": "true",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      },
+      "Parameters": {
+        "Parameters": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  }
+}

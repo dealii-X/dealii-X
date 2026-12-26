@@ -1,0 +1,1289 @@
+{
+  "version": 1,
+  "registry": "orchestrator",
+  "registries": {
+    "orchestrator": {
+      "orchestrator::RunPythonScript": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {},
+        "outputs": {}
+      },
+      "orchestrator::Parameters": {
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          }
+        },
+        "inputs": {
+          "template": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "Template"
+          },
+          "schema": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "min_connections": 0,
+            "name": "JSON Schema"
+          }
+        },
+        "outputs": {
+          "Output files": {
+            "type": "orchestrator::file",
+            "max_connections": 1,
+            "name": "Parameter file"
+          }
+        }
+      },
+      "orchestrator::RemoteFile": {
+        "inputs": {
+          "Produced by": {
+            "type": "orchestrator::file",
+            "name": "Produced by"
+          }
+        },
+        "outputs": {
+          "Read by": {
+            "type": "orchestrator::file",
+            "name": "Read by"
+          }
+        }
+      },
+      "orchestrator::PerivascularExaBrain": {
+        "inputs": {
+          "parameters": {
+            "name": "parameters",
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "max_connections": 1
+          },
+          "forcing": {
+            "name": "forcing",
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "max_connections": 1
+          },
+          "reference": {
+            "name": "reference",
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "max_connections": 1
+          },
+          "selection": {
+            "name": "selection",
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "max_connections": 1
+          },
+          "mesh": {
+            "name": "mesh",
+            "type": "orchestrator::file",
+            "min_connections": 1,
+            "max_connections": 1
+          }
+        },
+        "outputs": {
+          "series": {
+            "name": "series",
+            "type": "orchestrator::file"
+          }
+        }
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "group",
+        "type": "coral::Network",
+        "name": "Perivascular space · ExaBrain M1",
+        "id": "perivascular",
+        "position": {
+          "x": 520,
+          "y": 0
+        },
+        "inputs": {
+          "Simulation settings": {
+            "node": "prepare",
+            "port": "settings"
+          },
+          "Systemic port samples": {
+            "node": "prepare",
+            "port": "systemic"
+          }
+        },
+        "outputs": {
+          "Perivascular tissue (PVD)": {
+            "node": "series",
+            "port": "Read by"
+          }
+        },
+        "workflow": {
+          "nodes": {
+            "0": {
+              "kind": "registered",
+              "type": "orchestrator::RunPythonScript",
+              "id": "prepare",
+              "name": "Sample M1 lumen area and prepare wall motion",
+              "position": {
+                "x": 604,
+                "y": 322
+              },
+              "configuration": {
+                "run_policy": "always",
+                "host": "compute",
+                "script": "perivascular_stages.py",
+                "arguments": "[\"prepare\", \"{rundir}\", \"{input:settings}\", \"{input:systemic}\", \"{input:reference_mesh}\"]"
+              },
+              "file_inputs": [
+                {
+                  "id": "settings",
+                  "port_id": "settings"
+                },
+                {
+                  "id": "systemic",
+                  "port_id": "systemic"
+                },
+                {
+                  "id": "reference_mesh",
+                  "port_id": "reference_mesh"
+                }
+              ],
+              "file_outputs": [
+                {
+                  "id": "forcing",
+                  "port_id": "forcing"
+                },
+                {
+                  "id": "reference",
+                  "port_id": "reference"
+                },
+                {
+                  "id": "selection",
+                  "port_id": "selection"
+                },
+                {
+                  "id": "template",
+                  "port_id": "template"
+                },
+                {
+                  "id": "manifest",
+                  "port_id": "manifest"
+                },
+                {
+                  "id": "mesh",
+                  "port_id": "mesh"
+                }
+              ]
+            },
+            "1": {
+              "kind": "registered",
+              "type": "orchestrator::Parameters",
+              "id": "parameters",
+              "name": "Perivascular · Parameters",
+              "position": {
+                "x": 1706,
+                "y": 999
+              },
+              "configuration": {
+                "run_policy": "always"
+              }
+            },
+            "2": {
+              "kind": "registered",
+              "type": "orchestrator::PerivascularExaBrain",
+              "id": "solve",
+              "name": "ExaBrain · solve perivascular tissue",
+              "position": {
+                "x": 2649,
+                "y": 463
+              },
+              "configuration": {
+                "run_policy": "always"
+              }
+            },
+            "3": {
+              "kind": "registered",
+              "type": "orchestrator::RunPythonScript",
+              "id": "publish",
+              "name": "Publish tissue series on the systemic clock",
+              "position": {
+                "x": 3680,
+                "y": 259.5
+              },
+              "configuration": {
+                "run_policy": "always",
+                "host": "compute",
+                "script": "perivascular_stages.py",
+                "arguments": "[\"publish\", \"{rundir}\", \"{input:manifest}\", \"{input:native}\"]"
+              },
+              "file_inputs": [
+                {
+                  "id": "manifest",
+                  "port_id": "manifest"
+                },
+                {
+                  "id": "native",
+                  "port_id": "native"
+                }
+              ],
+              "file_outputs": [
+                {
+                  "id": "series",
+                  "port_id": "series"
+                }
+              ]
+            },
+            "4": {
+              "kind": "registered",
+              "type": "orchestrator::RunPythonScript",
+              "id": "preview",
+              "name": "Render M1 tissue preview",
+              "position": {
+                "x": 4949,
+                "y": 146.5
+              },
+              "configuration": {
+                "run_policy": "always",
+                "host": "compute",
+                "script": "render_paraview_state.py",
+                "arguments": "[\"{input:state}\", \"last\", \"{output:image}\", \"--bind\", \"m1-tissue.pvd\", \"{input:series}\"]"
+              },
+              "file_inputs": [
+                {
+                  "id": "state",
+                  "port_id": "state"
+                },
+                {
+                  "id": "series",
+                  "port_id": "series"
+                }
+              ],
+              "file_outputs": [
+                {
+                  "id": "image",
+                  "port_id": "image"
+                }
+              ]
+            },
+            "5": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "forcing",
+              "name": "forcing.csv",
+              "position": {
+                "x": 2202.5,
+                "y": 801
+              },
+              "configuration": {
+                "path": "forcing.csv",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "6": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "reference",
+              "name": "forcing.csv.reference",
+              "position": {
+                "x": 2193,
+                "y": 575
+              },
+              "configuration": {
+                "path": "forcing.csv.reference",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "7": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "selection",
+              "name": "forcing.csv.selection",
+              "position": {
+                "x": 2194,
+                "y": 349
+              },
+              "configuration": {
+                "path": "forcing.csv.selection",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "8": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "template",
+              "name": "perivascular-case.prm",
+              "position": {
+                "x": 1250,
+                "y": 1027
+              },
+              "configuration": {
+                "path": "perivascular-case.prm",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "9": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "manifest",
+              "name": "perivascular-inputs.json",
+              "position": {
+                "x": 3209,
+                "y": 0
+              },
+              "configuration": {
+                "path": "perivascular-inputs.json",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "10": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "deck",
+              "name": "perivascular.prm",
+              "position": {
+                "x": 2202.5,
+                "y": 1027
+              },
+              "configuration": {
+                "path": "perivascular.prm",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "11": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "native",
+              "name": "output/solution.pvd",
+              "position": {
+                "x": 3209,
+                "y": 575
+              },
+              "configuration": {
+                "path": "output/solution.pvd",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "12": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "series",
+              "name": "m1-tissue.pvd",
+              "position": {
+                "x": 4406.5,
+                "y": 287.5
+              },
+              "configuration": {
+                "path": "m1-tissue.pvd",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "13": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "image",
+              "name": "perivascular.png",
+              "position": {
+                "x": 5431,
+                "y": 174.5
+              },
+              "configuration": {
+                "path": "perivascular.png",
+                "input_file": false,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "14": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "mesh",
+              "name": "perivascular-mesh.inp",
+              "position": {
+                "x": 2187,
+                "y": 123
+              },
+              "configuration": {
+                "path": "perivascular-mesh.inp",
+                "input_file": true,
+                "output_file": true,
+                "target": "auto",
+                "location": "rundir"
+              }
+            },
+            "15": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "state",
+              "name": "postprocessing/perivascular/perivascular.pvsm",
+              "position": {
+                "x": 4295,
+                "y": 61.5
+              },
+              "configuration": {
+                "path": "postprocessing/perivascular/perivascular.pvsm",
+                "input_file": true,
+                "output_file": false,
+                "target": "auto",
+                "location": "workdir"
+              }
+            },
+            "16": {
+              "kind": "registered",
+              "type": "orchestrator::RemoteFile",
+              "id": "mesh-reference",
+              "name": "postprocessing/perivascular/annulus.inp",
+              "position": {
+                "x": 0,
+                "y": 518
+              },
+              "configuration": {
+                "path": "postprocessing/perivascular/annulus.inp",
+                "input_file": true,
+                "output_file": false,
+                "target": "auto",
+                "location": "workdir"
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "prepare",
+                "port": "forcing"
+              },
+              "target": {
+                "node": "forcing",
+                "port": "Produced by"
+              }
+            },
+            "1": {
+              "source": {
+                "node": "prepare",
+                "port": "reference"
+              },
+              "target": {
+                "node": "reference",
+                "port": "Produced by"
+              }
+            },
+            "2": {
+              "source": {
+                "node": "prepare",
+                "port": "selection"
+              },
+              "target": {
+                "node": "selection",
+                "port": "Produced by"
+              }
+            },
+            "3": {
+              "source": {
+                "node": "prepare",
+                "port": "template"
+              },
+              "target": {
+                "node": "template",
+                "port": "Produced by"
+              }
+            },
+            "4": {
+              "source": {
+                "node": "prepare",
+                "port": "manifest"
+              },
+              "target": {
+                "node": "manifest",
+                "port": "Produced by"
+              }
+            },
+            "5": {
+              "source": {
+                "node": "template",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "parameters",
+                "port": "template"
+              }
+            },
+            "6": {
+              "source": {
+                "node": "parameters",
+                "port": "Output files"
+              },
+              "target": {
+                "node": "deck",
+                "port": "Produced by"
+              }
+            },
+            "7": {
+              "source": {
+                "node": "deck",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "solve",
+                "port": "parameters"
+              }
+            },
+            "8": {
+              "source": {
+                "node": "solve",
+                "port": "series"
+              },
+              "target": {
+                "node": "native",
+                "port": "Produced by"
+              }
+            },
+            "9": {
+              "source": {
+                "node": "native",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "publish",
+                "port": "native"
+              }
+            },
+            "10": {
+              "source": {
+                "node": "manifest",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "publish",
+                "port": "manifest"
+              }
+            },
+            "11": {
+              "source": {
+                "node": "publish",
+                "port": "series"
+              },
+              "target": {
+                "node": "series",
+                "port": "Produced by"
+              }
+            },
+            "12": {
+              "source": {
+                "node": "series",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "preview",
+                "port": "series"
+              }
+            },
+            "13": {
+              "source": {
+                "node": "state",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "preview",
+                "port": "state"
+              }
+            },
+            "14": {
+              "source": {
+                "node": "preview",
+                "port": "image"
+              },
+              "target": {
+                "node": "image",
+                "port": "Produced by"
+              }
+            },
+            "15": {
+              "source": {
+                "node": "forcing",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "solve",
+                "port": "forcing"
+              }
+            },
+            "16": {
+              "source": {
+                "node": "reference",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "solve",
+                "port": "reference"
+              }
+            },
+            "17": {
+              "source": {
+                "node": "selection",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "solve",
+                "port": "selection"
+              }
+            },
+            "18": {
+              "source": {
+                "node": "mesh",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "solve",
+                "port": "mesh"
+              }
+            },
+            "19": {
+              "source": {
+                "node": "mesh-reference",
+                "port": "Read by"
+              },
+              "target": {
+                "node": "prepare",
+                "port": "reference_mesh"
+              }
+            },
+            "20": {
+              "source": {
+                "node": "prepare",
+                "port": "mesh"
+              },
+              "target": {
+                "node": "mesh",
+                "port": "Produced by"
+              }
+            }
+          }
+        }
+      },
+      "1": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "id": "demo-settings",
+        "name": "postprocessing/perivascular/simulation-settings.json",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "configuration": {
+          "path": "postprocessing/perivascular/simulation-settings.json",
+          "input_file": true,
+          "output_file": false,
+          "target": "auto",
+          "location": "workdir"
+        }
+      },
+      "2": {
+        "kind": "registered",
+        "type": "orchestrator::RemoteFile",
+        "id": "demo-systemic",
+        "name": "postprocessing/perivascular/downstream.csv",
+        "position": {
+          "x": 0,
+          "y": 180
+        },
+        "configuration": {
+          "path": "postprocessing/perivascular/downstream.csv",
+          "input_file": true,
+          "output_file": false,
+          "target": "auto",
+          "location": "workdir"
+        }
+      }
+    },
+    "edges": {
+      "0": {
+        "source": {
+          "node": "demo-settings",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "perivascular",
+          "port": "Simulation settings"
+        }
+      },
+      "1": {
+        "source": {
+          "node": "demo-systemic",
+          "port": "Read by"
+        },
+        "target": {
+          "node": "perivascular",
+          "port": "Systemic port samples"
+        }
+      }
+    }
+  },
+  "backend_configuration": {
+    "backend": {
+      "id": "orchestrator",
+      "version": "1"
+    },
+    "configuration": {
+      "runs_directory": {
+        "value": "/app/shared-data/virtual-human/records",
+        "default_value": "/app/shared-data/virtual-human/records",
+        "pattern": "[Anything]",
+        "pattern_description": "[Anything]",
+        "documentation": ""
+      },
+      "Hosts": {
+        "compute": {
+          "address": {
+            "value": "coral-ssh-slurm",
+            "default_value": "coral-ssh-slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "",
+            "default_value": "",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "ssh": {
+            "user": {
+              "value": "root",
+              "default_value": "root",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "identity_file": {
+              "value": "/run/tutorial-ssh/id_ed25519",
+              "default_value": "/run/tutorial-ssh/id_ed25519",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "known_hosts_file": {
+              "value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "default_value": "/app/shared-data/virtual-human/known-hosts/coral-ssh-slurm",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "workdir": {
+            "value": "/app/shared-data/virtual-human/compute",
+            "default_value": "/app/shared-data/virtual-human/compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "rundir": {
+            "value": "/app/shared-data/virtual-human/stages",
+            "default_value": "/app/shared-data/virtual-human/stages",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "visualizer_root": {
+            "value": "/app/shared-data",
+            "default_value": "/app/shared-data",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi": {
+            "launcher": {
+              "value": "/usr/bin/mpirun",
+              "default_value": "/usr/bin/mpirun",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "scheduler": {
+            "value": "slurm",
+            "default_value": "slurm",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "slurm": {
+            "time_limit": {
+              "value": "00:30:00",
+              "default_value": "00:30:00",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        }
+      },
+      "Executables": {
+        "RunPythonScript": {
+          "binary": {
+            "value": "/usr/bin/python3",
+            "default_value": "/usr/bin/python3",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "node_id": {
+            "value": "RunPythonScript",
+            "default_value": "RunPythonScript",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "Python script",
+            "default_value": "Python script",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "script_directory": {
+            "value": "/opt/virtual-human",
+            "default_value": "/opt/virtual-human",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          }
+        },
+        "PerivascularExaBrain": {
+          "node_id": {
+            "value": "PerivascularExaBrain",
+            "default_value": "PerivascularExaBrain",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "display_name": {
+            "value": "ExaBrain · Perivascular tissue",
+            "default_value": "ExaBrain · Perivascular tissue",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "binary": {
+            "value": "/bin/bash",
+            "default_value": "/bin/bash",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi_enabled": {
+            "value": "true",
+            "default_value": "true",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "mpi_processes": {
+            "value": "1",
+            "default_value": "1",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "environment": {
+            "OMPI_ALLOW_RUN_AS_ROOT": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMPI_MCA_rmaps_base_oversubscribe": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OMP_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "DEAL_II_NUM_THREADS": {
+              "value": "1",
+              "default_value": "1",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "argv": {
+            "0": {
+              "value": "/opt/virtual-human/solve-perivascular.sh",
+              "default_value": "/opt/virtual-human/solve-perivascular.sh",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "1": {
+              "value": "{inputs.parameters}",
+              "default_value": "{inputs.parameters}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "2": {
+              "value": "{inputs.forcing}",
+              "default_value": "{inputs.forcing}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "3": {
+              "value": "{inputs.reference}",
+              "default_value": "{inputs.reference}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "4": {
+              "value": "{inputs.selection}",
+              "default_value": "{inputs.selection}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            },
+            "5": {
+              "value": "{inputs.mesh}",
+              "default_value": "{inputs.mesh}",
+              "pattern": "[Anything]",
+              "pattern_description": "[Anything]",
+              "documentation": ""
+            }
+          },
+          "inputs": {
+            "parameters": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "forcing": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "reference": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "selection": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            },
+            "mesh": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          },
+          "outputs": {
+            "series": {
+              "type": {
+                "value": "file",
+                "default_value": "file",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              },
+              "path": {
+                "value": "output/solution.pvd",
+                "default_value": "output/solution.pvd",
+                "pattern": "[Anything]",
+                "pattern_description": "[Anything]",
+                "documentation": ""
+              }
+            }
+          }
+        }
+      },
+      "Parameters": {
+        "Parameters": {
+          "target": {
+            "value": "compute",
+            "default_value": "compute",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "dependency_ports": {
+            "value": "false",
+            "default_value": "false",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "filename": {
+            "value": "simulation.json",
+            "default_value": "simulation.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          },
+          "template": {
+            "value": "/opt/virtual-human/demo-settings.json",
+            "default_value": "/opt/virtual-human/demo-settings.json",
+            "pattern": "[Anything]",
+            "pattern_description": "[Anything]",
+            "documentation": ""
+          }
+        }
+      }
+    }
+  },
+  "extensions": {
+    "dealiix.linked_interface.v1": "0",
+    "dealiix.dashboard.v1": {
+      "version": 1,
+      "default_view": "perivascular",
+      "views": {
+        "perivascular": {
+          "name": "Perivascular space",
+          "panels": [
+            {
+              "id": "tools",
+              "label": "Simulation",
+              "grid": {
+                "x": 0,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "kind": "run_controls",
+                  "id": "run"
+                },
+                {
+                  "kind": "ai_assistant",
+                  "id": "assistant"
+                },
+                {
+                  "id": "pvd",
+                  "kind": "open_artifact",
+                  "label": "Open perivascular tissue (PVD)",
+                  "source": {
+                    "node_path": [
+                      "perivascular",
+                      "publish"
+                    ],
+                    "name": "m1-tissue.pvd"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "Animation",
+              "grid": {
+                "x": 6,
+                "y": 0,
+                "w": 6,
+                "h": 7
+              },
+              "items": [
+                {
+                  "id": "movie-normal_pressure",
+                  "kind": "local_video",
+                  "path": "demo-media/perivascular-normal_pressure.mp4",
+                  "label": "Perivascular space · Normal pressure"
+                }
+              ]
+            },
+            {
+              "id": "plot-1",
+              "label": "Proximal M1 area · physiological forcing",
+              "grid": {
+                "x": 0,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-1",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/perivascular-plot-1.csv",
+                  "label": "Proximal M1 area · physiological forcing",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Area (m²)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "plot-2",
+              "label": "Distal M1 area · physiological forcing",
+              "grid": {
+                "x": 6,
+                "y": 7,
+                "w": 6,
+                "h": 5
+              },
+              "items": [
+                {
+                  "id": "plot-2",
+                  "kind": "local_csv_plot",
+                  "path": "demo-media/perivascular-plot-2.csv",
+                  "label": "Distal M1 area · physiological forcing",
+                  "x_column": "Time (s)",
+                  "y_columns": [
+                    "Area (m²)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
