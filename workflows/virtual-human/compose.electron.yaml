@@ -1,12 +1,12 @@
 services:
   electron-backend:
-    image: dealiix/virtual-human-platform:z-anatomy-paper-backend-${VH_PLATFORM_UI_REV:-b4469fa8402160ac595c41b1fe0a730fe6d06034}
+    image: dealiix/virtual-human-platform:z-anatomy-paper-backend-${VH_PLATFORM_UI_REV:-7e989b3530c8661db63eb7630e72e13c0ce93c26}
     build:
       context: ./containers/virtual-human
       target: backend
       args:
         PLATFORM_IMAGE: ${VH_PLATFORM_IMAGE:-ghcr.io/dealii-x/dealii-x/dealiix-platform:platform-pr277-8d982c0-compatible}
-        PLATFORM_REV: ${VH_PLATFORM_UI_REV:-b4469fa8402160ac595c41b1fe0a730fe6d06034}
+        PLATFORM_REV: ${VH_PLATFORM_UI_REV:-7e989b3530c8661db63eb7630e72e13c0ce93c26}
     entrypoint: [sleep, infinity]
     depends_on:
       coral-ssh-slurm:
