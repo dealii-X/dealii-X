@@ -22,7 +22,7 @@
    Both launchers download and verify the demo data and [dashboard previews](#dashboard-previews)
    automatically. The first launch may also download about 1.52 GB of solver archives.
 
-2. **Open the eight-organ master.** In Coral, choose **Import / Export → Import Graph**.
+2. **Open the eight-organ master.** In Coral, choose **File → Import Graph**.
    The launcher prints the path to the executable demo. For the master, select
    the file that matches your desktop.
 
@@ -37,8 +37,8 @@
 
 **To run a first simulation**, import the [executable demo](#executable-demo)
 using the path printed after `Network:` by the launcher. Keep the default
-`tiny` size and the 0.100–0.105 s window. Choose **Run → Validate graph**,
-then **Run → Run new job** once validation succeeds.
+`tiny` size and the 0.100–0.105 s window. Select **Validate** in the sidebar.
+Once validation succeeds, select **Run**.
 
 ## Saved workflows
 
@@ -280,7 +280,7 @@ visualizer run in Docker.
 
 Run `start-electron.sh /path/to/coral` to use a compatible Platform checkout with local edits.
 
-Choose **Import / Export → Import Graph** and open the graph printed by the
+Choose **File → Import Graph** and open the graph printed by the
 launcher. Default ports are 6081 for the Docker desktop, 8009 for the
 visualizer and 2223 for SSH. To prepare a fresh graph alongside an edited
 workflow, set `VH_NETWORK_FILE` to a new `.network.json` filename.

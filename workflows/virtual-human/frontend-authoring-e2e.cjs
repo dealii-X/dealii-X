@@ -32,6 +32,13 @@ async function main() {
   const parent = path.join(state, 'authoring-e2e')
   fs.mkdirSync(parent, { recursive: true })
   const trial = fs.mkdtempSync(path.join(parent, 'run-'))
+  // Use the editor's encoding for quoted and nested group IDs in DOM selectors.
+  const handles = path.join(trial, 'handles.cjs')
+  deps('esbuild').buildSync({
+    entryPoints: [path.join(desktop, 'src/lib/graph/handleIds.ts')],
+    bundle: true, platform: 'node', outfile: handles,
+  })
+  const { canvasHandle, widgetHandle } = require(handles)
   const saved = path.join(trial, 'authored.network.json')
   console.log('Artifacts:', trial)
   // Reuse host names from the active profile without touching the user's graph.
@@ -358,8 +365,12 @@ async function main() {
 
     function fileHandle(item, port, direction, registry) {
       const prefix = direction.slice(0, -1)
-      if (item.spec.instance_ports?.[direction]?.some(entry => entry.port_id === port)) return port
-      if (item.ports) return item.ports[direction][port]
+      if (item.spec.instance_ports?.[direction]?.some(entry => entry.port_id === port))
+        return widgetHandle(port)
+      if (item.ports) {
+        const id = item.ports[direction][port]
+        return id && widgetHandle(id)
+      }
       const files = item.spec[`file_${direction}`] || []
       const index = fileIndex(item.spec, direction, port)
       if (index >= 0) {
@@ -377,7 +388,13 @@ async function main() {
           .getAttribute('data-handleid', { timeout: 300 })
           .catch(() => undefined)
       }
-      return Object.hasOwn(registry[item.spec.type]?.[direction] || {}, port) ? port : undefined
+      return Object.hasOwn(registry[item.spec.type]?.[direction] || {}, port) ? widgetHandle(port) : undefined
+    }
+
+    async function socketFor(item, direction, registry, port) {
+      const id = await fileHandle(item, port, direction, registry)
+      const side = direction === 'inputs' ? 'target' : 'source'
+      return id && nodeById(item.id).locator(`.${side}[data-handleid="${id}"]`)
     }
 
     async function wire(edge, items, registry, prefix) {
@@ -388,8 +405,7 @@ async function main() {
       ]) {
         const endpoint = edge[side]
         const item = items.get(String(endpoint.node))
-        const id = item?.id && (await fileHandle(item, endpoint.port, direction, registry))
-        const socket = id && nodeById(item.id).locator(`[data-handleid="${id}"]`)
+        const socket = item?.id && await socketFor(item, direction, registry, endpoint.port)
         if (!socket || !(await socket.count())) {
           issue(
             item?.label || prefix,
@@ -411,7 +427,7 @@ async function main() {
 
     async function saveCheckpoint() {
       const previous = fs.existsSync(saved) && fs.statSync(saved).mtimeMs
-      await menu('Import / Export', 'Save')
+      await menu('File', 'Save')
       await expect.poll(() => fs.existsSync(saved) && fs.statSync(saved).mtimeMs !== previous).toBe(true)
       return JSON.parse(fs.readFileSync(saved)).workflow
     }
@@ -432,17 +448,12 @@ async function main() {
       for (const direction of ['inputs', 'outputs']) {
         for (const [key, endpoint] of entries(item.spec[direction])) {
           const child = children.get(String(endpoint.node))
-          const id = child?.id && (await fileHandle(child, endpoint.port, direction, registry))
-          const socket = id && nodeById(child.id).locator(`[data-handleid="${id}"]`)
+          const socket = child?.id && await socketFor(child, direction, registry, endpoint.port)
           if (!socket || !(await socket.count())) {
             issue(item.label, key, 'Cannot expose child port ' + endpoint.port)
             continue
           }
-          const title = (await socket.getAttribute('title')) || ''
-          const stablePort = title
-            .split('\n')
-            .find((line) => line.startsWith('ID: '))
-            ?.slice(4)
+          const stablePort = canvasHandle(await socket.getAttribute('data-handleid'))
           if (!(await socket.evaluate((el) => el.classList.contains('group-port-exposed'))))
             await socket.dispatchEvent('dblclick')
           if (!(await socket.evaluate((el) => el.classList.contains('group-port-exposed')))) {
@@ -457,18 +468,21 @@ async function main() {
       await expect(nodeById(item.id)).toBeAttached()
       // Inspect the boundary on the current canvas, including for nested groups.
       await nodeById(item.id).getByTitle('Show node definition').dispatchEvent('click')
-      const definition = nodeById(item.id).locator('.node-info-modal:visible pre')
-      const current = JSON.parse(await definition.innerText())
-      await nodeById(item.id).locator('.modal-backdrop:has(.node-info-modal) .close').dispatchEvent('click')
+      const definition = page.getByRole('dialog', { name: /^Node definition for / })
+      await expect(definition).toBeVisible()
+      const folded = definition.getByRole('button', { name: 'Expand workflow', exact: true })
+      while (await folded.count()) await folded.first().click()
+      const current = JSON.parse((await definition.locator('code').allTextContents()).join('\n'))
+      await definition.getByRole('button', { name: 'Close definition' }).click()
       await expect(definition).toHaveCount(0)
       assert(current.group_bindings, 'Expected an explicit group boundary')
       item.ports = { inputs: {}, outputs: {} }
       for (const direction of ['inputs', 'outputs']) {
         for (const [key, ep] of entries(aliases[direction])) {
-          const idx = Object.values(current.group_bindings[direction]).findIndex(
-            (x) => String(x.node) === ep.node && x.port === ep.port,
+          const binding = entries(current.group_bindings[direction]).find(
+            ([, x]) => String(x.node) === ep.node && x.port === ep.port,
           )
-          if (idx >= 0) item.ports[direction][key] = current.group_ports[direction][idx]
+          if (binding) item.ports[direction][key] = binding[0]
           else issue(item.label, key, 'Exposed socket missing from the saved group')
         }
       }
@@ -524,14 +538,14 @@ async function main() {
       .getByTitle('Delete', { exact: true })
       .dispatchEvent('click')
     await expect(nodes).toHaveCount(count - 1)
-    await menu('Import / Export', 'Import Graph')
+    await menu('File', 'Import Graph')
     await expect(nodes).toHaveCount([...result.values()].filter((item) => item.id).length)
     const actual = JSON.parse(fs.readFileSync(saved))
     const reopenedPath = path.join(trial, 'reopened.network.json')
     await app.evaluate(({ dialog }, file) => {
       dialog.showSaveDialog = async () => ({ canceled: false, filePath: file })
     }, reopenedPath)
-    await menu('Import / Export', 'Download Graph')
+    await menu('File', 'Download Graph')
     await expect.poll(() => fs.existsSync(reopenedPath)).toBe(true)
     const reopened = JSON.parse(fs.readFileSync(reopenedPath))
     assertCurrentPortFormat(actual)

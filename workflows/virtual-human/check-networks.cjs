@@ -19,6 +19,25 @@ function check(document) {
   return document
 }
 
+// Compare named canvas endpoints at every level. Linked source directories
+// and revisions legitimately change when reopening the temporary copies.
+function checkCanvas(before, after, scope) {
+  assert.deepEqual(after.edges, before.edges, scope)
+  assert.deepEqual(Object.keys(after.nodes), Object.keys(before.nodes), scope)
+  let nodes = 0
+  let edges = Object.keys(after.edges).length
+  for (const [id, node] of Object.entries(after.nodes)) {
+    const original = before.nodes[id]
+    assert.deepEqual(node.group_bindings, original.group_bindings, scope)
+    if (node.group_bindings) {
+      const child = checkCanvas(original.value.workflow, node.value.workflow, scope + '/' + id)
+      nodes += child.nodes
+      edges += child.edges
+    } else nodes++
+  }
+  return { nodes, edges }
+}
+
 async function verify(tmp) {
   execFileSync(path.join(__dirname, 'fetch-demo-media.sh'), ['--verify-only'], { stdio: 'inherit' })
   // Bundle the TypeScript entry points with Coral's own build dependency.
@@ -28,7 +47,7 @@ async function verify(tmp) {
       resolveDir: coral,
       contents: [
         'electron/utils/linkedWorkflows.ts', 'protocol/workflow.mjs', 'protocol/linkedWorkflows.ts',
-        'src/lib/dashboard/layout.ts', 'src/lib/dashboard/templates.ts',
+        'protocol/client/workflow.ts', 'src/lib/dashboard/layout.ts', 'src/lib/dashboard/templates.ts',
         'src/lib/dashboard/references.ts',
       ].map(file => `export * from './${file}'`).join('\n'),
     },
@@ -70,10 +89,8 @@ async function verify(tmp) {
     const origin = { directory: path.dirname(file), fileName: path.basename(file) }
     const original = read(file)
     const source = await editor.resolveWorkflowLinks(original, origin, check)
-    const definitions = editor.editorDefinitions(source, {})
-    const opened = editor.openWorkflow(source, definitions, true).network
-    const before = editor.flattenGroups(opened.workflow, definitions)
-    const saved = editor.saveWorkflow({ ...opened, [editor.editorSource]: source }, definitions)
+    const { network: opened } = editor.openEditorWorkflow(source, {})
+    const saved = editor.saveEditorWorkflow({ ...opened, [editor.editorSource]: source }, {})
     saved.workflow = editor.compactWorkflow(saved.workflow, link => link.path)
     if (original.backend_configuration) saved.backend_configuration = original.backend_configuration
 
@@ -88,14 +105,12 @@ async function verify(tmp) {
     const document = await editor.resolveWorkflowLinks(snapshot, {
       directory: path.dirname(copy), fileName: origin.fileName,
     }, check)
-    const registry = editor.editorDefinitions(document, {})
-    const { network } = editor.openWorkflow(document, registry, true)
-    const graph = editor.flattenGroups(network.workflow, registry)
-    assert.deepEqual(graph.edges, before.edges, origin.fileName)
-    assert.deepEqual(Object.keys(graph.nodes), Object.keys(before.nodes), origin.fileName)
+    const { network, definitions: registry } = editor.openEditorWorkflow(document, {})
     const execution = editor.executionWorkflow(document)
     editor.assertCurrentPortFormat(execution)
     check(execution)
+    assert.deepEqual(execution.workflow, editor.executionWorkflow(source).workflow, origin.fileName)
+    const graph = checkCanvas(opened.workflow, network.workflow, origin.fileName)
     const dashboard = document.extensions?.[dashboardKey]
     if (dashboards.has(file)) assert.ok(dashboard, file)
     if (dashboard) {
@@ -113,7 +128,7 @@ async function verify(tmp) {
         }
       }
     }
-    console.log(origin.fileName, Object.keys(graph.nodes).length, 'nodes,', Object.keys(graph.edges).length, 'edges')
+    console.log(origin.fileName, graph.nodes, 'nodes,', graph.edges, 'edges')
   }
 }
 
