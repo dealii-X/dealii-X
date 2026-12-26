@@ -324,7 +324,7 @@ group bindings, links, dashboard references and local media. It also checks
 the native brain graph against Coral’s network schema. No solver runs.
 
 For older local copies, follow the
-[pre-release v1 migration guide](https://github.com/2listic/coral/blob/3cc2d88a10920c83237a66a61199facdfd58748f/docs/migrate-v1-ports.md)
+[pre-release v1 migration guide](https://github.com/2listic/coral/blob/b4469fa8402160ac595c41b1fe0a730fe6d06034/docs/migrate-v1-ports.md)
 in the pinned checkout. Keep linked files together and migrate the children
 before their master.
 
